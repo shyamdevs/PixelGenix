@@ -1,0 +1,29 @@
+/* Design Studio layout + hover effects. Uses container queries so the admin device preview
+   (desktop / tablet / mobile) and the public page respond to the frame width identically. */
+.ds-root { container-type: inline-size; container-name: ds; width: 100%; }
+.ds-grid { display: grid; gap: var(--ds-gap, 24px); grid-template-columns: repeat(var(--ds-cols, 1), minmax(0, 1fr)); }
+.ds-col { display: flex; flex-direction: column; gap: var(--ds-gap, 24px); min-width: 0; }
+@container ds (max-width: 900px) { .ds-grid { grid-template-columns: repeat(var(--ds-cols-tab, 1), minmax(0, 1fr)); } }
+@container ds (max-width: 560px) { .ds-grid { grid-template-columns: repeat(var(--ds-cols-mob, 1), minmax(0, 1fr)); } }
+.ds-hover { height: 100%; transition: transform .35s ease, box-shadow .35s ease; }
+.ds-hover-lift:hover { transform: translateY(-8px); }
+.ds-hover-scale:hover { transform: scale(1.04); }
+.ds-hover-glow:hover { box-shadow: 0 0 0 1px rgba(59,167,242, .5), 0 18px 50px rgba(59,167,242, .28); }
+@media (prefers-reduced-motion: reduce) { .ds-hover { transition: none; } .ds-hover:hover { transform: none; } }
+
+/* Hover colour changes (button settings + the Animation tab's hover colours). */
+.ds-btn[data-hbg]:hover { background: var(--ds-hbg) !important; border-color: var(--ds-hbg) !important; }
+.ds-btn[data-hfg]:hover { color: var(--ds-hfg) !important; }
+.ds-hover-color { border-radius: 14px; transition: background-color .3s ease, transform .35s ease, box-shadow .35s ease; }
+.ds-hover-color *, .ds-btn { transition-property: color, background-color, border-color, transform, box-shadow; }
+.ds-hover-color[data-hbg]:hover { background-color: var(--ds-hov-bg); }
+.ds-hover-color[data-hfg]:hover, .ds-hover-color[data-hfg]:hover *:not([data-own]) { color: var(--ds-hov-fg) !important; }
+
+/* Card + step cards: hover effect and hover colours. */
+.ds-card { transition: transform .3s ease, box-shadow .3s ease, background-color .3s ease; }
+.ds-card h3, .ds-card p, .ds-card .ds-tag, .ds-card .ds-num { transition: color .3s ease, background-color .3s ease; }
+.ds-card[data-fx="lift"]:hover { transform: translateY(-8px); box-shadow: 0 22px 50px rgba(11,61,145, .14); }
+.ds-card[data-fx="scale"]:hover { transform: scale(1.04); }
+.ds-card[data-fx="glow"]:hover { box-shadow: 0 0 0 1px rgba(59,167,242, .5), 0 18px 50px rgba(59,167,242, .28); }
+.ds-card[data-hbg]:hover { background: var(--ds-chbg) !important; }
+.ds-card[data-hfg]:hover h3, .ds-card[data-hfg]:hover p, .ds-card[data-hfg]:hover .ds-tag:not([data-own]) { color: var(--ds-chfg) !important; }

@@ -1,0 +1,63 @@
+"use client";
+import { useEffect, useState } from "react";
+import Navbar from "../Navbar";
+import SiteFooter from "../SiteFooter";
+import PublicPageSections from "./PublicPageSections";
+import SectionMedia from "./SectionMedia";
+import DesignRenderer from "../design/DesignRenderer";
+import { hasDesign } from "../design/designModel";
+import { request } from "../../api";
+import DigitalMarketingPage from "./DigitalMarketingPage";
+import GalleryShowcase from "./GalleryShowcase";
+import { isGalleryPage } from "./galleryConfig";
+import BlogBook from "./BlogBook";
+import { isAboutKind, isBlogKind, isContactKind, isTemplateKind, isVideosKind } from "./pageKinds";
+import AboutPage from "./AboutPage";
+import ContactPage from "./contact/ContactPage";
+import ContactHero from "./contact/ContactHero";
+import TemplateShowcase from "./TemplateShowcase";
+import VideoShowcase from "./VideoShowcase";
+function LegacyCard({ card }) {
+  return <article className="overflow-hidden rounded-2xl border border-pg-primary/10 bg-white shadow-lg">
+    {card.media?.url && <div className="overflow-hidden bg-pg-night"><SectionMedia media={card.media} section={{ mediaHeight: "260px", objectFit: "cover" }} /></div>}
+    <div className="p-5"><h3 className="text-lg font-bold text-pg-primary">{card.title}</h3>
+      {card.shortInfo && <p className="mt-2 text-[10px] font-bold uppercase text-pg-secondary-ink">{card.shortInfo}</p>}
+      {card.description && <p className="mt-3 text-sm leading-7 text-pg-muted">{card.description}</p>}
+      {card.liveUrl && <a href={card.liveUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex text-xs font-bold text-pg-secondary-ink">Visit website ↗</a>}
+    </div>
+  </article>;
+}
+function LegacyPage({ page, content }) {
+  return <><section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24">
+    {content.heroMedia?.url && <SectionMedia media={content.heroMedia} section={{ mediaWidth: "100%", mediaHeight: "650px", objectFit: "contain" }} />}
+    <h1 className="mt-8 text-[clamp(36px,6vw,72px)] font-extrabold leading-tight text-pg-primary">{content.title || page.label}</h1>
+    {content.subtitle && <h2 className="mt-5 text-xl font-semibold text-pg-secondary-ink">{content.subtitle}</h2>}
+    {content.description && <p className="mt-5 max-w-3xl text-base leading-8 text-pg-muted">{content.description}</p>}
+    {content.body && <p className="mt-6 whitespace-pre-wrap text-sm leading-8 text-pg-muted">{content.body}</p>}
+  </section>{content.cards?.length > 0 && <section className="mx-auto grid max-w-7xl gap-6 px-5 pb-20 sm:grid-cols-2 lg:grid-cols-3">{content.cards.map(card => <LegacyCard key={card.id} card={card} />)}</section>}</>;
+}
+export default function DynamicPageClient({ slug }) {
+  const [page, setPage] = useState(null);
+  const [menu, setMenu] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    Promise.all([request(`/pages/${encodeURIComponent(slug)}`), request("/menu")])
+      .then(([pageData, menuData]) => { if (active) { setPage(pageData); setMenu(menuData); } })
+      .catch(err => { if (active) setError(err.message); }).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [slug]);
+  const content = page?.pageContent || {};
+  const normalizedSlug = String(slug || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const isDigitalMarketingPage = ["digital-market", "digital-marketing"].includes(normalizedSlug);
+  const isGallery = !isDigitalMarketingPage && isGalleryPage(page?.id, slug, page?.label);
+  const isBlog = !isDigitalMarketingPage && !isGallery && isBlogKind(page?.id, slug, page?.label);
+  const isTemplate = !isDigitalMarketingPage && !isGallery && !isBlog && isTemplateKind(page?.id, slug, page?.label);
+  const isVideos = !isDigitalMarketingPage && !isGallery && !isBlog && !isTemplate && isVideosKind(page?.id, slug, page?.label);
+  const isAbout = !isDigitalMarketingPage && !isGallery && !isBlog && !isTemplate && !isVideos && isAboutKind(page?.id, slug, page?.label);
+  const isContact = !isDigitalMarketingPage && !isGallery && !isBlog && !isTemplate && !isVideos && !isAbout && isContactKind(page?.id, slug, page?.label);
+  return <><Navbar menu={menu} loading={false} /><main className="min-h-[70vh] bg-pg-bg-soft">
+    {loading ? <div className="py-32 text-center text-sm text-pg-muted">Loading page…</div> : error ? <div className="py-32 text-center"><h1 className="text-3xl font-extrabold text-pg-primary">Page not found</h1><p className="mt-3 text-sm text-pg-muted">{error}</p><a href="/" className="mt-6 inline-flex rounded-xl bg-pg-primary px-5 py-3 text-xs font-bold text-white hover:bg-pg-primary-dark transition-colors duration-300">Back to home</a></div> : isGallery ? <>{hasDesign(content.design) && <DesignRenderer design={content.design} pageContent={content} />}<GalleryShowcase items={content.gallery || []} title={content.title || page?.label || "Gallery"} description={content.description || ""} showHeader={!hasDesign(content.design)} /></> : isBlog ? <>{hasDesign(content.design) && <DesignRenderer design={content.design} pageContent={content} />}<BlogBook items={content.blogs || []} title={content.title || page?.label || "Blogs"} description={content.description || ""} showHeader={!hasDesign(content.design)} /></> : isTemplate ? <>{hasDesign(content.design) && <DesignRenderer design={content.design} pageContent={content} />}<TemplateShowcase menus={content.templateMenus || []} templates={content.templates || []} plans={content.templatePlans || []} settings={content.templateSettings || {}} title={content.title || page?.label || "Templates"} description={content.description || ""} showHeader={false} /></> : isVideos ? <>{hasDesign(content.design) && <DesignRenderer design={content.design} pageContent={content} />}<VideoShowcase menus={content.videoMenus || []} videos={content.videos || []} settings={content.videoSettings || {}} title={content.title || page?.label || "Videos"} showHeader={!hasDesign(content.design)} /></> : isAbout ? hasDesign(content.design) ? <DesignRenderer design={content.design} pageContent={content} /> : <AboutPage team={content.team || []} story={content.story || []} whatWeDo={content.whatWeDo || []} reviews={content.reviews || []} founder={content.founder} founders={content.founders || []} founderSettings={content.founderSettings} /> : isContact ? hasDesign(content.design) ? <>{!JSON.stringify(content.design).includes("contact-hero") && <ContactHero />}<DesignRenderer design={content.design} pageContent={content} /></> : <ContactPage pageContent={content} /> : hasDesign(content.design) ? <DesignRenderer design={content.design} pageContent={content} /> : isDigitalMarketingPage ? <DigitalMarketingPage page={page} content={content} /> : content.sections?.length ? <PublicPageSections sections={content.sections} /> : content.builderVersion ? null : <LegacyPage page={page} content={content} />}
+  </main><SiteFooter menu={menu} /></>;
+}

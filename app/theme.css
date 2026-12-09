@@ -1,0 +1,70 @@
+/* Dark theme for the public site. Light mode is untouched: every rule below only applies when <html data-theme="dark">.
+   Regenerated for the Ocean Breeze x Orange palette: it targets the pg-* token classes, so no component needed a dark variant.
+   Dark palette: page #071229, surface #0e1b3d, text #eaf3ff, muted #a9bcd6, links #7cc3f7. Admin never gets data-theme. */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] body { background: #071229; color: #eaf3ff; }
+html[data-theme="dark"] ::selection { background: #3ba7f2; color: #071229; }
+html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after { transition: background-color .45s ease, color .45s ease, border-color .45s ease, box-shadow .45s ease !important; }
+html[data-theme="dark"] [class~="bg-pg-bg"]{background-color:rgba(59,167,242,.12)}
+html[data-theme="dark"] [class~="bg-pg-bg-soft"]{background-color:#071229}
+html[data-theme="dark"] [class~="bg-pg-bg/70"]{background-color:rgba(14,27,61,.85)}
+html[data-theme="dark"] [class~="bg-pg-bg/90"]{background-color:rgba(14,27,61,.85)}
+html[data-theme="dark"] [class~="bg-pg-border"]{background-color:rgba(255,255,255,.14)}
+html[data-theme="dark"] [class~="bg-pg-navy"]{background-color:#16286b}
+html[data-theme="dark"] [class~="bg-pg-navy/10"]{background-color:rgba(255,255,255,.07)}
+html[data-theme="dark"] [class~="bg-pg-navy/5"]{background-color:rgba(255,255,255,.07)}
+html[data-theme="dark"] [class~="bg-pg-primary"]{background-color:#1e5bc0}
+html[data-theme="dark"] [class~="bg-pg-primary/5"]{background-color:rgba(255,255,255,.07)}
+html[data-theme="dark"] [class~="bg-pg-sky-soft"]{background-color:rgba(143,203,247,.16)}
+html[data-theme="dark"] [class~="bg-white"]{background-color:#0e1b3d}
+html[data-theme="dark"] [class~="bg-white/60"]{background-color:rgba(7,18,41,.88)}
+html[data-theme="dark"] [class~="bg-white/85"]{background-color:rgba(7,18,41,.88)}
+html[data-theme="dark"] [class~="bg-white/90"]{background-color:rgba(7,18,41,.88)}
+html[data-theme="dark"] [class~="bg-white/95"]{background-color:rgba(7,18,41,.92)}
+html[data-theme="dark"] [class~="border-pg-border"]{border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] [class~="border-pg-border/70"]{border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] [class~="border-pg-border/80"]{border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] [class~="border-pg-border/90"]{border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] [class~="border-pg-primary/10"]{border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] [class~="border-pg-primary/15"]{border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] [class~="border-pg-primary/20"]{border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] [class~="border-pg-primary/5"]{border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] [class~="from-pg-bg"]{--tw-gradient-from:#071229}
+html[data-theme="dark"] [class~="from-pg-bg-soft"]{--tw-gradient-from:#071229}
+html[data-theme="dark"] [class~="hover:bg-pg-bg"]:hover{background-color:rgba(59,167,242,.12)}
+html[data-theme="dark"] [class~="hover:bg-pg-bg-soft"]:hover{background-color:#071229}
+html[data-theme="dark"] [class~="hover:bg-pg-navy"]:hover{background-color:#16286b}
+html[data-theme="dark"] [class~="hover:bg-pg-primary"]:hover{background-color:#1e5bc0}
+html[data-theme="dark"] [class~="hover:bg-pg-primary-dark"]:hover{background-color:#2a6fdb}
+html[data-theme="dark"] [class~="hover:bg-pg-sky-soft"]:hover{background-color:rgba(143,203,247,.16)}
+html[data-theme="dark"] [class~="hover:bg-white"]:hover{background-color:#0e1b3d}
+html[data-theme="dark"] [class~="hover:border-pg-primary/25"]:hover{border-color:rgba(255,255,255,.12)}
+html[data-theme="dark"] [class~="hover:text-pg-primary"]:hover{color:#eaf3ff}
+html[data-theme="dark"] [class~="hover:text-pg-secondary-ink"]:hover{color:#7cc3f7}
+html[data-theme="dark"] [class~="text-pg-accent-ink"]{color:#ff9b6a}
+html[data-theme="dark"] [class~="text-pg-ink"]{color:#eaf3ff}
+html[data-theme="dark"] [class~="text-pg-muted"]{color:#a9bcd6}
+html[data-theme="dark"] [class~="text-pg-navy"]{color:#eaf3ff}
+html[data-theme="dark"] [class~="text-pg-primary"]{color:#eaf3ff}
+html[data-theme="dark"] [class~="text-pg-secondary-ink"]{color:#7cc3f7}
+html[data-theme="dark"] [class~="to-pg-bg"]{--tw-gradient-to:#071229}
+html[data-theme="dark"] [class~="to-pg-bg-soft"]{--tw-gradient-to:#071229}
+/* Shadows stay blue-black on dark surfaces */
+html[data-theme="dark"] [class*="shadow-"] { --tw-shadow-color: rgba(0,0,0,.45); }
+/* Tinted icon chips */
+html[data-theme="dark"] .dm-service-icon, html[data-theme="dark"] .dm-tone-cyan { background: rgba(59,167,242,.16); color: #8fcbf7; }
+html[data-theme="dark"] .dm-tone-blue { background: rgba(59,167,242,.16); color: #8fcbf7; }
+html[data-theme="dark"] .dm-tone-indigo { background: rgba(110,150,240,.18); color: #a9c4ff; }
+html[data-theme="dark"] .dm-tone-violet { background: rgba(120,120,240,.18); color: #b4b4ff; }
+html[data-theme="dark"] .dm-tone-amber, html[data-theme="dark"] .dm-tone-rose, html[data-theme="dark"] .dm-tone-red { background: rgba(255,105,42,.16); color: #ff9b6a; }
+html[data-theme="dark"] .dm-tone-emerald { background: rgba(59,167,242,.16); color: #8fcbf7; }
+html[data-theme="dark"] .dm-icon-badge { box-shadow: 0 0 0 4px #0e1b3d, 0 10px 22px rgba(0,0,0,.5); }
+/* Token component classes (app/tokens.css) */
+html[data-theme="dark"] .pg-card, html[data-theme="dark"] .pg-input { background: #0e1b3d; border-color: rgba(255,255,255,.12); color: #eaf3ff; }
+html[data-theme="dark"] .pg-btn-secondary { color: #eaf3ff; }
+html[data-theme="dark"] .pg-section-soft { background: #0a1733; }
+/* Mobile menu panel (<= 850px). Its colours come from "max-[850px]:" classes, so these rules are scoped to the same breakpoint. */
+@media (max-width: 850px) {
+  html[data-theme="dark"] [class~="max-[850px]:bg-white"]{background-color:#0e1b3d}
+  html[data-theme="dark"] [class~="max-[850px]:border-pg-primary/10"]{border-color:rgba(255,255,255,.12)}
+}

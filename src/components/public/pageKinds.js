@@ -1,0 +1,21 @@
+/** Which special page a menu item is, judged from its id / slug / label. Used by the public site AND the admin Design Studio so both agree. */
+const squash = (...parts) => parts.join(" ").toLowerCase().replace(/[^a-z0-9]/g, "");
+export const isDigitalMarketing = (...parts) => { const id = squash(...parts); return id.includes("digitalmarket"); };
+export const isGalleryKind = (...parts) => squash(...parts).includes("gallery");
+export const isBlogKind = (...parts) => { const id = squash(...parts); return id.includes("blog") || id.includes("faq"); };
+export const isTemplateKind = (...parts) => squash(...parts).includes("template");
+/** The Videos page: only a page whose own id / slug / label is exactly "video(s)" - so submenu pages such as "Video Editing" never turn into it. */
+export const isVideosKind = (...parts) => parts.some(part => /^videos?$/.test(squash(part)));
+/** The About page. Checked last, after gallery / blog / template, so those pages never turn into an About page. */
+export const isAboutKind = (...parts) => squash(...parts).includes("about");
+/** The Contact Us page. Checked after About, so only otherwise-plain pages become the contact page. */
+export const isContactKind = (...parts) => squash(...parts).includes("contact");
+/** "gallery" | "blog" | "template" | "video" | "" */
+export function pageKindOf(...parts) {
+  if (isDigitalMarketing(...parts)) return "";
+  if (isGalleryKind(...parts)) return "gallery";
+  if (isBlogKind(...parts)) return "blog";
+  if (isTemplateKind(...parts)) return "template";
+  if (isVideosKind(...parts)) return "video";
+  return "";
+}

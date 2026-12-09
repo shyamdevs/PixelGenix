@@ -1,0 +1,47 @@
+/* Scroll reveal (see src/components/motion/Fx.jsx). Hidden states only apply once JS is running (html.js). */
+.js .fx { transition: opacity .95s cubic-bezier(.22,1,.36,1) var(--fx-delay,0ms), transform .95s cubic-bezier(.22,1,.36,1) var(--fx-delay,0ms), filter .95s cubic-bezier(.22,1,.36,1) var(--fx-delay,0ms); }
+.js .fx[data-fx="pop"] { transition-timing-function: cubic-bezier(.34,1.45,.64,1); transition-duration: .85s; }
+.js .fx[data-in="0"] { opacity: 0; }
+.js .fx[data-fx="left"][data-in="0"] { transform: translate3d(-90px,0,0); }
+.js .fx[data-fx="right"][data-in="0"] { transform: translate3d(90px,0,0); }
+.js .fx[data-fx="up"][data-in="0"] { transform: translate3d(0,64px,0); }
+.js .fx[data-fx="down"][data-in="0"] { transform: translate3d(0,-48px,0); }
+.js .fx[data-fx="zoom"][data-in="0"] { transform: translate3d(0,36px,0) scale(.86); }
+.js .fx[data-fx="blur"][data-in="0"] { transform: translate3d(0,24px,0); filter: blur(12px); }
+.js .fx[data-fx="pop"][data-in="0"] { transform: translate3d(0,80px,0) scale(.78); }
+.js .fx[data-in="1"] { opacity: 1; transform: none; filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js .fx { transition: none; }
+  .js .fx[data-in="0"] { opacity: 1; transform: none; filter: none; }
+}
+
+/* ===== Site-wide scroll choreography (src/components/motion/ScrollChoreo.jsx) =====
+   Uses the individual `translate` / `scale` properties so it never collides with an element's own `transform`. */
+.js [data-pgx="0"], .js [data-pgx="1"] {
+  --pgx-ease: cubic-bezier(.22,1,.36,1);
+  transition: opacity .9s var(--pgx-ease) var(--pgx-delay,0ms), translate .95s var(--pgx-ease) var(--pgx-delay,0ms),
+    scale .95s var(--pgx-ease) var(--pgx-delay,0ms), clip-path 1s var(--pgx-ease) var(--pgx-delay,0ms), filter .9s var(--pgx-ease) var(--pgx-delay,0ms);
+  will-change: opacity, translate, scale;
+}
+[data-pgx-d="0"] { --pgx-delay: 0ms; } [data-pgx-d="1"] { --pgx-delay: 80ms; } [data-pgx-d="2"] { --pgx-delay: 160ms; }
+[data-pgx-d="3"] { --pgx-delay: 240ms; } [data-pgx-d="4"] { --pgx-delay: 320ms; } [data-pgx-d="5"] { --pgx-delay: 400ms; }
+.js [data-pgx="1"] { opacity: 1; translate: 0 0; scale: 1; filter: none; }
+.js [data-pgx-type="mask"][data-pgx="1"] { clip-path: inset(-25% -6% -25% -6%); }
+
+.js [data-pgx="0"] { opacity: 0; }
+/* entering from below (scrolling down) */
+.js [data-pgx-type="rise"][data-pgx="0"] { translate: 0 40px; }
+.js [data-pgx-type="btn"][data-pgx="0"] { translate: 0 24px; scale: .94; }
+.js [data-pgx-type="zoom"][data-pgx="0"] { translate: 0 56px; scale: .9; }
+.js [data-pgx-type="pop"][data-pgx="0"] { translate: 0 80px; scale: .86; --pgx-ease: cubic-bezier(.34,1.4,.64,1); }
+.js [data-pgx-type="mask"][data-pgx="0"] { translate: 0 .7em; clip-path: inset(100% -6% -25% -6%); }
+/* re-entering from above (scrolling back up) */
+.js [data-pgx-type="rise"][data-pgx="0"][data-pgx-dir="up"] { translate: 0 -40px; }
+.js [data-pgx-type="btn"][data-pgx="0"][data-pgx-dir="up"] { translate: 0 -24px; }
+.js [data-pgx-type="zoom"][data-pgx="0"][data-pgx-dir="up"] { translate: 0 -56px; }
+.js [data-pgx-type="pop"][data-pgx="0"][data-pgx-dir="up"] { translate: 0 -80px; }
+.js [data-pgx-type="mask"][data-pgx="0"][data-pgx-dir="up"] { translate: 0 -.7em; clip-path: inset(-25% -6% 100% -6%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-pgx="0"], .js [data-pgx="1"] { transition: none; opacity: 1; translate: 0 0; scale: 1; clip-path: none; }
+}

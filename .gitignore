@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# Next.js build + dev cache (ye 400MB+ tak ho jata hai)
+.next/
+out/
+next-env.d.ts
+
+# secrets: sirf .env.example commit hoga
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# misc
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+.vercel
+.vscode/
+.idea/

@@ -1,0 +1,90 @@
+/* PixelGenix design tokens - the single source of truth for the Ocean Breeze x Orange palette.
+   Tailwind reads these through tailwind.config.js (bg-pg-primary, text-pg-ink, border-pg-border ...), so a palette change is made here only.
+   Reference palette: Primary #0B3D91, Secondary #3BA7F2, Accent #FF692A (replaces the mint tertiary), Background #E8F6FF. */
+:root {
+  --pg-primary: #0B3D91;
+  --pg-primary-rgb: 11 61 145;
+  --pg-primary-dark: #082F72;
+  --pg-primary-dark-rgb: 8 47 114;
+  --pg-secondary: #3BA7F2;
+  --pg-secondary-rgb: 59 167 242;
+  --pg-secondary-ink: #1A6FC4;
+  --pg-secondary-ink-rgb: 26 111 196;
+  --pg-sky: #8FCBF7;
+  --pg-sky-rgb: 143 203 247;
+  --pg-sky-soft: #BFE3FB;
+  --pg-sky-soft-rgb: 191 227 251;
+  --pg-accent: #FF692A;
+  --pg-accent-rgb: 255 105 42;
+  --pg-accent-dark: #E5531A;
+  --pg-accent-dark-rgb: 229 83 26;
+  --pg-accent-ink: #C2410C;
+  --pg-accent-ink-rgb: 194 65 12;
+  --pg-accent-soft: #FF9B6A;
+  --pg-accent-soft-rgb: 255 155 106;
+  --pg-bg: #E8F6FF;
+  --pg-bg-rgb: 232 246 255;
+  --pg-bg-soft: #F4FAFF;
+  --pg-bg-soft-rgb: 244 250 255;
+  --pg-navy: #19166B;
+  --pg-navy-rgb: 25 22 107;
+  --pg-night: #0A1740;
+  --pg-night-rgb: 10 23 64;
+  --pg-cyan: #00C9DF;
+  --pg-cyan-rgb: 0 201 223;
+  --pg-ink: #172033;
+  --pg-ink-rgb: 23 32 51;
+  --pg-muted: #64748B;
+  --pg-muted-rgb: 100 116 139;
+  --pg-border: #DCEAF5;
+  --pg-border-rgb: 220 234 245;
+  --pg-surface: #ffffff;
+
+  /* Gradients */
+  --pg-gradient-brand: linear-gradient(135deg, var(--pg-primary) 0%, var(--pg-secondary) 100%);
+  --pg-gradient-hero: linear-gradient(135deg, var(--pg-navy) 0%, var(--pg-primary) 58%, var(--pg-secondary) 130%);
+  --pg-gradient-soft: linear-gradient(180deg, var(--pg-bg-soft) 0%, var(--pg-bg) 100%);
+
+  /* Elevation: soft, blue-tinted, never black */
+  --pg-shadow-sm: 0 1px 2px rgba(11,61,145,.06), 0 4px 14px rgba(11,61,145,.06);
+  --pg-shadow-md: 0 2px 6px rgba(11,61,145,.06), 0 14px 34px rgba(11,61,145,.10);
+  --pg-shadow-lg: 0 24px 60px rgba(11,61,145,.16);
+  --pg-shadow-primary: 0 10px 24px rgba(11,61,145,.24);
+  --pg-shadow-accent: 0 10px 26px rgba(255,105,42,.30);
+
+  /* Shape + motion */
+  --pg-radius-sm: 10px; --pg-radius-md: 14px; --pg-radius-lg: 20px; --pg-radius-xl: 28px;
+  --pg-ease: cubic-bezier(.2,.7,.2,1);
+  --pg-focus: 0 0 0 3px rgba(59,167,242,.45);
+}
+
+/* Keyboard focus: one consistent ring for every interactive element (admin included). */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--pg-secondary); outline-offset: 2px; border-radius: inherit;
+}
+:where(input, select, textarea):focus-visible { outline-offset: 0; box-shadow: var(--pg-focus); }
+:where(button, [role="button"]):disabled, [aria-disabled="true"] { cursor: not-allowed; }
+
+/* Reusable component classes. Existing components keep their Tailwind utilities; new UI should prefer these.
+   Plain CSS (no @layer) on purpose: this file has no @tailwind directives, and Tailwind v3 rejects @layer there. */
+.pg-btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: var(--pg-radius-md); border: 1px solid transparent; padding: .75rem 1.25rem; font-weight: 700; font-size: .8125rem; line-height: 1.2; transition: background-color .25s var(--pg-ease), color .25s var(--pg-ease), border-color .25s var(--pg-ease), box-shadow .25s var(--pg-ease), transform .25s var(--pg-ease); }
+.pg-btn:disabled, .pg-btn[aria-disabled="true"] { opacity: .55; transform: none; box-shadow: none; }
+.pg-btn[aria-busy="true"] { position: relative; color: transparent !important; pointer-events: none; }
+.pg-btn[aria-busy="true"]::after { content: ""; position: absolute; inset: 0; margin: auto; width: 1.1rem; height: 1.1rem; border-radius: 9999px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; animation: pg-spin .7s linear infinite; }
+.pg-btn-primary { background: var(--pg-primary); color: #fff; box-shadow: var(--pg-shadow-primary); }
+.pg-btn-primary:hover:not(:disabled) { background: var(--pg-primary-dark); transform: translateY(-2px); }
+.pg-btn-primary:active:not(:disabled) { transform: translateY(0); box-shadow: none; }
+.pg-btn-secondary { background: transparent; color: var(--pg-primary); border-color: var(--pg-secondary); }
+.pg-btn-secondary:hover:not(:disabled) { background: var(--pg-secondary); color: #fff; transform: translateY(-2px); }
+.pg-btn-cta { background: var(--pg-accent); color: #fff; font-weight: 800; box-shadow: var(--pg-shadow-accent); }
+.pg-btn-cta:hover:not(:disabled) { background: var(--pg-accent-dark); transform: translateY(-2px); }
+.pg-btn-cta:active:not(:disabled) { transform: translateY(0); box-shadow: none; }
+.pg-card { background: #fff; border: 1px solid var(--pg-border); border-radius: var(--pg-radius-lg); box-shadow: var(--pg-shadow-sm); transition: box-shadow .3s var(--pg-ease), transform .3s var(--pg-ease), border-color .3s var(--pg-ease); }
+.pg-card:hover { box-shadow: var(--pg-shadow-md); border-color: rgba(59,167,242,.45); }
+.pg-section-soft { background: var(--pg-bg); }
+.pg-section-brand { background: var(--pg-gradient-hero); color: #fff; }
+.pg-input { width: 100%; border: 1px solid var(--pg-border); border-radius: var(--pg-radius-sm); background: #fff; padding: .7rem .9rem; color: var(--pg-ink); transition: border-color .2s, box-shadow .2s; }
+.pg-input:hover { border-color: var(--pg-secondary); }
+.pg-input:focus { border-color: var(--pg-secondary); box-shadow: var(--pg-focus); outline: none; }
+@keyframes pg-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .pg-btn, .pg-card { transition: none; } .pg-btn:hover, .pg-btn:active { transform: none !important; } .pg-btn[aria-busy="true"]::after { animation-duration: 2s; } }

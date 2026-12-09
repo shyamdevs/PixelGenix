@@ -1,0 +1,35 @@
+/* Contact hero: always dark navy (the glyph lens needs a dark ground), whatever the site theme is. */
+.ch { --ch-bg: radial-gradient(60% 55% at 50% 82%, rgba(54,76,230,.26), transparent 72%), radial-gradient(45% 40% at 50% 100%, rgba(143,160,255,.10), transparent 70%), linear-gradient(180deg, #070d29 0%, #050a1f 60%, #03061a 100%);
+  --ch-ink: #fff; --ch-muted: rgba(214,222,255,.74); --ch-accent: #ff692a; --ch-btn-bg: #fff; --ch-btn-ink: #0b1450; --ch-line: rgba(160,175,255,.32); --ch-veil: #03061a;
+  position: relative; width: 100%; height: var(--ch-h, 100svh); background: var(--ch-bg); color: var(--ch-ink); }
+.ch-pin { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.ch[data-pinned="false"] .ch-pin { position: relative; }
+.ch-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(120% 90% at 50% 55%, transparent 55%, rgba(2,4,16,.75) 100%); }
+.ch-stage { position: absolute; inset: 0; }
+.ch-stage canvas { display: block; width: 100%; height: 100%; }
+.ch-emoji { position: absolute; inset: 40% 0 0; display: grid; place-items: center; font-size: clamp(6rem, 22vw, 14rem); }
+.ch-veil { position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; background: linear-gradient(180deg, transparent 30%, var(--ch-veil) 100%); }
+
+.ch-content { position: absolute; inset: 0 0 auto 0; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: clamp(96px, 15svh, 150px) 1.5rem 0; text-align: center; will-change: transform, opacity; transform-style: preserve-3d; text-shadow: 0 2px 28px rgba(3,6,26,.85); }
+.ch-badge, .ch-lead, .ch-actions { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1); }
+.ch-badge { padding: .45rem .9rem; border: 1px solid var(--ch-line); border-radius: 999px; background: rgba(8,14,50,.45); backdrop-filter: blur(6px); font: 600 11px/1 "DM Mono", monospace; letter-spacing: 2px; color: #b9c4ff; transition-delay: .1s; }
+.ch-title { margin: 1.1rem 0 0; font-family: var(--font-display, Manrope, sans-serif); font-weight: 800; letter-spacing: -.04em; line-height: .98; font-size: clamp(2.3rem, 6.4vw, 5.2rem); }
+.ch-line { display: block; overflow: hidden; padding-bottom: .08em; }
+.ch-line > span { display: block; transform: translateY(110%); transition: transform 1s cubic-bezier(.22,1,.36,1); transition-delay: calc(.25s + var(--i) * .12s); }
+.ch-line:last-child > span { background: linear-gradient(90deg, var(--ch-accent), #ff9b6a); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.ch-lead { max-width: 34rem; margin: 1.1rem 0 0; font-size: clamp(.9rem, 1.4vw, 1.05rem); line-height: 1.7; color: var(--ch-muted); transition-delay: .55s; }
+.ch-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.2rem; margin-top: 1.5rem; transition-delay: .7s; }
+.ch-btn { display: inline-flex; padding: .85rem 1.6rem; border-radius: 999px; background: var(--ch-btn-bg); color: var(--ch-btn-ink); font: 700 13px/1 "DM Mono", "DM Sans", monospace; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; text-shadow: none; transition: transform .3s, box-shadow .3s; }
+.ch-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 34px rgba(90,110,255,.45); }
+.ch-link { display: inline-flex; align-items: center; gap: .5rem; border: 0; background: none; color: var(--ch-ink); font: 600 13px/1 "DM Mono", "DM Sans", monospace; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.ch-link span:last-child { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--ch-line); border-radius: 50%; transition: transform .3s, background .3s; }
+.ch-link:hover span:last-child { transform: translateY(3px); background: rgba(160,175,255,.18); }
+.ch.is-ready :is(.ch-badge, .ch-lead, .ch-actions) { opacity: 1; transform: none; }
+.ch.is-ready .ch-line > span { transform: none; }
+.ch.is-fallback :is(.ch-badge, .ch-lead, .ch-actions) { opacity: 1; transform: none; }
+.ch.is-fallback .ch-line > span { transform: none; }
+
+.ch-cue { position: absolute; left: 50%; bottom: 26px; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: .6rem; transform: translateX(-50%); font: 600 10px/1 "DM Mono", monospace; letter-spacing: 3px; color: rgba(185,196,255,.7); pointer-events: none; }
+.ch-cue i { width: 1px; height: 38px; background: linear-gradient(180deg, rgba(185,196,255,.9), transparent); transform-origin: top; animation: ch-cue 1.8s ease-in-out infinite; }
+@keyframes ch-cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ch :is(.ch-badge, .ch-lead, .ch-actions, .ch-line > span) { transition: none !important; opacity: 1; transform: none; } .ch-cue i { animation: none; } }

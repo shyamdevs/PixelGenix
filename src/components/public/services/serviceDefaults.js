@@ -1,0 +1,11 @@
+// Shown until an admin saves their own list in Admin → Digital Marketing → Services manager.
+export const defaultServices = [
+  { title: "Search Engine Optimization", tag: "Build compounding visibility", icon: "Search", tone: "amber", href: "/services/seo", description: "Rank higher in relevant search results and earn high-intent organic traffic through technical SEO, useful content and search strategy." },
+  { title: "Social Media Marketing", tag: "Earn attention", icon: "Instagram", tone: "rose", href: "/services/smm", description: "Build brand awareness, organic audience traction and engagement across Instagram, LinkedIn, YouTube and other relevant platforms." },
+  { title: "Social Media Management", tag: "Stay consistent", icon: "Megaphone", tone: "violet", href: "/services/smm", description: "Manage content calendars, community replies, reputation and profile presentation with a consistent brand voice." },
+  { title: "Local & Map SEO", tag: "Get found nearby", icon: "MapPin", tone: "blue", href: "/services/smo", description: "Improve local search visibility, connect with nearby customers and build a trustworthy review presence." },
+  { title: "Meta Advertising", tag: "Reach the right people", icon: "Target", tone: "indigo", href: "/services/ppc", description: "Create audience-led Facebook and Instagram campaigns with purposeful creative, testing and conversion tracking." },
+  { title: "Google Advertising", tag: "Capture active demand", icon: "MousePointerClick", tone: "cyan", href: "/services/ppc", description: "Reach active buyers through Search, Shopping, YouTube and remarketing campaigns built around intent and cost control." },
+  { title: "Video & Reels Editing", tag: "Make the first seconds count", icon: "Video", tone: "red", href: "#growth-diagnostic", description: "Create hook-led reels, ad creatives and motion content that communicate your message in the first few seconds." },
+  { title: "Creative & Post Design", tag: "Look unmistakable", icon: "Sparkles", tone: "emerald", href: "#growth-diagnostic", description: "Design social posts, carousels, banners and campaign graphics that build a consistent brand identity." },
+].map((item, index) => ({ ...item, id: `service-${index}`, media: { kind: "image", url: "" }, showOnWebsite: true, order: index + 1 }));

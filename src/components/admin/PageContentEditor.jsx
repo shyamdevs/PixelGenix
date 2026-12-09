@@ -1,0 +1,95 @@
+"use client";
+import { useState } from "react";
+import { Save } from "lucide-react";
+import DesignStudio from "../design/DesignStudio";
+import ImportPanel from "../design/importer/ImportPanel";
+import PageSectionsEditor from "./PageSectionsEditor";
+import DigitalMarketingProjectsEditor from "./DigitalMarketingProjectsEditor";
+import CodePageBanner from "./CodePageBanner";
+import GalleryManager from "./GalleryManager";
+import BlogManager from "./BlogManager";
+import TemplateManager from "./TemplateManager";
+import TemplatePlansManager from "./TemplatePlansManager";
+import VideoManager from "./VideoManager";
+import TeamManager from "./TeamManager";
+import FounderManager from "./FounderManager";
+import StoryManager from "./StoryManager";
+import ServicesManager from "./ServicesManager";
+import ReviewsManager from "./ReviewsManager";
+import ContactTopicsManager from "./ContactTopicsManager";
+import { isAboutKind, isBlogKind, isContactKind, isTemplateKind, isVideosKind } from "../public/pageKinds";
+import { isGalleryPage as detectGallery } from "../public/galleryConfig";
+import DigitalMarketingServicesEditor from "./DigitalMarketingServicesEditor";
+const field = "mt-1.5 w-full rounded-xl border border-pg-primary/15 bg-white px-3.5 py-3 text-xs text-pg-primary outline-none transition duration-200 focus:border-pg-secondary focus:ring-4 focus:ring-pg-secondary/10";
+export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRef, token, saving, onMetaChange, onContentChange, onSave }) {
+  const pageUrl = isSubmenu ? `/services/${item.slug}` : `/menu/${item.slug}`;
+  const sections = item.pageContent?.sections || [];
+  const identity = `${item.id || ""} ${item.slug || ""} ${item.label || ""}`.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const isDigitalMarketingPage = identity.includes("digitalmarket") || identity.includes("digitalmarketing");
+  const isGalleryPage = !isDigitalMarketingPage && detectGallery(item.id, item.slug, item.label);
+  const isBlogPage = !isDigitalMarketingPage && !isGalleryPage && isBlogKind(item.id, item.slug, item.label);
+  const isTemplatePage = !isDigitalMarketingPage && !isGalleryPage && !isBlogPage && isTemplateKind(item.id, item.slug, item.label);
+  const isVideosPage = !isSubmenu && !isDigitalMarketingPage && !isGalleryPage && !isBlogPage && !isTemplatePage && isVideosKind(item.id, item.slug, item.label);
+  const isAboutPage = !isDigitalMarketingPage && !isGalleryPage && !isBlogPage && !isTemplatePage && !isVideosPage && isAboutKind(item.id, item.slug, item.label);
+  const isContactPage = !isDigitalMarketingPage && !isGalleryPage && !isBlogPage && !isTemplatePage && !isVideosPage && !isAboutPage && isContactKind(item.id, item.slug, item.label);
+  const pageKind = isGalleryPage ? "gallery" : isBlogPage ? "blog" : isTemplatePage ? "template" : isVideosPage ? "video" : isAboutPage ? "about" : isContactPage ? "contact" : "";
+  const [mode, setMode] = useState(isGalleryPage ? "gallery" : isBlogPage ? "blogs" : isTemplatePage ? "templates" : isVideosPage ? "videos" : isAboutPage ? "team" : isContactPage ? "topics" : "studio");
+  const tab = id => `rounded-lg px-4 py-2 text-[11px] font-bold transition ${mode === id ? "bg-white text-pg-primary shadow-sm" : "text-pg-muted"}`;
+  return <div className="space-y-6 animate-[adminContentIn_.5s_ease-out_both] motion-reduce:animate-none">
+    <header className="flex flex-wrap items-end justify-between gap-3"><div><p className="font-mono text-[9px] font-bold tracking-[1.5px] text-pg-secondary-ink">{isSubmenu ? `SUBMENU PAGE · ${parentLabel}` : "TOP-LEVEL MENU PAGE"}</p><h2 className="mt-2 text-2xl font-extrabold tracking-[-1px] text-pg-primary">{item.label || "Untitled page"}</h2><p className="mt-1 text-[11px] text-pg-muted">Public URL: <span className="font-semibold text-pg-secondary-ink">{pageUrl}</span></p></div><button onClick={onSave} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-pg-primary px-4 py-3 text-xs font-bold text-white transition hover:bg-pg-primary-dark disabled:opacity-50"><Save size={15} />{saving ? "Saving…" : "Save page"}</button></header>
+    <CodePageBanner item={item} token={token} onContentChange={onContentChange} />
+    <section className="rounded-2xl border border-pg-primary/10 bg-white p-4 shadow-[0_8px_30px_rgba(11,61,145,.035)] sm:p-6"><p className="font-mono text-[9px] font-bold tracking-[1.4px] text-pg-secondary-ink">PAGE SETTINGS</p><div className="mt-3 grid gap-4 sm:grid-cols-2"><label className="text-[11px] font-semibold text-pg-ink">Menu name<input value={item.label || ""} onChange={event => onMetaChange({ label: event.target.value })} className={field} /></label><label className="text-[11px] font-semibold text-pg-ink">URL slug<input value={item.slug || ""} onChange={event => onMetaChange({ slug: event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })} className={field} /></label></div>
+      {!isSubmenu && <label className="mt-4 block text-[11px] font-semibold text-pg-ink">Menu behavior<select value={item.type || "dropdown"} onChange={event => onMetaChange({ type: event.target.value })} className={field}><option value="dropdown">Dropdown menu + page overview</option><option value="link">Direct page link</option></select></label>}</section>
+    <div className="inline-flex flex-wrap rounded-xl bg-pg-bg p-1">
+      {isAboutPage && <button onClick={() => setMode("founder")} className={tab("founder")}>Founders</button>}
+      {isAboutPage && <button onClick={() => setMode("team")} className={tab("team")}>Team members</button>}
+      {isAboutPage && <button onClick={() => setMode("story")} className={tab("story")}>Our story</button>}
+      {isAboutPage && <button onClick={() => setMode("whatwedo")} className={tab("whatwedo")}>What we do</button>}
+      {isAboutPage && <button onClick={() => setMode("reviews")} className={tab("reviews")}>Reviews</button>}
+      {isContactPage && <button onClick={() => setMode("topics")} className={tab("topics")}>What is it about? options</button>}
+      {isGalleryPage && <button onClick={() => setMode("gallery")} className={tab("gallery")}>Add gallery image</button>}
+      {isBlogPage && <button onClick={() => setMode("blogs")} className={tab("blogs")}>Write blog</button>}
+      {isTemplatePage && <button onClick={() => setMode("templates")} className={tab("templates")}>Sidebar menu &amp; templates</button>}
+      {isVideosPage && <button onClick={() => setMode("videos")} className={tab("videos")}>Sidebar menu &amp; videos</button>}
+      {isTemplatePage && <button onClick={() => setMode("plans")} className={tab("plans")}>Plans &amp; download pop-up</button>}
+      <button onClick={() => setMode("studio")} className={tab("studio")}>Design Studio (visual)</button>
+      {isDigitalMarketingPage
+        ? <><button onClick={() => setMode("projects")} className={tab("projects")}>Projects manager</button><button onClick={() => setMode("services")} className={tab("services")}>Services manager</button></>
+        : isGalleryPage || isBlogPage || isTemplatePage || isVideosPage || isAboutPage || isContactPage ? null
+        : <button onClick={() => setMode("forms")} className={tab("forms")}>Form builder (classic)</button>}
+      <button onClick={() => setMode("import")} className={tab("import")}>Import (image + design.md)</button>
+    </div>
+    {mode === "topics" && isContactPage ? <ContactTopicsManager items={item.pageContent?.contactTopics || []} onChange={contactTopics => onContentChange({ contactTopics })} />
+      : mode === "whatwedo" && isAboutPage ? <ServicesManager items={item.pageContent?.whatWeDo || []} token={token} onChange={whatWeDo => onContentChange({ whatWeDo })} />
+      : mode === "reviews" && isAboutPage ? <ReviewsManager items={item.pageContent?.reviews || []} token={token} onChange={reviews => onContentChange({ reviews })} />
+      : mode === "story" && isAboutPage ? <StoryManager items={item.pageContent?.story || []} token={token} onChange={story => onContentChange({ story })} />
+      : mode === "founder" && isAboutPage ? <FounderManager founders={item.pageContent?.founders || []} legacy={item.pageContent?.founder} settings={item.pageContent?.founderSettings || {}} token={token} onChange={onContentChange} />
+      : mode === "team" && isAboutPage ? <TeamManager items={item.pageContent?.team || []} token={token} onChange={team => onContentChange({ team })} />
+      : mode === "gallery" && isGalleryPage ? <GalleryManager items={item.pageContent?.gallery || []} token={token} onChange={gallery => onContentChange({ gallery })} />
+      : mode === "templates" && isTemplatePage ? <TemplateManager settings={item.pageContent?.templateSettings || {}} menus={item.pageContent?.templateMenus || []} templates={item.pageContent?.templates || []} token={token} onChange={onContentChange} />
+      : mode === "videos" && isVideosPage ? <VideoManager settings={item.pageContent?.videoSettings || {}} menus={item.pageContent?.videoMenus || []} videos={item.pageContent?.videos || []} token={token} onChange={onContentChange} />
+      : mode === "plans" && isTemplatePage ? <TemplatePlansManager plans={item.pageContent?.templatePlans || []} settings={item.pageContent?.templateSettings || {}} onChange={onContentChange} />
+      : mode === "blogs" && isBlogPage ? <BlogManager items={item.pageContent?.blogs || []} token={token} onChange={blogs => onContentChange({ blogs })} />
+      : mode === "studio" ? <DesignStudio pageKind={pageKind} item={item} pageRef={pageRef} token={token} saving={saving} pageUrl={pageUrl} onContentChange={onContentChange} onSave={onSave} />
+      : mode === "services" && isDigitalMarketingPage ? <DigitalMarketingServicesEditor services={item.pageContent?.services || []} managed={Boolean(item.pageContent?.servicesManaged)} token={token} saving={saving} onSave={onSave} onChange={services => onContentChange({ services, servicesManaged: true })} />
+      : mode === "import" ? <ImportPanel item={item} token={token} onContentChange={onContentChange} onImported={() => setMode("studio")} />
+      : isDigitalMarketingPage ? <DigitalMarketingProjectsEditor
+        popups={item.pageContent?.design?.popups || []}
+        projects={item.pageContent?.projects || []}
+        categories={item.pageContent?.industries || []}
+        categoriesManaged={Boolean(item.pageContent?.industriesManaged)}
+        packages={item.pageContent?.packages || []}
+        packagesManaged={Boolean(item.pageContent?.packagesManaged)}
+        partners={item.pageContent?.partners || []}
+        partnersManaged={Boolean(item.pageContent?.partnersManaged)}
+        googleReviews={item.pageContent?.googleReviews || []}
+        token={token}
+        onChange={projects => onContentChange({ projects })}
+        onCategoriesChange={(industries, projects) => onContentChange({ industries, industriesManaged: true, ...(projects ? { projects } : {}) })}
+        onPackagesChange={packages => onContentChange({ packages, packagesManaged: true })}
+        onPartnersChange={partners => onContentChange({ partners, partnersManaged: true })}
+        onGoogleReviewsChange={googleReviews => onContentChange({ googleReviews })}
+      />
+      : <PageSectionsEditor sections={sections} token={token} onChange={next => onContentChange({ sections: next })} />}
+  </div>;
+}

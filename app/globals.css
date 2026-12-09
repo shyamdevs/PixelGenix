@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { @apply box-border; }
+  html { scroll-behavior: smooth; }
+  body { @apply m-0 min-w-[320px] bg-white font-sans text-pg-ink antialiased; }
+  a { @apply text-inherit no-underline; }
+  button, input, select { font: inherit; }
+  button { @apply cursor-pointer; }
+  ::selection { @apply bg-pg-primary text-white; }
+}
+
+/* Digital Marketing landing page interactions */
+@keyframes dm-marquee-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes dm-bar-rise { from { transform: scaleY(.18); opacity: .35; transform-origin: bottom; } to { transform: scaleY(1); opacity: .9; transform-origin: bottom; } }
+@keyframes dm-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.dm-hero-grid { background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 36px 36px; mask-image: linear-gradient(to bottom, black, transparent 95%); }
+.dm-gradient-text { background: linear-gradient(115deg, #3ba7f2 5%, #8fcbf7 48%, #ff9b6a 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.dm-marquee-mask { mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); }
+.dm-marquee { animation: dm-marquee-scroll 30s linear infinite; }
+.dm-marquee:hover { animation-play-state: paused; }
+.dm-service-icon { background: #e8f6ff; color: #1a6fc4; }
+.dm-tone-amber { background: #fff1e8; color: #c2410c; }
+.dm-tone-rose { background: #ffe8dc; color: #d9480f; }
+.dm-tone-violet { background: #ecebff; color: #19166b; }
+.dm-tone-blue { background: #e3f2fd; color: #1a6fc4; }
+.dm-tone-indigo { background: #e4ecfa; color: #0b3d91; }
+.dm-tone-cyan { background: #e8f6ff; color: #1a6fc4; }
+.dm-tone-red { background: #fff0ea; color: #e5531a; }
+.dm-tone-emerald { background: #e6f4fd; color: #0f7bb5; }
+.dm-reveal { opacity: 1; transform: none; }
+.dm-motion-ready .dm-reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.dm-motion-ready .dm-reveal.is-visible { opacity: 1; transform: translateY(0); }
+.dm-page .line-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .dm-marquee, .dm-page [style*="dm-bar-rise"] { animation: none !important; }
+  .dm-motion-ready .dm-reveal, .dm-motion-ready .dm-reveal.is-visible { opacity: 1; transform: none; transition: none; }
+  .dm-service-card, .dm-service-card * { transition-duration: .01ms !important; }
+}
+@keyframes dm-project-enter { from { opacity: 0; transform: translateY(12px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.dm-project-card { animation: dm-project-enter .45s ease both; }
+@media (prefers-reduced-motion: reduce) { .dm-project-card { animation: none !important; } }
+
+/* Service card icon that straddles the image / card-body boundary. The ring matches the card surface so it reads as "cut out". */
+.dm-icon-badge { box-shadow: 0 0 0 4px #fff, 0 10px 22px rgba(11,61,145,.22); }

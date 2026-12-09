@@ -1,0 +1,14 @@
+HORIZONX LICENSE RECEIPT
+========================
+Product:      Brio Contact
+Slug:         brio-contact
+Scope:        Personal (non-commercial)
+Issued (UTC): 2026-12-07 11:40:02 UTC
+License code: HX-1MMW-DN3D-B90E-9MV9
+Verify at:    https://horizonx.so/licenses/verify/HX-1MMW-DN3D-B90E-9MV9
+Reference:    hx1.eyJkIjoyNzQ0LCJrIjoiOWQ0OTMyMWIiLCJsIjoiSFgtMU1NVy1ETjNELUI5MEUtOU1WOSIsInQiOjIwNzk0LCJ1IjoyMDg2M30.7a3c92a418a4cd43
+
+Terms summary:
+- Non-exclusive, non-transferable license governed by HorizonX Terms & Conditions.
+- Reselling, redistributing, sublicensing, or publicly sharing the raw asset files is prohibited.
+- Keep this file for your records; it contains no personal email or billing information.
