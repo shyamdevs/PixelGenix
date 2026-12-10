@@ -38,3 +38,34 @@ export function uploadJson(path, payload, { token, onProgress } = {}) {
     xhr.send(JSON.stringify(payload));
   });
 }
+const toBase64 = file => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+  reader.onerror = () => reject(new Error("Could not read the file."));
+  reader.readAsDataURL(file);
+});
+
+/** Upload a media file for the admin. With Cloudinary configured on the server the browser sends the file straight to Cloudinary
+ *  (works on Vercel, any file size up to the limits); otherwise it falls back to the old base64 upload through the API.
+ *  Resolves to { url, kind }. onProgress receives 0..1. */
+export async function uploadFile(file, { token, type = file.type, onProgress } = {}) {
+  const sign = await request("/admin/uploads/sign", { method: "POST", token, body: JSON.stringify({ type, size: file.size }) });
+  if (sign.mode !== "cloudinary") return uploadJson("/admin/uploads", { name: file.name, type, base64: await toBase64(file) }, { token, onProgress });
+  return new Promise((resolve, reject) => {
+    const form = new FormData();
+    Object.entries(sign.fields).forEach(([key, value]) => form.append(key, value));
+    form.append("file", file);
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", sign.url);
+    xhr.upload.onprogress = event => { if (event.lengthComputable) onProgress?.(event.loaded / event.total); };
+    xhr.onload = () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+      if (xhr.status >= 200 && xhr.status < 300 && data.secure_url) resolve({ url: data.secure_url, kind: sign.kind });
+      else reject(new Error(data?.error?.message || "Upload failed. Please try again."));
+    };
+    xhr.onerror = () => reject(new Error("Network error. Please check your connection and try again."));
+    xhr.onabort = () => reject(new Error("Upload cancelled."));
+    xhr.send(form);
+  });
+}

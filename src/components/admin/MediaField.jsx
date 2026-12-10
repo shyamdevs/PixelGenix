@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Link2, UploadCloud } from "lucide-react";
-import { uploadJson } from "../../api";
+import { uploadFile } from "../../api";
 import UploadPill from "./UploadPill";
 
 const input = "mt-1.5 w-full rounded-xl border border-pg-primary/15 bg-white px-3 py-3 text-xs text-pg-primary outline-none transition focus:border-pg-secondary focus:ring-4 focus:ring-pg-secondary/10";
@@ -29,8 +29,7 @@ export default function MediaField({ label, media = {}, token, onChange, imageOn
     if (file.size > limit * 1024 * 1024) fail(`Please select a file smaller than ${limit} MB.`);
     setError("");
     try {
-      const dataUrl = await fileToDataUrl(file);
-      const result = await uploadJson("/admin/uploads", { name: file.name, type: file.type, base64: dataUrl.split(",")[1] }, { token, onProgress });
+      const result = await uploadFile(file, { token, onProgress });
       onChange({ kind: file.type.startsWith("video/") ? "video" : "image", source: "upload", url: result.url });
       setSource("upload");
     } catch (err) { setError(err.message); throw err; }

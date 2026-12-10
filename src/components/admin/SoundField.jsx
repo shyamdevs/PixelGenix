@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Link2, Play, Trash2, UploadCloud, Volume2, VolumeX } from "lucide-react";
-import { uploadJson } from "../../api";
+import { uploadFile } from "../../api";
 import UploadPill from "./UploadPill";
 import { playClick } from "../public/clickSound";
 
@@ -34,7 +34,7 @@ export default function SoundField({ settings = {}, token, onChange }) {
     if (file.size > 3 * 1024 * 1024) fail("Please choose a sound smaller than 3 MB (click sounds are tiny - 1 to 2 seconds is enough).");
     setError("");
     try {
-      const result = await uploadJson("/admin/uploads", { name: file.name, type, base64: await toBase64(file) }, { token, onProgress });
+      const result = await uploadFile(file, { token, type, onProgress });
       patch({ clickSound: { kind: "audio", source: "upload", url: result.url } });
     } catch (err) { setError(err.message); throw err; }
   }
