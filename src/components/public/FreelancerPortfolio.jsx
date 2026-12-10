@@ -38,13 +38,14 @@ const CSS = `
 .fp-photo::before{content:"";position:absolute;inset:-6.5%;border-radius:999px;border:1px solid rgba(11,61,145,.14);animation:fp-spin 40s linear infinite}
 .fp-photo::after{content:"";position:absolute;inset:-6.5%;border-radius:999px;background:conic-gradient(from 0deg,transparent 0 70%,rgba(59,167,242,.55) 85%,transparent 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));animation:fp-spin 9s linear infinite}
 .fp-img{position:absolute;inset:0;border-radius:999px;overflow:hidden;background:linear-gradient(135deg,#0B3D91,#3BA7F2);box-shadow:0 30px 70px rgba(11,61,145,.28),inset 0 0 0 6px #fff}
-.fp-img img{width:100%;height:100%;object-fit:cover}
+.fp-img img{width:100%;height:100%;object-fit:contain;object-position:center}
 .fp-img span{display:grid;place-items:center;height:100%;font:800 clamp(64px,12vw,120px)/1 var(--font-display,Manrope,sans-serif);color:rgba(255,255,255,.92);letter-spacing:-.05em}
 .fp-float{position:absolute;z-index:2;animation:fp-bob 6s ease-in-out infinite;box-shadow:0 12px 28px rgba(11,61,145,.14)}
-.fp-soc{position:absolute;right:-18px;top:50%;z-index:3;display:flex;flex-direction:column;gap:12px;transform:translateY(-50%)}
+.fp-soc{position:absolute;right:-74px;top:50%;z-index:3;display:flex;flex-direction:column;gap:12px;transform:translateY(-50%)}
 .fp-soc a{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:#fff;border:1px solid var(--pg-border);color:var(--pg-primary);box-shadow:0 10px 24px rgba(11,61,145,.1);transition:transform .25s,background .25s,color .25s}
 .fp-soc a:hover{background:var(--pg-primary);color:#fff;transform:scale(1.1)}
-@media(max-width:640px){.fp-soc{right:-6px}.fp-soc a{width:38px;height:38px}}
+@media(max-width:1180px){.fp-soc{right:-60px}}
+@media(max-width:640px){.fp-soc{right:-10px}.fp-soc a{width:38px;height:38px}}
 /* projects */
 .fp-proj{display:flex;flex-direction:column;overflow:hidden;border-radius:26px;background:#fff;border:1px solid var(--pg-border);box-shadow:0 14px 40px rgba(11,61,145,.07);transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s,border-color .3s}
 .fp-proj:hover{transform:translateY(-8px);box-shadow:0 30px 70px rgba(11,61,145,.16);border-color:rgba(59,167,242,.6)}
@@ -158,7 +159,7 @@ export default function FreelancerPortfolio({ item, sectionLabel = "", settings 
         {stats.length > 0 && <dl data-in style={d()} className="mt-12 flex flex-wrap gap-x-12 gap-y-6">{stats.map(([count, label]) => <div key={label}><dt className="font-display text-4xl font-extrabold tracking-[-.04em] text-pg-primary">{count}{label === "Projects" ? "+" : ""}</dt><dd className="mt-1 font-mono text-[11px] tracking-wide text-pg-muted">{label}</dd></div>)}</dl>}
       </div>
       <div data-in style={d()} className="relative">
-        <div className="fp-photo">
+        <div className="fp-photo lg:-translate-x-10">
           <div className="fp-img">{item.photo?.url ? <img src={item.photo.url} alt={item.name} /> : <span aria-hidden="true">{initialsOf(item.name)}</span>}</div>
           {floating.map((skill, index) => <span key={skill} className={`fp-chip fp-float ${spots[index]}`} style={{ animationDelay: `${index * 1.3}s` }}>{skill}</span>)}
           {socials.length > 0 && <div className="fp-soc">{socials.map(([href, label, Icon]) => <a key={label} href={href} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer" aria-label={label} title={label}><Icon size={18} /></a>)}</div>}

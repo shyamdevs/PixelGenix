@@ -12,23 +12,20 @@ import { playClick } from "./clickSound";
 import { VIDEO_THEME_CSS } from "./videoTheme";
 
 /* Freelancer page. Same structure as the Videos page: glass sidebar with the sections made in the admin ("Digital Marketing", "Website", ...)
-   and a search box on the left, the freelancers of the chosen section on the right - 4 cards per row, every card tilts towards the pointer.
+   and a search box on the left, the freelancers of the chosen section on the right - 2 cards per row (4 per section on \"All\"), every card tilts towards the pointer.
    A click opens the freelancer's full portfolio: a page that rises from the bottom with a curved "hill" edge (see PageRevealSheet). */
 const CSS = `
 .fl-panel{container-type:inline-size}
-.fl-grid{display:grid;gap:20px;grid-template-columns:repeat(4,minmax(0,1fr))}
-@container (max-width:760px){.fl-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@container (max-width:560px){.fl-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
-@container (max-width:340px){.fl-grid{grid-template-columns:minmax(0,1fr)}}
+.fl-grid{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (max-width:460px){.fl-grid{grid-template-columns:minmax(0,1fr);gap:16px}}
 .fl-cell{animation:fl-in .7s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 55ms);perspective:900px}
 .fl-card{display:flex;flex-direction:column;width:100%;height:100%;text-align:left;padding:10px 10px 16px;border-radius:24px;background:#fff;border:1px solid #D8EAF7;
   box-shadow:0 10px 30px rgba(11,61,145,.08);transition:box-shadow .35s,border-color .3s;transform:translateZ(0)}
 .fl-cell:hover .fl-card{box-shadow:0 28px 60px rgba(11,61,145,.2);border-color:rgba(59,167,242,.7)}
-.fl-ph{position:relative;aspect-ratio:1/1.06;overflow:hidden;border-radius:16px;background:linear-gradient(135deg,#0B3D91,#3BA7F2)}
-.fl-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.22,1,.36,1)}
-.fl-cell:hover .fl-ph img{transform:scale(1.07)}
+.fl-ph{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:16px;background:linear-gradient(135deg,#0B3D91,#3BA7F2)}
+.fl-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;transition:transform .8s cubic-bezier(.22,1,.36,1)}
+.fl-cell:hover .fl-ph img{transform:scale(1.04)}
 .fl-ph b{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(40px,6cqw,64px)/1 var(--font-display,Manrope,sans-serif);letter-spacing:-.05em;color:rgba(255,255,255,.9)}
-.fl-ph::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(to top,rgba(6,18,43,.55),transparent);pointer-events:none}
 .fl-sec{position:absolute;left:10px;top:10px;z-index:2;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);font-size:9.5px;font-weight:800;color:#C2410C}
 .fl-body{display:flex;flex:1;flex-direction:column;padding:14px 8px 0}
 .fl-role{font:700 9.5px/1.3 var(--font-mono,"DM Mono",monospace);letter-spacing:.16em;text-transform:uppercase;color:#C2410C}
@@ -64,7 +61,7 @@ function FreelancerCard({ item, sectionLabel, onOpen, index }) {
   </div>;
 }
 
-export default function FreelancerShowcase({ menus = [], freelancers = [], settings: savedSettings = {}, title = "Freelancers", showHeader = true, preview = false }) {
+export default function FreelancerShowcase({ menus = [], freelancers = [], settings: savedSettings = {}, title = "Freelancers", preview = false }) {
   const [active, setActive] = useState("all");
   const [drawer, setDrawer] = useState(false);
   const [openId, setOpenId] = useState(null);
@@ -105,8 +102,7 @@ export default function FreelancerShowcase({ menus = [], freelancers = [], setti
 
   return <section ref={root} className={preview ? "vd-theme relative" : "vd-theme relative min-h-[70vh]"} aria-label="Freelancers">
     <style>{VIDEO_THEME_CSS}</style><style>{CSS}</style>
-    {showHeader && <header className="mx-auto max-w-[1500px] px-4 pb-2 pt-10 sm:px-8"><h1 className="text-[clamp(32px,5vw,56px)] font-extrabold leading-[1.05] tracking-[-.04em] text-pg-primary">{settings.heroTitle || title}</h1>{settings.heroText && <p className="mt-3 max-w-3xl text-[15px] leading-7 text-pg-muted">{settings.heroText}</p>}</header>}
-    <div className="gs-wrap mx-auto max-w-[1500px] px-4 py-8 sm:px-8">
+    <div className="gs-wrap mx-auto max-w-[1500px] px-4 py-8 sm:px-8 lg:pt-12">
       <div className="flex items-stretch">
         <div className="flex shrink-0">
           <GlassSidebar items={items} active={query ? "" : active} onSelect={pickFromSidebar} onSearch={openSearch} open={drawer} onClose={() => setDrawer(false)} title="Browse freelancers" logo={settings.logoUrl || undefined} ariaLabel="Freelancer sections" sticky={!preview} emptyText="No section yet. Add one from the admin page." />

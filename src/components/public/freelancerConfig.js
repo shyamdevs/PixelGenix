@@ -1,5 +1,5 @@
 /** Freelancer page: shared helpers for the public page and the admin form. */
-export const FREELANCER_PREVIEW_COUNT = 4; // one row of cards per section on the "All freelancers" view
+export const FREELANCER_PREVIEW_COUNT = 4; // two rows of 2 cards per section on the "All freelancers" view
 export const freelancersOf = (list = [], menuId) => list.filter(item => item.menuId === menuId);
 
 export const DEFAULT_FREELANCER_SETTINGS = {
