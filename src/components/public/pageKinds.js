@@ -6,16 +6,19 @@ export const isBlogKind = (...parts) => { const id = squash(...parts); return id
 export const isTemplateKind = (...parts) => squash(...parts).includes("template");
 /** The Videos page: only a page whose own id / slug / label is exactly "video(s)" - so submenu pages such as "Video Editing" never turn into it. */
 export const isVideosKind = (...parts) => parts.some(part => /^videos?$/.test(squash(part)));
+/** The Freelancer page: only a page whose own id / slug / label is exactly "freelancer(s)" (so e.g. "Freelancer Training" never turns into it). */
+export const isFreelancerKind = (...parts) => parts.some(part => /^freelancers?$/.test(squash(part)));
 /** The About page. Checked last, after gallery / blog / template, so those pages never turn into an About page. */
 export const isAboutKind = (...parts) => squash(...parts).includes("about");
 /** The Contact Us page. Checked after About, so only otherwise-plain pages become the contact page. */
 export const isContactKind = (...parts) => squash(...parts).includes("contact");
-/** "gallery" | "blog" | "template" | "video" | "" */
+/** "gallery" | "blog" | "template" | "video" | "freelancer" | "" */
 export function pageKindOf(...parts) {
   if (isDigitalMarketing(...parts)) return "";
   if (isGalleryKind(...parts)) return "gallery";
   if (isBlogKind(...parts)) return "blog";
   if (isTemplateKind(...parts)) return "template";
   if (isVideosKind(...parts)) return "video";
+  if (isFreelancerKind(...parts)) return "freelancer";
   return "";
 }
