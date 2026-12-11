@@ -42,11 +42,12 @@ function Highlight({ text, query }) {
   return <>{text.slice(0, at)}<mark>{text.slice(at, at + q.length)}</mark>{text.slice(at + q.length)}</>;
 }
 
-export default function FreelancerSearch({ freelancers = [], menus = [], initial = "", onSubmit, onPickMenu, onClose }) {
+/* Also used by the Projects page: pass `suggest` (text => entries), `icons`, `kinds`, `placeholder`, `hint` and `label` to reuse the same box. */
+export default function FreelancerSearch({ freelancers = [], menus = [], initial = "", onSubmit, onPickMenu, onClose, suggest, icons = ICONS, kinds = KIND, placeholder = "Search by name, role or tech skill…", hint = "Type a freelancer name, a role (e.g. SEO expert) or a tech skill (e.g. React), then press Enter to see everyone who matches.", label = "Search freelancers" }) {
   const [text, setText] = useState(initial);
   const [cursor, setCursor] = useState(-1);
   const input = useRef(null);
-  const suggestions = useMemo(() => freelancerSuggestions(freelancers, menus, text), [freelancers, menus, text]);
+  const suggestions = useMemo(() => (suggest ? suggest(text) : freelancerSuggestions(freelancers, menus, text)), [suggest, freelancers, menus, text]);
   useEffect(() => {
     input.current?.focus(); input.current?.select();
     const prev = document.body.style.overflow;
@@ -67,13 +68,13 @@ export default function FreelancerSearch({ freelancers = [], menus = [], initial
   };
   if (typeof document === "undefined") return null;
   return createPortal(
-    <div className="vs" role="dialog" aria-modal="true" aria-label="Search freelancers" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="vs" role="dialog" aria-modal="true" aria-label={label} onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
       <style>{CSS}</style>
       <div className="vs-box">
         <div className="vs-row">
           <label className="vs-field">
             <Search size={18} className="shrink-0 text-[#64748B]" aria-hidden="true" />
-            <input ref={input} value={text} onChange={event => setText(event.target.value)} onKeyDown={keys} maxLength={120} placeholder="Search by name, role or tech skill…" aria-label="Search freelancers" role="combobox" aria-expanded={suggestions.length > 0} aria-controls="vs-suggest" autoComplete="off" />
+            <input ref={input} value={text} onChange={event => setText(event.target.value)} onKeyDown={keys} maxLength={120} placeholder={placeholder} aria-label={label} role="combobox" aria-expanded={suggestions.length > 0} aria-controls="vs-suggest" autoComplete="off" />
             {text && <button type="button" className="vs-clear" aria-label="Clear" onClick={() => { setText(""); input.current?.focus(); }}><X size={14} /></button>}
           </label>
           <button type="button" className="vs-go" aria-label="Search" onClick={() => text.trim() && run(null)}><Search size={19} /></button>
@@ -81,12 +82,12 @@ export default function FreelancerSearch({ freelancers = [], menus = [], initial
         </div>
         {suggestions.length > 0
           ? <ul id="vs-suggest" role="listbox" className="vs-list">{suggestions.map((entry, index) => {
-            const Icon = ICONS[entry.type];
+            const Icon = icons[entry.type] || Search;
             return <li key={`${entry.type}-${entry.text}`} role="presentation"><button type="button" role="option" aria-selected={index === cursor} className="vs-item" onMouseEnter={() => setCursor(index)} onClick={() => run(entry)}>
-              <Icon size={16} className="shrink-0 text-[#3BA7F2]" aria-hidden="true" /><span className="t"><Highlight text={entry.text} query={text} /></span><span className="vs-kind">{KIND[entry.type]}</span>
+              <Icon size={16} className="shrink-0 text-[#3BA7F2]" aria-hidden="true" /><span className="t"><Highlight text={entry.text} query={text} /></span><span className="vs-kind">{kinds[entry.type]}</span>
             </button></li>;
           })}</ul>
-          : <p className="vs-hint">{text.trim() ? "No suggestions - press Enter to search anyway." : "Type a freelancer name, a role (e.g. SEO expert) or a tech skill (e.g. React), then press Enter to see everyone who matches."}</p>}
+          : <p className="vs-hint">{text.trim() ? "No suggestions - press Enter to search anyway." : hint}</p>}
       </div>
     </div>,
     document.body,

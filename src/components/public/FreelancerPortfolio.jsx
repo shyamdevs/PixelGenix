@@ -1,8 +1,9 @@
 "use client";
 import { useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Globe, Linkedin, Mail, MapPin, Send, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Github, Mail, MapPin, X } from "lucide-react";
 import { request } from "../../api";
 import { firstName, initialsOf } from "./freelancerConfig";
+import SpringyInput, { SpringyDone } from "../motion/SpringyInput";
 
 /* One freelancer's portfolio (opens inside the curved reveal sheet). Order of the page:
    name (left) + photo (right) -> projects -> about -> tech skills -> experience & education -> connect form.
@@ -41,12 +42,7 @@ const CSS = `
 .fp-img img{width:100%;height:100%;object-fit:contain;object-position:center}
 .fp-img span{display:grid;place-items:center;height:100%;font:800 clamp(64px,12vw,120px)/1 var(--font-display,Manrope,sans-serif);color:rgba(255,255,255,.92);letter-spacing:-.05em}
 .fp-float{position:absolute;z-index:2;animation:fp-bob 6s ease-in-out infinite;box-shadow:0 12px 28px rgba(11,61,145,.14)}
-.fp-soc{position:absolute;right:-74px;top:50%;z-index:3;display:flex;flex-direction:column;gap:12px;transform:translateY(-50%)}
-.fp-soc a{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:#fff;border:1px solid var(--pg-border);color:var(--pg-primary);box-shadow:0 10px 24px rgba(11,61,145,.1);transition:transform .25s,background .25s,color .25s}
-.fp-soc a:hover{background:var(--pg-primary);color:#fff;transform:scale(1.1)}
-@media(max-width:1180px){.fp-soc{right:-60px}}
-@media(max-width:640px){.fp-soc{right:-10px}.fp-soc a{width:38px;height:38px}}
-/* projects */
+@media(max-width:1180px){@media(max-width:640px){/* projects */
 .fp-proj{display:flex;flex-direction:column;overflow:hidden;border-radius:26px;background:#fff;border:1px solid var(--pg-border);box-shadow:0 14px 40px rgba(11,61,145,.07);transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s,border-color .3s}
 .fp-proj:hover{transform:translateY(-8px);box-shadow:0 30px 70px rgba(11,61,145,.16);border-color:rgba(59,167,242,.6)}
 .fp-pimg{position:relative;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,#E8F6FF,#CFE6F7)}
@@ -60,11 +56,7 @@ const CSS = `
 .fp-tl::before{content:"";position:absolute;left:13px;top:12px;bottom:12px;width:2px;background:linear-gradient(var(--pg-secondary),rgba(59,167,242,.15))}
 .fp-node{position:absolute;left:-46px;top:2px;display:grid;place-items:center;width:28px;height:28px;border-radius:99px;background:#F4FAFF;border:2px solid var(--pg-secondary)}
 .fp-node::after{content:"";width:8px;height:8px;border-radius:99px;background:var(--pg-primary)}
-/* form */
-.fp-lab{display:block;margin-bottom:8px;font:700 10px/1 var(--font-mono,"DM Mono",monospace);letter-spacing:.22em;text-transform:uppercase;color:var(--pg-primary)}
-.fp-in{width:100%;padding:16px 18px;border-radius:18px;border:1.5px solid var(--pg-border);background:#F7FBFF;font-size:15px;color:var(--pg-ink);outline:0;transition:border-color .2s,box-shadow .2s,background .2s}
-.fp-in:focus{border-color:var(--pg-secondary);box-shadow:0 0 0 4px rgba(59,167,242,.16);background:#fff}
-.fp-in::placeholder{color:#94A8BD}
+/* form: fields are SpringyInput (../motion/SpringyInput) */
 /* entrance (starts when the sheet has finished rising) */
 .fp [data-in]{opacity:0;transform:translateY(26px)}
 .fp.go [data-in]{animation:fp-up .8s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(260ms + var(--d,0) * 85ms)}
@@ -77,16 +69,41 @@ const CSS = `
 const paragraphs = text => String(text || "").split(/\n{2,}|\n/).map(part => part.trim()).filter(Boolean);
 const host = url => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
 
+const EMPTY_FORM = { name: "", email: "", subject: "", message: "", website: "" };
+const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Springy fields in the site's colours: soft blue field, PixelGenix blue text, sky-blue focus ring and tick
+const FIELD_LOOK = { bg: "#F7FBFF", fg: "#0B3D91", borderColor: "rgba(11,61,145,.14)", radius: 18, accent: "#3BA7F2", labelColor: "#6B7F99" };
+
 function ConnectForm({ item, settings, pagePath, id }) {
-  const [values, setValues] = useState({ name: "", email: "", subject: "", message: "", website: "" });
+  const [values, setValues] = useState(EMPTY_FORM);
+  const [errors, setErrors] = useState({});
+  const [shakes, setShakes] = useState({ name: 0, email: 0, message: 0 });
+  const [flyKey, setFlyKey] = useState(0);
   const [state, setState] = useState("idle"); // idle | sending | sent | error
   const [error, setError] = useState("");
-  const set = key => event => setValues(old => ({ ...old, [key]: event.target.value }));
+  const first = firstName(item.name);
+  const set = key => event => {
+    const value = event.target.value;
+    setValues(old => ({ ...old, [key]: value }));
+    if (errors[key]) setErrors(old => ({ ...old, [key]: "" }));
+  };
+  const check = v => ({
+    name: v.name.trim().length > 1 ? "" : "Please tell us your name.",
+    email: !v.email.trim() ? "Please add your email so we can reply." : EMAIL_OK.test(v.email.trim()) ? "" : "That email looks off, check it again.",
+    message: v.message.trim().length > 9 ? "" : "Tell us a little about your project (at least 10 letters).",
+  });
   const submit = async event => {
     event.preventDefault();
     if (state === "sending") return;
-    if (!values.name.trim() || !values.email.trim() || !values.message.trim()) { setError("Please fill in your name, email and message."); setState("error"); return; }
-    setState("sending"); setError("");
+    const found = check(values);
+    const bad = Object.keys(found).filter(key => found[key]);
+    if (bad.length) {
+      // wrong fields shake their letters in a wave, like the springy input demo
+      setErrors(found); setError(""); setState("idle");
+      setShakes(old => { const next = { ...old }; bad.forEach(key => { next[key] += 1; }); return next; });
+      return;
+    }
+    setState("sending"); setError(""); setErrors({});
     try {
       await request("/messages", {
         method: "POST",
@@ -101,25 +118,28 @@ function ConnectForm({ item, settings, pagePath, id }) {
           ],
         }),
       });
-      setState("sent");
+      // letters fly up, then the form turns into the success pill
+      setFlyKey(key => key + 1);
+      setTimeout(() => setState("sent"), 450);
     } catch (err) { setError(err instanceof TypeError ? "Could not reach the server. Please try again." : err.message || "Something went wrong."); setState("error"); }
   };
-  if (state === "sent") return <div id={id} className="fp-card grid min-h-[420px] place-items-center p-10 text-center" role="status">
-    <div><span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-pg-primary text-white"><Send size={26} /></span>
-      <h3 className="mt-6 font-display text-2xl font-extrabold tracking-[-.03em] text-pg-primary">Message sent!</h3>
-      <p className="mx-auto mt-3 max-w-sm text-sm leading-7 text-pg-muted">Thank you. Our team will get back to you soon about working with {firstName(item.name)}.</p>
-      <button type="button" onClick={() => { setValues({ name: "", email: "", subject: "", message: "", website: "" }); setState("idle"); }} className="fp-pill line mt-7">Send another message</button></div>
+  if (state === "sent") return <div id={id} className="fp-card grid min-h-[420px] place-items-center p-8 sm:p-10">
+    <div className="w-full max-w-md text-center">
+      <SpringyDone title="Message sent to PixelGenix" accent="#3BA7F2" text={`Thank you! Our team will get back to you soon about working with ${first}.`} className="text-pg-muted" />
+      <button type="button" onClick={() => { setValues(EMPTY_FORM); setErrors({}); setState("idle"); }} className="fp-pill line mt-7">Send another message</button>
+    </div>
   </div>;
+  const sending = state === "sending";
   return <form id={id} onSubmit={submit} noValidate className="fp-card p-6 sm:p-9">
     <div className="grid gap-5 sm:grid-cols-2">
-      <label><span className="fp-lab">Name</span><input className="fp-in" value={values.name} onChange={set("name")} maxLength={100} placeholder="Your name" autoComplete="name" /></label>
-      <label><span className="fp-lab">Email</span><input className="fp-in" type="email" value={values.email} onChange={set("email")} maxLength={200} placeholder="you@email.com" autoComplete="email" /></label>
+      <SpringyInput {...FIELD_LOOK} name="name" label="Your name" autoComplete="name" maxLength={100} placeholder="e.g. Rahul Verma" value={values.name} onChange={set("name")} error={errors.name} valid={values.name.trim().length > 1} shakeKey={shakes.name} flyKey={flyKey} />
+      <SpringyInput {...FIELD_LOOK} name="email" type="email" label="Email address" autoComplete="email" maxLength={200} placeholder="you@company.com" value={values.email} onChange={set("email")} error={errors.email} valid={EMAIL_OK.test(values.email.trim())} shakeKey={shakes.email} flyKey={flyKey} />
     </div>
-    <label className="mt-5 block"><span className="fp-lab">Subject</span><input className="fp-in" value={values.subject} onChange={set("subject")} maxLength={120} placeholder="What's this about?" /></label>
-    <label className="mt-5 block"><span className="fp-lab">Message</span><textarea className="fp-in min-h-[150px] resize-y" value={values.message} onChange={set("message")} maxLength={4000} placeholder={`Tell us about your project for ${firstName(item.name)}…`} /></label>
+    <SpringyInput {...FIELD_LOOK} className="mt-5" name="subject" label="Subject (optional)" maxLength={120} placeholder={`e.g. New website with ${first}`} value={values.subject} onChange={set("subject")} valid={values.subject.trim().length > 2} flyKey={flyKey} />
+    <SpringyInput {...FIELD_LOOK} className="mt-5" multiline rows={5} name="message" label={`Tell us about your project for ${first}`} maxLength={4000} placeholder="What do you need, your timeline and budget…" value={values.message} onChange={set("message")} error={errors.message} shakeKey={shakes.message} />
     <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={values.website} onChange={set("website")} className="absolute -left-[9999px] h-0 w-0 opacity-0" name="website" />
     {state === "error" && error && <p role="alert" className="mt-5 rounded-xl bg-[#fff0ef] p-3 text-xs font-semibold text-[#b13d32]">{error}</p>}
-    <button type="submit" disabled={state === "sending"} className="fp-pill dark mt-7 !h-[52px] !px-7 !text-[13px] disabled:opacity-60">{state === "sending" ? "Sending…" : "Send Message"}<ArrowUpRight size={16} /></button>
+    <button type="submit" disabled={sending} className="fp-pill dark mt-7 !h-[52px] !px-7 !text-[13px] disabled:opacity-60">{sending ? "Sending…" : "Send Message"}<ArrowUpRight size={16} /></button>
   </form>;
 }
 
@@ -131,7 +151,6 @@ export default function FreelancerPortfolio({ item, sectionLabel = "", settings 
   const go = id => root.current?.querySelector(`#${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const stats = [[projects.length, "Projects"], [experience.length, "Experience"], [skills.length, "Technologies"]].filter(([count]) => count > 0);
   const connectText = String(settings.connectText || "").replace(/\{name\}/g, item.name || "this freelancer");
-  const socials = [[item.github, "GitHub", Github], [item.linkedin, "LinkedIn", Linkedin], [item.email && `mailto:${item.email}`, "Email", Mail], [item.website, "Website", Globe]].filter(([href]) => href);
   const floating = skills.slice(0, 3);
   const spots = ["left-[-4%] top-[16%]", "right-[6%] top-[0%]", "left-[2%] bottom-[10%]"];
   let delay = 0; const d = () => ({ "--d": delay++ });
@@ -159,10 +178,9 @@ export default function FreelancerPortfolio({ item, sectionLabel = "", settings 
         {stats.length > 0 && <dl data-in style={d()} className="mt-12 flex flex-wrap gap-x-12 gap-y-6">{stats.map(([count, label]) => <div key={label}><dt className="font-display text-4xl font-extrabold tracking-[-.04em] text-pg-primary">{count}{label === "Projects" ? "+" : ""}</dt><dd className="mt-1 font-mono text-[11px] tracking-wide text-pg-muted">{label}</dd></div>)}</dl>}
       </div>
       <div data-in style={d()} className="relative">
-        <div className="fp-photo lg:-translate-x-10">
+        <div className="fp-photo">
           <div className="fp-img">{item.photo?.url ? <img src={item.photo.url} alt={item.name} /> : <span aria-hidden="true">{initialsOf(item.name)}</span>}</div>
           {floating.map((skill, index) => <span key={skill} className={`fp-chip fp-float ${spots[index]}`} style={{ animationDelay: `${index * 1.3}s` }}>{skill}</span>)}
-          {socials.length > 0 && <div className="fp-soc">{socials.map(([href, label, Icon]) => <a key={label} href={href} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer" aria-label={label} title={label}><Icon size={18} /></a>)}</div>}
         </div>
       </div>
     </section>
@@ -234,7 +252,7 @@ export default function FreelancerPortfolio({ item, sectionLabel = "", settings 
     {/* 6. connections form */}
     <section className="fp-sec pb-24"><div className="fp-wrap grid gap-12 lg:grid-cols-[.9fr_1.1fr] lg:items-start">
       <div data-in style={d()}>
-        <p className="fp-eyebrow">Let's connect</p>
+        <p className="fp-eyebrow">Hire Professionals Here</p>
         <h2 className="fp-h2">{settings.connectTitle}</h2>
         <p className="mt-6 max-w-md text-base leading-8 text-pg-muted">{connectText}</p>
         <ul className="mt-9 space-y-4 text-[15px] text-pg-ink">

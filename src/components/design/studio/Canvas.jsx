@@ -12,6 +12,7 @@ import BlogBook from "../../public/BlogBook";
 import TemplateShowcase from "../../public/TemplateShowcase";
 import VideoShowcase from "../../public/VideoShowcase";
 import FreelancerShowcase from "../../public/FreelancerShowcase";
+import ProjectsShowcase from "../../public/projects/ProjectsShowcase";
 import AboutPage from "../../public/AboutPage";
 import ContactPage from "../../public/contact/ContactPage";
 
@@ -135,6 +136,7 @@ export default function Canvas({ device }) {
     {pageKind === "template" && <TemplateShowcase preview menus={ctx.pageContent?.templateMenus || []} templates={ctx.pageContent?.templates || []} plans={ctx.pageContent?.templatePlans || []} settings={ctx.pageContent?.templateSettings || {}} title={ctx.pageContent?.title || "Templates"} description={ctx.pageContent?.description || ""} showHeader={false} />}
     {pageKind === "video" && <VideoShowcase preview menus={ctx.pageContent?.videoMenus || []} videos={ctx.pageContent?.videos || []} settings={ctx.pageContent?.videoSettings || {}} title={ctx.pageContent?.title || "Videos"} showHeader={!ctx.design.sections.length} />}
     {pageKind === "freelancer" && <FreelancerShowcase preview menus={ctx.pageContent?.freelancerMenus || []} freelancers={ctx.pageContent?.freelancers || []} settings={ctx.pageContent?.freelancerSettings || {}} title={ctx.pageContent?.title || "Freelancers"} showHeader={!ctx.design.sections.length} />}
+    {pageKind === "projects" && <ProjectsShowcase preview menus={ctx.pageContent?.projectMenus || []} projects={ctx.pageContent?.projectItems || []} settings={ctx.pageContent?.projectSettings || {}} />}
     {pageKind === "about" && !ctx.design.sections.length && <AboutPage preview team={ctx.pageContent?.team || []} story={ctx.pageContent?.story || []} whatWeDo={ctx.pageContent?.whatWeDo || []} reviews={ctx.pageContent?.reviews || []} />}
     {pageKind === "contact" && !ctx.design.sections.length && <ContactPage preview pageContent={ctx.pageContent || {}} />}
     {empty && <div className="grid place-items-center gap-5 px-6 py-20 text-center">

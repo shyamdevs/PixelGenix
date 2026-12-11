@@ -8,11 +8,13 @@ export const isTemplateKind = (...parts) => squash(...parts).includes("template"
 export const isVideosKind = (...parts) => parts.some(part => /^videos?$/.test(squash(part)));
 /** The Freelancer page: only a page whose own id / slug / label is exactly "freelancer(s)" (so e.g. "Freelancer Training" never turns into it). */
 export const isFreelancerKind = (...parts) => parts.some(part => /^freelancers?$/.test(squash(part)));
+/** The Projects page: only a page whose own id / slug / label is exactly "project(s)" or "our projects" (so e.g. "Project Management" never turns into it). */
+export const isProjectsKind = (...parts) => parts.some(part => /^(our)?projects?$/.test(squash(part)));
 /** The About page. Checked last, after gallery / blog / template, so those pages never turn into an About page. */
 export const isAboutKind = (...parts) => squash(...parts).includes("about");
 /** The Contact Us page. Checked after About, so only otherwise-plain pages become the contact page. */
 export const isContactKind = (...parts) => squash(...parts).includes("contact");
-/** "gallery" | "blog" | "template" | "video" | "freelancer" | "" */
+/** "gallery" | "blog" | "template" | "video" | "freelancer" | "projects" | "" */
 export function pageKindOf(...parts) {
   if (isDigitalMarketing(...parts)) return "";
   if (isGalleryKind(...parts)) return "gallery";
@@ -20,5 +22,6 @@ export function pageKindOf(...parts) {
   if (isTemplateKind(...parts)) return "template";
   if (isVideosKind(...parts)) return "video";
   if (isFreelancerKind(...parts)) return "freelancer";
+  if (isProjectsKind(...parts)) return "projects";
   return "";
 }

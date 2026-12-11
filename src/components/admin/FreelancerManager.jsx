@@ -160,13 +160,10 @@ export default function FreelancerManager({ menus = [], freelancers = [], settin
       <p className={`${eyebrow} mt-7`}>2 · FULL PORTFOLIO (SHOWN AFTER A CLICK ON THE CARD)</p>
       <div className="mt-3 space-y-5">
         <Area label="Long description / about him (a new line starts a new paragraph)" rows={7} max={6000} value={draft.about} onChange={about => set({ about })} placeholder="Tell the story: background, how he works, what he is best at…" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Text label="Location" value={draft.location} max={100} onChange={location => set({ location })} placeholder="Jaipur, India" />
           <Text label="Email (shown in the portfolio)" type="email" value={draft.email} max={200} onChange={email => set({ email })} placeholder="name@email.com" />
-          <Text label="LinkedIn link" value={draft.linkedin} max={1000} onChange={linkedin => set({ linkedin })} placeholder="https://linkedin.com/in/…" />
-          <Text label="GitHub link" value={draft.github} max={1000} onChange={github => set({ github })} placeholder="https://github.com/…" />
         </div>
-        <Text label="Website / portfolio link" value={draft.website} max={1000} onChange={website => set({ website })} placeholder="https://…" />
 
         <Repeater title="Projects" hint="Shown as cards: image, category, title, description, tech tags and Live Demo / Source links." items={draft.projects} onChange={projects => set({ projects })} make={blankProject} addLabel="Add project" emptyText="No projects yet."
           render={(project, change) => <div className="grid gap-4 lg:grid-cols-[260px_1fr]">
