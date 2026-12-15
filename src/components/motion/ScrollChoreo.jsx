@@ -82,7 +82,7 @@ export default function ScrollChoreo() {
       document.querySelectorAll("main, footer").forEach(root => {
         root.querySelectorAll(ALL).forEach(el => {
           if (seen.has(el) || el.closest(SKIP)) return;
-          for (let p = el.parentElement; p && p !== root; p = p.parentElement) if (chosen.has(p)) return; // the outer element animates for its children
+          for (let p = el.parentElement; p && p !== root; p = p.parentElement) if (chosen.has(p) || seen.has(p)) return; // the outer element animates for its children (also when it was picked in an earlier scan)
           const type = typeOf(el, vh);
           if (!type) return;
           chosen.add(el);

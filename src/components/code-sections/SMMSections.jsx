@@ -1,7 +1,10 @@
- "use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { usePopup } from "../design/popups/PopupContext";
+import Fx from "../motion/Fx";
+import Tilt from "../motion/Tilt";
+import RichText from "./service-pages/RichText";
 import {
   Activity,
   ArrowDown,
@@ -69,45 +72,12 @@ const MOTION_CSS = `
   }
 `;
 
-function Reveal({ children, className = "", delay = 0 }) {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return undefined;
-
-    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    if (reduced || !("IntersectionObserver" in window)) {
-      setVisible(true);
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          setVisible(entry.isIntersecting); // replay when scrolling back up
-        });
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -32px 0px" }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-[opacity,transform] duration-700 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transform-none motion-reduce:transition-none ${
-        visible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-      } ${className}`}
-    >
-      {children}
-    </div>
-  );
+function Reveal({ children, className = "", delay = 0, from = "up" }) {
+  // Same side-entrance as the rest of the site (<Fx>): text and cards glide in from the left / right / below, and replay when you scroll back.
+  return <Fx from={from} delay={delay} className={className}>{children}</Fx>;
 }
+// which side a card comes from: first column from the left, last column from the right, the ones in between from below
+const side = (index, cols = 3) => { const c = index % cols; return c === 0 ? "left" : c === cols - 1 ? "right" : "up"; };
 
 function CountUp({ target, decimals = 0, suffix = "", prefix = "" }) {
   const ref = useRef(null);
@@ -210,7 +180,7 @@ export function SMMHero({
   eyebrow = "Social Media Marketing",
   title = "Turn Social Attention Into",
   highlight = "Brand Authority & Revenue",
-  description = "We engineer full-funnel social media ecosystems—combining thumb-stopping short-form video, executive thought leadership, and data-backed community growth that converts followers into pipeline.",
+  description = "We engineer full-funnel social media ecosystems—combining thumb-stopping short-form video, executive thought leadership, and data-backed community growth that converts followers into __pipeline__.",
   primaryLabel = "Get Your Free Social Audit",
   primaryHref = "#audit-cta",
   secondaryLabel = "Explore SMM Strategy",
@@ -227,7 +197,7 @@ export function SMMHero({
 
       <div className={`relative z-10 ${CONTAINER}`}>
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-14">
-          <Reveal className="flex flex-col items-start gap-6">
+          <Reveal from="left" className="flex flex-col items-start gap-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-pg-secondary/40 bg-pg-sky-soft/40 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[.16em] text-pg-primary">
               <span className="h-2 w-2 animate-pulse rounded-full bg-pg-accent" />
               {eyebrow}
@@ -265,7 +235,7 @@ export function SMMHero({
             </div>
           </Reveal>
 
-          <div className="relative mx-auto w-full max-w-[610px]">
+          <Reveal from="right" delay={150} className="relative mx-auto w-full max-w-[610px]">
             <div className="pointer-events-none absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-pg-secondary/40 via-pg-secondary/10 to-pg-primary/15 blur-2xl" />
             <div className="smm-float-main relative rounded-2xl border border-pg-primary/10 bg-white p-5 shadow-[0_30px_90px_rgba(11,61,145,.16)] sm:p-7">
               <div className="flex items-center justify-between gap-3 border-b border-pg-primary/10 pb-5">
@@ -338,7 +308,7 @@ export function SMMHero({
                 <strong className="mt-0.5 block text-sm">4.2x Avg. Social ROAS</strong>
               </span>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
     </section>
@@ -358,7 +328,7 @@ export function SMMImpact() {
       <div className={CONTAINER}>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {metrics.map((metric, index) => (
-            <Reveal key={metric.label} delay={index * 90}>
+            <Reveal key={metric.label} delay={(index % 4) * 90} from={side(index, 4)}>
               <div className="h-full rounded-2xl border border-pg-primary/5 bg-white p-6 shadow-[0_8px_26px_rgba(11,61,145,.05)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_38px_rgba(11,61,145,.10)]">
                 <strong className="block font-display text-3xl font-extrabold tracking-tight text-pg-primary sm:text-4xl">
                   <CountUp target={metric.target} decimals={metric.decimals} suffix={metric.suffix} />
@@ -376,7 +346,7 @@ export function SMMImpact() {
 
 export function SMMChallenges({
   eyebrow = "THE SOCIAL GAP",
-  title = "Your Brand Deserves More Than Just Likes.",
+  title = "Your Brand Deserves More Than Just __Likes__.",
   description = "Most businesses treat social media as a digital bulletin board. Without a conversion architecture, impressions never turn into revenue.",
 }) {
   const items = [
@@ -391,17 +361,17 @@ export function SMMChallenges({
   return (
     <section className="w-full bg-pg-bg-soft py-20 lg:py-24">
       <div className={CONTAINER}>
-        <Reveal className="mb-12">
+        <Reveal from="left" className="mb-12">
           <SectionHeading eyebrow={eyebrow} title={title} description={description} />
         </Reveal>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {items.map(([Icon, heading, copy], index) => (
-            <Reveal key={heading} delay={index * 75}>
-              <article className="group h-full rounded-2xl border border-pg-primary/[.07] bg-white p-7 shadow-[0_8px_28px_rgba(11,61,145,.045)] transition duration-300 hover:-translate-y-2 hover:border-pg-secondary/30 hover:shadow-[0_22px_50px_rgba(11,61,145,.11)]">
+            <Reveal key={heading} delay={(index % 3) * 90} from={side(index, 3)}>
+              <Tilt className="h-full" radius={16} max={5}><article className="group h-full rounded-2xl border border-pg-primary/[.07] bg-white p-7 shadow-[0_8px_28px_rgba(11,61,145,.045)] transition duration-300 hover:-translate-y-2 hover:border-pg-secondary/30 hover:shadow-[0_22px_50px_rgba(11,61,145,.11)]">
                 <IconTile icon={Icon} className="mb-5 bg-pg-bg text-pg-secondary-ink transition duration-300 group-hover:bg-pg-secondary group-hover:text-white group-hover:scale-105" />
                 <h3 className="font-display text-lg font-extrabold text-pg-primary">{heading}</h3>
                 <p className="mt-3 text-sm leading-7 text-pg-muted">{copy}</p>
-              </article>
+              </article></Tilt>
             </Reveal>
           ))}
         </div>
@@ -412,7 +382,7 @@ export function SMMChallenges({
 
 export function SMMServices({
   eyebrow = "FULL-FUNNEL CAPABILITIES",
-  title = "6 Core Pillars of Social Growth",
+  title = "6 Core Pillars of __Social Growth__",
   description = "Every pillar is engineered to compound organic authority while feeding measurable demand into your sales pipeline.",
 }) {
   const items = [
@@ -427,14 +397,14 @@ export function SMMServices({
   return (
     <section id="smm-services" className="w-full bg-pg-bg py-20 lg:py-24">
       <div className={CONTAINER}>
-        <Reveal className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        <Reveal from="left" className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <SectionHeading eyebrow={eyebrow} title={title} />
-          <p className="max-w-md text-sm leading-7 text-pg-muted sm:text-base">{description}</p>
+          <RichText as="p" text={description} className="max-w-md text-sm leading-7 text-pg-muted sm:text-base" />
         </Reveal>
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
           {items.map(([Icon, tag, heading, copy], index) => (
-            <Reveal key={heading} delay={index * 70}>
-              <article className="group flex h-full flex-col justify-between rounded-2xl bg-white p-7 shadow-[0_8px_28px_rgba(11,61,145,.05)] transition duration-300 hover:-translate-y-2 hover:shadow-[0_24px_55px_rgba(11,61,145,.12)]">
+            <Reveal key={heading} delay={(index % 3) * 90} from={side(index, 3)}>
+              <Tilt className="h-full" radius={16} max={5}><article className="group flex h-full flex-col justify-between rounded-2xl bg-white p-7 shadow-[0_8px_28px_rgba(11,61,145,.05)] transition duration-300 hover:-translate-y-2 hover:shadow-[0_24px_55px_rgba(11,61,145,.12)]">
                 <div>
                   <div className="mb-6 flex items-center justify-between gap-3">
                     <IconTile icon={Icon} className="bg-pg-bg text-pg-secondary-ink transition group-hover:bg-pg-primary group-hover:text-white" />
@@ -446,7 +416,7 @@ export function SMMServices({
                 <a href="#audit-cta" className="mt-7 inline-flex items-center gap-2 border-t border-pg-primary/10 pt-5 text-xs font-extrabold text-pg-secondary-ink">
                   Explore Service <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
                 </a>
-              </article>
+              </article></Tilt>
             </Reveal>
           ))}
         </div>
@@ -457,7 +427,7 @@ export function SMMServices({
 
 export function SMMPlatforms({
   eyebrow = "CHANNEL SPECIALIZATION",
-  title = "Platform-Native Execution Across Every Feed",
+  title = "__Platform-Native__ Execution Across Every Feed",
 }) {
   const platforms = [
     [Instagram, "Instagram", "Reels & Visual Storytelling"],
@@ -470,12 +440,12 @@ export function SMMPlatforms({
   return (
     <section className="w-full bg-pg-bg-soft py-16 sm:py-20">
       <div className={CONTAINER}>
-        <Reveal className="mb-10 text-center">
+        <Reveal from="up" className="mb-10 text-center">
           <SectionHeading eyebrow={eyebrow} title={title} centered />
         </Reveal>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {platforms.map(([Icon, name, description], index) => (
-            <Reveal key={name} delay={index * 65}>
+            <Reveal key={name} delay={(index % 5) * 90} from={side(index, 5)}>
               <div className="group h-full rounded-2xl border border-pg-primary/5 bg-pg-bg p-5 transition duration-300 hover:-translate-y-1.5 hover:bg-white hover:shadow-[0_18px_40px_rgba(11,61,145,.10)]">
                 <div className="mb-4 flex items-center justify-between">
                   <h3 className="font-display text-base font-extrabold text-pg-primary">{name}</h3>
@@ -493,7 +463,7 @@ export function SMMPlatforms({
 
 export function SMMProcess({
   eyebrow = "EXECUTION FRAMEWORK",
-  title = "Our 5-Stage SMM Growth Process",
+  title = "Our 5-Stage __SMM Growth__ Process",
 }) {
   const steps = [
     ["01", "Brand & Audience Audit", "Deep-dive into your current channels, competitor benchmarks, and buyer psychology."],
@@ -506,13 +476,13 @@ export function SMMProcess({
   return (
     <section className="w-full bg-pg-bg py-20 lg:py-24">
       <div className={CONTAINER}>
-        <Reveal className="mb-12">
+        <Reveal from="left" className="mb-12">
           <SectionHeading eyebrow={eyebrow} title={title} />
         </Reveal>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {steps.map(([number, heading, copy], index) => (
-            <Reveal key={number} delay={index * 80}>
-              <article className="relative h-full rounded-2xl border border-pg-primary/5 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-lg">
+            <Reveal key={number} delay={(index % 5) * 90} from={side(index, 5)}>
+              <Tilt className="h-full" radius={16} max={5}><article className="relative h-full rounded-2xl border border-pg-primary/5 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1.5 hover:shadow-lg">
                 <span className="mb-4 block font-display text-3xl font-extrabold text-pg-secondary-ink">{number}</span>
                 <h3 className="font-display text-base font-extrabold leading-snug text-pg-primary">{heading}</h3>
                 <p className="mt-3 text-xs leading-6 text-pg-muted">{copy}</p>
@@ -521,7 +491,7 @@ export function SMMProcess({
                     <ArrowRight size={13} />
                   </span>
                 ) : null}
-              </article>
+              </article></Tilt>
             </Reveal>
           ))}
         </div>
@@ -532,7 +502,7 @@ export function SMMProcess({
 
 export function SMMCaseStudies({
   eyebrow = "PROVEN OUTCOMES",
-  title = "Case Studies Spotlight",
+  title = "Case Studies __Spotlight__",
   description = "Real-world growth engineered for D2C disruptors and enterprise B2B SaaS leaders.",
 }) {
   const studies = [
@@ -565,14 +535,14 @@ export function SMMCaseStudies({
   return (
     <section className="w-full bg-pg-bg-soft py-20 lg:py-24">
       <div className={CONTAINER}>
-        <Reveal className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
+        <Reveal from="left" className="mb-12 flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <SectionHeading eyebrow={eyebrow} title={title} />
-          <p className="max-w-md text-sm leading-7 text-pg-muted">{description}</p>
+          <RichText as="p" text={description} className="max-w-md text-sm leading-7 text-pg-muted" />
         </Reveal>
         <div className="grid grid-cols-1 gap-7 lg:grid-cols-2">
           {studies.map((study, index) => (
-            <Reveal key={study.path} delay={index * 100}>
-              <article className="h-full overflow-hidden rounded-2xl bg-white shadow-[0_14px_40px_rgba(11,61,145,.09)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_55px_rgba(11,61,145,.15)]">
+            <Reveal key={study.path} delay={(index % 2) * 90} from={side(index, 2)}>
+              <Tilt className="h-full" radius={16} max={5}><article className="h-full overflow-hidden rounded-2xl bg-white shadow-[0_14px_40px_rgba(11,61,145,.09)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_55px_rgba(11,61,145,.15)]">
                 <div className="flex items-center gap-2 bg-pg-bg px-4 py-3">
                   <span className="h-2.5 w-2.5 rounded-full bg-pg-accent/70" />
                   <span className="h-2.5 w-2.5 rounded-full bg-pg-secondary" />
@@ -602,7 +572,7 @@ export function SMMCaseStudies({
                     </div>
                   </div>
                 </div>
-              </article>
+              </article></Tilt>
             </Reveal>
           ))}
         </div>
@@ -642,7 +612,7 @@ export function SMMFAQ({
   return (
     <section className="w-full bg-pg-bg py-20 lg:py-24">
       <div className="mx-auto max-w-4xl px-5 sm:px-8">
-        <Reveal className="mb-12 text-center">
+        <Reveal from="up" className="mb-12 text-center">
           <SectionHeading eyebrow={eyebrow} title={title} centered />
         </Reveal>
         <div className="space-y-3">
@@ -650,8 +620,8 @@ export function SMMFAQ({
             const open = openIndex === index;
             const panelId = `smm-faq-panel-${index}`;
             return (
-              <Reveal key={faq.question} delay={index * 45}>
-                <article className="overflow-hidden rounded-xl border border-pg-primary/5 bg-white shadow-sm transition hover:shadow-md">
+              <Reveal key={faq.question} delay={index * 60} from={index % 2 ? "right" : "left"}>
+                <Tilt className="h-full" radius={12} max={2}><article className="overflow-hidden rounded-xl border border-pg-primary/5 bg-white shadow-sm transition hover:shadow-md">
                   <h3>
                     <button
                       type="button"
@@ -671,7 +641,7 @@ export function SMMFAQ({
                   >
                     {faq.answer}
                   </div>
-                </article>
+                </article></Tilt>
               </Reveal>
             );
           })}
@@ -683,7 +653,7 @@ export function SMMFAQ({
 
 export function SMMFinalCTA({
   eyebrow = "FREE 30-MINUTE GROWTH AUDIT",
-  title = "Ready to Build a Social Presence That Converts?",
+  title = "Ready to Build a Social Presence That __Converts__?",
   description = "Get a custom breakdown of your current social channels, competitor content gaps, and a 90-day roadmap to turn attention into pipeline.",
   primaryLabel = "Get Your Free Social Audit",
   primaryHref = "#contact",
@@ -694,7 +664,7 @@ export function SMMFinalCTA({
   return (
     <section id="audit-cta" className="w-full bg-pg-bg-soft py-16 lg:py-20">
       <div className={CONTAINER}>
-        <Reveal>
+        <Reveal from="zoom">
           <div className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-pg-primary via-pg-primary to-pg-primary px-7 py-10 text-white shadow-[0_24px_70px_rgba(11,61,145,.22)] sm:px-12 sm:py-14 lg:px-16 lg:py-16">
             <div className="pointer-events-none absolute -right-20 -top-28 h-80 w-80 rounded-full bg-pg-secondary/20 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-pg-sky/15 blur-3xl" />

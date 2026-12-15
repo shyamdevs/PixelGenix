@@ -12,6 +12,7 @@
 import HeroSplit from "./HeroSplit";
 import { ABOUT_SECTIONS } from "./aboutRegistry";
 import { CONTACT_SECTIONS } from "./contactRegistry";
+import { SERVICE_PAGE_SECTIONS } from "./service-pages/serviceRegistry";
 import DigitalMarketingPage from "../public/DigitalMarketingPage";
 import Testimonials from "./Testimonials";
 import MarketingAuditPopup from "./MarketingAuditPopup";
@@ -32,6 +33,7 @@ import {
 export const CODE_SECTIONS = {
   ...ABOUT_SECTIONS,
   ...CONTACT_SECTIONS,
+  ...SERVICE_PAGE_SECTIONS,
   "digital-marketing-part": {
     label: "Digital Marketing — Page section",
     description: "One independently movable section from the Digital Marketing landing page. Project cards use saved entries from Projects Manager.",

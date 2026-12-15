@@ -1,4 +1,5 @@
 import DynamicPageClient from "../../../src/components/public/DynamicPageClient";
+import MarketingPageMotion from "../../../src/components/public/MarketingPageMotion";
 
 export const metadata = {
   title: "Paid Advertising (PPC) Services | PIXELGenix",
@@ -11,5 +12,5 @@ export const metadata = {
 };
 
 export default function PPCServicePage() {
-  return <DynamicPageClient slug="ppc" />;
+  return <MarketingPageMotion><DynamicPageClient slug="ppc" /></MarketingPageMotion>;
 }

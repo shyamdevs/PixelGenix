@@ -8,6 +8,8 @@ import Tilt from "../motion/Tilt";
 import ServicesGrid from "./services/ServicesGrid";
 import ProjectsStack from "./ProjectsStack";
 import ExpandFaq from "./ExpandFaq";
+import RichText from "../code-sections/service-pages/RichText";
+import { Mark, MarkerText } from "../kokonutui/marker-text";
 import {
   Activity, ArrowDown, ArrowRight, ArrowUpRight, BarChart3, BookOpen, Briefcase, Building2, Camera, Car, Check,
   ChevronLeft, ChevronRight, CircleDollarSign, Clapperboard, Code2, GraduationCap, HeartPulse,
@@ -118,8 +120,8 @@ function Reveal({ children, className = "", from = "up", delay = 0 }) {
 function SectionHeading({ eyebrow, title, accent, description, dark = false, centered = false }) {
   return <div className={`${centered ? "mx-auto text-center" : ""} max-w-3xl`}>
     <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.16em] ${dark ? "border-pg-secondary/25 bg-pg-secondary/10 text-pg-sky" : "border-pg-secondary/20 bg-pg-bg text-pg-secondary-ink"}`}><span className={`h-1.5 w-1.5 rounded-full ${dark ? "bg-pg-secondary" : "bg-pg-secondary"}`} />{eyebrow}</span>
-    <h2 className={`mt-4 text-3xl font-black leading-[1.12] tracking-[-.04em] sm:text-4xl lg:text-[42px] ${dark ? "text-white" : "text-pg-ink"}`}>{title} <span className={dark ? "text-pg-sky" : "text-pg-primary"}>{accent}</span></h2>
-    {description && <p className={`mt-4 text-sm leading-7 ${dark ? "text-white/65" : "text-pg-muted"}`}>{description}</p>}
+    <h2 className={`mt-4 text-3xl font-black leading-[1.12] tracking-[-.04em] sm:text-4xl lg:text-[42px] ${dark ? "text-white" : "text-pg-ink"}`}>{title} <span className={dark ? "text-pg-sky" : "text-pg-primary"}><MarkerText as="span"><Mark type="underline">{accent}</Mark></MarkerText></span></h2>
+    {description && <RichText as="p" text={description} className={`mt-4 text-sm leading-7 ${dark ? "text-white/65" : "text-pg-muted"}`} />}
   </div>;
 }
 

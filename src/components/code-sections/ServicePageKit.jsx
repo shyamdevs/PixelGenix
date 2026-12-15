@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, Check, ChevronDown, ShieldCheck } from "lucide-react";
 import { usePopup } from "../design/popups/PopupContext";
+import RichText from "./service-pages/RichText";
 
 export const AUDIT_POPUP_ID = "pixelgenix-shared-audit-form";
 
@@ -62,8 +63,8 @@ export function ServiceLabel({ children, light = false, dot = true }) {
 export function ServiceHeading({ eyebrow, title, description, light = false, align = "left", className = "" }) {
   return <div className={`max-w-3xl ${align === "center" ? "mx-auto text-center" : ""} ${className}`}>
     {eyebrow && <ServiceLabel light={light}>{eyebrow}</ServiceLabel>}
-    <h2 className={`mt-4 font-display text-3xl font-extrabold leading-[1.08] tracking-[-.04em] sm:text-4xl lg:text-[clamp(2.35rem,4vw,3.6rem)] ${light ? "text-white" : "text-pg-primary"}`}>{title}</h2>
-    {description && <p className={`mt-5 max-w-2xl text-sm leading-7 sm:text-base sm:leading-8 ${light ? "text-white/65" : "text-pg-muted"} ${align === "center" ? "mx-auto" : ""}`}>{description}</p>}
+    <RichText as="h2" text={title} className={`mt-4 font-display text-3xl font-extrabold leading-[1.08] tracking-[-.04em] sm:text-4xl lg:text-[clamp(2.35rem,4vw,3.6rem)] ${light ? "text-white" : "text-pg-primary"}`} />
+    {description && <RichText as="p" text={description} className={`mt-5 max-w-2xl text-sm leading-7 sm:text-base sm:leading-8 ${light ? "text-white/65" : "text-pg-muted"} ${align === "center" ? "mx-auto" : ""}`} />}
   </div>;
 }
 
@@ -94,7 +95,7 @@ export function FeatureCard({ icon: Icon, number, eyebrow, title, description, p
     </div>
     {eyebrow && <span className={`relative mt-6 text-[9px] font-extrabold uppercase tracking-[.18em] ${dark ? "text-pg-sky" : "text-pg-secondary-ink"}`}>{eyebrow}</span>}
     <h3 className={`relative mt-2 font-display text-lg font-extrabold leading-snug sm:text-xl ${dark ? "text-white" : "text-pg-primary"}`}>{title}</h3>
-    <p className={`relative mt-3 text-sm leading-7 ${dark ? "text-white/60" : "text-pg-muted"}`}>{description}</p>
+    <RichText as="p" text={description} className={`relative mt-3 text-sm leading-7 ${dark ? "text-white/60" : "text-pg-muted"}`} />
     {points.length > 0 && <ul className="relative mt-auto space-y-2.5 pt-5">{points.map(point => <li key={point} className={`flex items-start gap-2 text-xs leading-5 ${dark ? "text-white/65" : "text-pg-muted"}`}><Check size={14} className="mt-0.5 shrink-0" style={{ color: accent }} />{point}</li>)}</ul>}
   </article>;
 }

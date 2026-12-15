@@ -57,3 +57,7 @@ html[data-theme="dark"] .si-field{--si-bg:#0e1b3d;--si-fg:#eaf3ff;--si-border:rg
 
 @media (max-width:420px){.si-field.si-pill{--si-x:18px}}
 @media (prefers-reduced-motion:reduce){.si-ch.in,.si-ch.nope,.si-ch.fly{animation:none}.si-ch.out{display:none}.si-caret.blink{animation:none}.si-badge{transition:none}}
+
+/* Safety net: if the letter mirror ever fails, the input shows its own text so typing is never invisible */
+.si-field.si-fallback .si-layer,.si-field.si-fallback .si-caret{display:none}
+.si-field.si-fallback .si-input{color:var(--si-fg,#0b3d91);-webkit-text-fill-color:var(--si-fg,#0b3d91);caret-color:var(--si-fg,#0b3d91)}

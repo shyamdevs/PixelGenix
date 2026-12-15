@@ -68,3 +68,15 @@ html[data-theme="dark"] .pg-section-soft { background: #0a1733; }
   html[data-theme="dark"] [class~="max-[850px]:bg-white"]{background-color:#0e1b3d}
   html[data-theme="dark"] [class~="max-[850px]:border-pg-primary/10"]{border-color:rgba(255,255,255,.12)}
 }
+
+/* Dark theme: navbar glass mode (hero video ke upar). Upar ke bg-white/95 aur border-pg-primary/10 overrides
+   header ko solid dark bana dete the; yahan glass mode me header ko transparent rakhte hain, taaki sirf pill glass dikhe (light theme jaisa). */
+@media (min-width: 851px) {
+  html[data-theme="dark"] header.pg-nav[data-glass="true"] {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

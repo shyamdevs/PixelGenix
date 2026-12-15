@@ -54,7 +54,7 @@ export default function SpringyInput({
     caret.current.classList.toggle("blink", s.focused && idle);
   };
 
-  const tick = now => {
+  const tickInner = now => {
     const s = st.current, dt = Math.min((now - s.last) / 1000, 1 / 30); s.last = now;
     if (!s.multiline) s.C.t = caretTarget();
     s.LB.t = s.focused || s.hasValue ? 1 : 0;
@@ -66,9 +66,28 @@ export default function SpringyInput({
     const busy = s.focused || Math.abs(s.C.x - s.C.t) > 0.1 || Math.abs(s.C.v) > 0.5 || Math.abs(s.LB.x - s.LB.t) > 0.002 || Math.abs(s.LB.v) > 0.01 || Math.abs(s.SH.x) > 0.05 || Math.abs(s.SH.v) > 0.05;
     s.raf = busy ? requestAnimationFrame(tick) : 0;
   };
+  // one error inside a frame must not freeze the caret / label for good
+  const tick = now => { try { tickInner(now); } catch { st.current.raf = 0; } };
   const kick = () => { const s = st.current; if (!s.raf) { s.last = performance.now(); s.raf = requestAnimationFrame(tick); } };
 
   useLayoutEffect(() => { render(); kick(); return () => { cancelAnimationFrame(st.current.raf); st.current.raf = 0; }; /* eslint-disable-next-line */ }, [multiline]);
+
+  // The letters drawn above the real input (the "mirror") are rebuilt from the real value whenever they could be out of step.
+  const [fallback, setFallback] = useState(false);
+  const makeSpan = (ch, i) => {
+    const span = document.createElement("span");
+    span.className = "si-ch in"; span.textContent = ch; span.style.setProperty("--d", `${Math.min(i, 30) * 18}ms`);
+    // after its entrance the letter is shown plainly, so it can never stay stuck half-way in its animation
+    setTimeout(() => span.classList.remove("in"), 650 + Math.min(i, 30) * 18);
+    return span;
+  };
+  const rebuild = value => {
+    const s = st.current;
+    if (!layer.current) return;
+    s.spans.forEach(span => span.remove()); layer.current.textContent = "";
+    s.spans = [...value].map((ch, i) => { const span = makeSpan(ch, i); span.classList.remove("in"); layer.current.appendChild(span); return span; });
+    s.prev = value;
+  };
 
   // keep the mirror letters in step with the value: typing, paste, delete and resets from outside all go through here
   useEffect(() => {
@@ -82,16 +101,25 @@ export default function SpringyInput({
         setTimeout(() => span.remove(), 360);
       });
       const ref = s.spans[a] || null;
-      const fresh = [...next.slice(a, next.length - b)].map((ch, i) => {
-        const span = document.createElement("span");
-        span.className = "si-ch in"; span.textContent = ch; span.style.setProperty("--d", `${Math.min(i, 30) * 18}ms`);
-        layer.current.insertBefore(span, ref); return span;
-      });
+      const fresh = [...next.slice(a, next.length - b)].map((ch, i) => { const span = makeSpan(ch, i); layer.current.insertBefore(span, ref); return span; });
       s.spans.splice(a, 0, ...fresh);
       s.prev = next; s.lastMove = performance.now();
     }
     kick();
+    if (multiline) return undefined;
+    // watchdog: if the letters on screen are not what is in the input (autofill, an extension, a missed update ...), draw them again;
+    // if that still fails, show the input's own text instead, so what you type is always visible
+    clearTimeout(s.dog);
+    s.dog = setTimeout(() => {
+      const real = input.current?.value ?? text;
+      if (!layer.current) return;
+      const drawn = () => s.spans.map(span => span.textContent).join("");
+      if (drawn() !== real || s.spans.some(span => !span.isConnected)) rebuild(real);
+      setFallback(drawn() !== real || (!!real && layer.current.offsetWidth === 0));
+    }, 400);
+    return undefined;
   }, [text, multiline]);
+  useEffect(() => () => clearTimeout(st.current.dog), []);
 
   useEffect(() => { if (!shakeKey) return; const s = st.current; s.spans.forEach((span, i) => restart(span, "nope", i * 14)); s.SH.v += INPUT_SPRING.shakeKick; kick(); }, [shakeKey]);
   useEffect(() => { if (flyKey) st.current.spans.forEach((span, i) => restart(span, "fly", Math.min(i, 40) * 16)); }, [flyKey]);
@@ -106,7 +134,7 @@ export default function SpringyInput({
   return (
     <div className={className} style={{ minWidth: 0 }}>
       <div ref={field} style={vars} onPointerDown={event => { if (event.target !== input.current && !disabled) { event.preventDefault(); input.current?.focus(); } }}
-        className={`si-field${multiline ? " si-area" : ""}${wide ? " si-pill" : ""}${Icon ? " si-icon" : ""}${focus ? " focus" : ""}${error ? " err" : ""}${disabled ? " si-off" : ""}`}>
+        className={`si-field${multiline ? " si-area" : ""}${wide ? " si-pill" : ""}${Icon ? " si-icon" : ""}${focus ? " focus" : ""}${fallback ? " si-fallback" : ""}${error ? " err" : ""}${disabled ? " si-off" : ""}`}>
         {Icon && <Icon size={16} aria-hidden className="si-icon-el" />}
         <label ref={labelEl} htmlFor={id} className="si-label">{label}</label>
         {multiline

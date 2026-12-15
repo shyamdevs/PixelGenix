@@ -30,6 +30,7 @@ import Tilt from "../motion/Tilt";
 import StackCarousel from "../public/StackCarousel";
 import ProjectModal from "../public/ProjectModal";
 import { usePopup } from "../design/popups/PopupContext";
+import RichText from "./service-pages/RichText";
 
 const wrap = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
 const eyebrowClass = "text-[11px] font-extrabold uppercase tracking-[.18em] text-pg-secondary-ink";
@@ -41,8 +42,8 @@ function SectionHeading({ eyebrow, title, text, center = true }) {
   return (
     <div className={`${center ? "mx-auto items-center text-center" : "items-start text-left"} mb-12 flex max-w-3xl flex-col`}>
       {eyebrow ? <span className={eyebrowClass}>{eyebrow}</span> : null}
-      <h2 className={`${headingClass} mt-3 text-3xl leading-tight sm:text-4xl`}>{title}</h2>
-      {text ? <p className={`${mutedClass} mt-4 max-w-3xl text-sm leading-7 sm:text-base`}>{text}</p> : null}
+      <RichText as="h2" text={title} className={`${headingClass} mt-3 text-3xl leading-tight sm:text-4xl`} />
+      {text ? <RichText as="p" text={text} className={`${mutedClass} mt-4 max-w-3xl text-sm leading-7 sm:text-base`} /> : null}
     </div>
   );
 }
@@ -63,7 +64,7 @@ export function SEOHero({
   eyebrow = "SEARCH ENGINE OPTIMIZATION",
   title = "Turn Search Visibility Into",
   highlight = "Business Growth.",
-  description = "We help enterprises, mid-market leaders, and high-growth brands scale organic search rankings, attract purchase-ready commercial visitors, and turn algorithmic visibility into repeatable, compounding revenue.",
+  description = "We help enterprises, mid-market leaders, and high-growth brands scale organic search rankings, attract purchase-ready commercial visitors, and turn algorithmic visibility into __repeatable, compounding revenue__.",
   primaryLabel = "Get Your Free SEO Audit",
   primaryHref = "#audit-request",
   secondaryLabel = "Explore Our SEO Strategy",
@@ -87,7 +88,7 @@ export function SEOHero({
               {title}{" "}
               <span className="bg-gradient-to-r from-pg-secondary via-pg-secondary to-pg-primary bg-clip-text text-transparent">{highlight}</span>
             </h1>
-            <p className="max-w-2xl text-base leading-8 text-pg-muted sm:text-lg">{description}</p>
+            <RichText as="p" text={description} className="max-w-2xl text-base leading-8 text-pg-muted sm:text-lg" />
             <div className="flex flex-wrap items-center gap-4 pt-1">
               <PrimaryLink onClick={() => open(SEO_POPUP_ID)}>{primaryLabel}</PrimaryLink>
               <PrimaryLink href={secondaryHref} outline>{secondaryLabel}</PrimaryLink>
@@ -281,7 +282,7 @@ const challenges = [
 
 export function SEOChallenges({
   eyebrow = "DIAGNOSTIC ASSESSMENT",
-  title = "Your Website Deserves More Than Just Traffic.",
+  title = "Your Website Deserves More Than Just __Traffic__.",
   description = "Most corporate websites quietly bleed high-value revenue due to invisible technical bottlenecks, incorrect searcher intent targeting, and weak content architecture.",
 }) {
   return (
@@ -316,7 +317,7 @@ const services = [
 
 export function SEOServices({
   eyebrow = "END-TO-END SEARCH EXCELLENCE",
-  title = "Comprehensive Enterprise SEO Capabilities",
+  title = "Comprehensive Enterprise SEO __Capabilities__",
   description = "Engineered far beyond superficial keywords. We combine code-level technical integrity, semantic knowledge graphs, and premium digital PR to build permanent market moats.",
 }) {
   return (
@@ -350,14 +351,14 @@ const process = [
 
 export function SEOProcess({
   eyebrow = "STRUCTURED EXECUTION",
-  title = "A Smarter Strategy. Sustainable Search Growth.",
+  title = "A Smarter Strategy. __Sustainable Search Growth.__",
   description = "Our 5-stage roadmap transitions your website from baseline indexing to category leadership through disciplined sprints.",
 }) {
   return (
     <section className="w-full border-b border-pg-border/80 bg-pg-bg-soft py-16 lg:py-24">
       <div className={wrap}>
         <div className="mb-12 flex flex-col gap-6 @3xl:flex-row @3xl:items-end @3xl:justify-between">
-          <div className="max-w-2xl"><span className={eyebrowClass}>{eyebrow}</span><h2 className={`${headingClass} mt-3 text-3xl leading-tight sm:text-4xl`}>{title}</h2><p className="mt-3 text-sm leading-7 text-pg-muted sm:text-base">{description}</p></div>
+          <div className="max-w-2xl"><span className={eyebrowClass}>{eyebrow}</span><RichText as="h2" text={title} className={`${headingClass} mt-3 text-3xl leading-tight sm:text-4xl`} /><RichText as="p" text={description} className="mt-3 text-sm leading-7 text-pg-muted sm:text-base" /></div>
           <span className="inline-flex items-center gap-2 self-start rounded-lg border border-pg-border bg-white px-3 py-2 text-xs font-extrabold text-pg-primary"><span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-500" />Iterative Continuous Sprints</span>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 @5xl:grid-cols-5">
@@ -375,7 +376,7 @@ export function SEOProcess({
 
 export function SEOAnalytics({
   eyebrow = "ILLUSTRATIVE ANALYTICS INTERFACE",
-  title = "Real-Time Intelligence & Telemetry",
+  title = "Real-Time Intelligence & __Telemetry__",
   description = "Every client gains unmetered transparency into ranking positions, crawling activity, search impression curves, and pipeline revenue attribution.",
 }) {
   const bars = [["Positions 1 - 3 (Top Shelf)", "612 terms (32%)", "32%", "#3ba7f2"], ["Positions 4 - 10 (Page 1)", "1,240 terms (46%)", "46%", "#3ba7f2"], ["Positions 11 - 20 (Page 2 Strike)", "850 terms (15%)", "15%", "#94a3b8"], ["Positions 21 - 50", "1,578 terms (7%)", "7%", "#cbd5e1"]];
@@ -427,7 +428,7 @@ export function SEOAdvantages({
   return (
     <section className="w-full border-b border-pg-border/80 bg-pg-bg-soft py-16 lg:py-24">
       <div className={`${wrap} grid grid-cols-1 items-center gap-12 @3xl:grid-cols-12`}>
-        <div className="flex flex-col gap-5 @3xl:col-span-5"><span className={eyebrowClass}>{eyebrow}</span><h2 className={`${headingClass} text-3xl leading-tight sm:text-4xl`}>{title}</h2><p className="text-sm leading-7 text-pg-muted sm:text-base">{paragraphOne}</p><p className="text-sm leading-7 text-pg-muted sm:text-base">{paragraphTwo}</p><div className="flex items-center gap-4 rounded-xl border border-pg-border bg-white p-4 shadow-sm"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-pg-navy font-display text-lg font-extrabold text-white">10+</span><div><h3 className="text-xs font-extrabold uppercase text-pg-primary">Years of Technical R&amp;D</h3><p className="mt-1 text-xs leading-5 text-pg-muted">Continuous algorithmic testing across 500+ client projects</p></div></div></div>
+        <div className="flex flex-col gap-5 @3xl:col-span-5"><span className={eyebrowClass}>{eyebrow}</span><RichText as="h2" text={title} className={`${headingClass} text-3xl leading-tight sm:text-4xl`} /><p className="text-sm leading-7 text-pg-muted sm:text-base">{paragraphOne}</p><p className="text-sm leading-7 text-pg-muted sm:text-base">{paragraphTwo}</p><div className="flex items-center gap-4 rounded-xl border border-pg-border bg-white p-4 shadow-sm"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-pg-navy font-display text-lg font-extrabold text-white">10+</span><div><h3 className="text-xs font-extrabold uppercase text-pg-primary">Years of Technical R&amp;D</h3><p className="mt-1 text-xs leading-5 text-pg-muted">Continuous algorithmic testing across 500+ client projects</p></div></div></div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 @3xl:col-span-7">{advantages.map(([Icon, titleText, text]) => <article key={titleText} className="rounded-xl border border-pg-border bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"><span className="mb-3 grid h-9 w-9 place-items-center rounded-lg bg-cyan-50 text-pg-secondary-ink"><Icon size={20} /></span><h3 className="font-display text-sm font-extrabold text-pg-primary">{titleText}</h3><p className="mt-2 text-xs leading-6 text-pg-muted">{text}</p></article>)}</div>
       </div>
     </section>
@@ -469,7 +470,7 @@ const caseProjects = caseStudies.map(item => ({
 
 export function SEOCaseStudies({
   eyebrow = "PROVEN TRACK RECORD",
-  title = "Engineered for Real Organic Impact",
+  title = "Engineered for Real __Organic Impact__",
   description = "Explore how our technical rigor and semantic authority strategies helped industry challengers outrank global incumbents.",
 }) {
   const [selected, setSelected] = useState(null);
@@ -496,7 +497,7 @@ const faqs = [
 
 export function SEOFAQ({
   eyebrow = "CLARITY & CONFIDENCE",
-  title = "Everything You Need to Know About Enterprise SEO",
+  title = "Everything You Need to Know About __Enterprise SEO__",
   description = "Straight answers to the most common questions leaders ask before partnering with PIXELGenix.",
 }) {
   return (
@@ -511,7 +512,7 @@ export function SEOFAQ({
 
 export function SEOFinalCTA({
   eyebrow = "ZERO-OBLIGATION OPPORTUNITY",
-  title = "Ready to Get Found by the Right People?",
+  title = "Ready to Get Found by the __Right People__?",
   description = "Let's build an SEO strategy that helps your business become more visible, attract the right audience, and grow organically without relying solely on paid ads.",
   primaryLabel = "Get Your Free SEO Audit",
   primaryHref = "#audit-request",
@@ -528,8 +529,8 @@ export function SEOFinalCTA({
           <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-pg-secondary/20 blur-3xl" />
           <div className="relative z-10 flex max-w-3xl flex-col gap-6">
             <span className="inline-flex self-start items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-pg-secondary backdrop-blur"><Zap size={15} />{eyebrow}</span>
-            <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">{title}</h2>
-            <p className="text-base leading-8 text-slate-300 sm:text-lg">{description}</p>
+            <RichText as="h2" text={title} className="font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl" />
+            <RichText as="p" text={description} className="text-base leading-8 text-slate-300 sm:text-lg" />
             <div className="flex flex-wrap items-center gap-4 pt-2"><PrimaryLink onClick={() => open(SEO_POPUP_ID)}>{primaryLabel}</PrimaryLink><a href={safeHref(secondaryHref)} className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 px-7 py-3.5 text-sm font-bold text-white transition hover:bg-white/10">{secondaryLabel}<ArrowUpRight size={17} /></a></div>
             <div className="flex items-start gap-2 border-t border-white/10 pt-5 text-xs font-medium leading-6 text-slate-300"><ShieldCheck size={17} className="mt-0.5 shrink-0 text-pg-secondary" />{note}</div>
           </div>

@@ -1,4 +1,5 @@
 import DynamicPageClient from "../../../src/components/public/DynamicPageClient";
+import MarketingPageMotion from "../../../src/components/public/MarketingPageMotion";
 
 export const metadata = {
   title: "Social Media Marketing Services | PIXELGenix",
@@ -14,5 +15,5 @@ export const metadata = {
 
 export default function SMMServicePage() {
   // Navbar and footer come from the shared DynamicPageClient layout.
-  return <DynamicPageClient slug="smm" />;
+  return <MarketingPageMotion><DynamicPageClient slug="smm" /></MarketingPageMotion>;
 }
