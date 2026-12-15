@@ -1,11 +1,10 @@
 "use client";
 import { ArrowUpRight } from "lucide-react";
 import Fx from "../../motion/Fx";
-import ServiceCard from "./ServiceCard";
+import ServicesClothesline from "./ServicesClothesline";
 import { defaultServices } from "./serviceDefaults";
 
-// Cards glide in from the sides on the top row and rise/zoom in on the second row, like the reference video.
-const ENTRY = ["left", "up", "up", "right", "left", "zoom", "zoom", "right"];
+// Services hang from elastic clothesline ropes (see ServicesClothesline).
 
 export function pickServices(content = {}) {
   const list = content.servicesManaged ? content.services || [] : content.services?.length ? content.services : defaultServices;
@@ -24,9 +23,7 @@ export default function ServicesGrid({ content }) {
         </Fx>
         <Fx from="right" delay={120}><a href="#packages" className="inline-flex shrink-0 items-center gap-2 text-xs font-extrabold text-pg-primary transition hover:text-pg-secondary-ink">Explore all {items.length} core pillars <ArrowUpRight size={15} /></a></Fx>
       </div>
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map((service, index) => <Fx key={service.id || service.title} from={ENTRY[index % ENTRY.length]} delay={(index % 4) * 90} className="h-full"><ServiceCard service={service} index={index} /></Fx>)}
-      </div>
+      <ServicesClothesline items={items} />
     </div>
   </section>;
 }
