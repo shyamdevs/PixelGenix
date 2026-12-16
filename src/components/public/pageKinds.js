@@ -14,6 +14,8 @@ export const isProjectsKind = (...parts) => parts.some(part => /^(our)?projects?
 export const isAboutKind = (...parts) => squash(...parts).includes("about");
 /** The Contact Us page. Checked after About, so only otherwise-plain pages become the contact page. */
 export const isContactKind = (...parts) => squash(...parts).includes("contact");
+/** The "IT courses" / "Non-IT courses" pages (menu or submenu whose own id / slug / label is exactly that). Returns "it" | "non-it" | "". */
+export const courseCategoryOf = (...parts) => parts.some(part => /^nonitcourses?$/.test(squash(part))) ? "non-it" : parts.some(part => /^itcourses?$/.test(squash(part))) ? "it" : "";
 /** "gallery" | "blog" | "template" | "video" | "freelancer" | "projects" | "" */
 export function pageKindOf(...parts) {
   if (isDigitalMarketing(...parts)) return "";

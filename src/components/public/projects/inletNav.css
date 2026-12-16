@@ -109,7 +109,7 @@ html[data-theme="dark"] .in-rail-act{color:rgba(234,243,255,.75)}
 .in-mini .in-btn{justify-content:center;padding:0;height:46px}
 .in-mini .in-btn.on{background:var(--in-panel);border-color:transparent;border-radius:999px}
 .in-mini .in-btn:hover .in-tip{opacity:1;transform:translate(0,-50%)}
-.in-mini .in-scroll{overflow:visible}
+.in-mini .in-scroll{overflow-y:auto;overflow-x:hidden}
 .in-mini .in-group{margin:16px 14px 8px;justify-content:center}
 .in-mini .in-group::before{content:"";width:18px;height:2px;border-radius:2px;background:rgba(255,255,255,.3)}
 .in-mini .in-feat{padding:0 14px}
@@ -117,6 +117,9 @@ html[data-theme="dark"] .in-rail-act{color:rgba(234,243,255,.75)}
 .in-mini .in-frow:hover .in-tip{opacity:1;transform:translate(0,-50%)}
 .in-mini .in-foot{margin:6px 14px 14px;padding:8px 0;justify-content:center;flex-wrap:nowrap;background:none;border:0;box-shadow:none}
 .in-mini .in-scroll{flex:1}
+
+/* collapsed: tooltips are position:fixed (placed from JS), so the scrolling icon list never clips them */
+.in-mini .in-tip{position:fixed;left:var(--tx,0px);top:var(--ty,0px)}
 
 /* ---- phones: off-canvas drawer ---- */
 @media (max-width:1023px){

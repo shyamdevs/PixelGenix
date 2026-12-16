@@ -49,6 +49,8 @@ export default function InletNav({ items = [], active, onSelect, query = "", onQ
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const focusSearch = () => { setMini(false); setTimeout(() => searchRef.current?.focus(), 60); };
 
+  /* collapsed rail: put the (fixed) tooltip next to the hovered icon */
+  const tipAt = event => { const el = event.currentTarget, box = el.getBoundingClientRect(); el.style.setProperty("--tx", `${box.right + 12}px`); el.style.setProperty("--ty", `${box.top + box.height / 2}px`); };
   const index = items.findIndex(item => item.id === active);
   const current = items[index];
   const step = dir => { const next = items[index + dir]; if (next) onSelect?.(next.id); };
@@ -77,7 +79,7 @@ export default function InletNav({ items = [], active, onSelect, query = "", onQ
             const ItemIcon = item.icon || (item.id === "all" ? LayoutGrid : menuIconOf(item, at));
             const on = item.id === active;
             return <li key={item.id} className="in-item">
-              <button ref={el => { btnRefs.current[item.id] = el; }} type="button" onClick={() => onSelect?.(item.id)} aria-current={on ? "true" : undefined} className={`in-btn ${on ? "on" : ""}`}>
+              <button ref={el => { btnRefs.current[item.id] = el; }} type="button" onMouseEnter={isMini ? tipAt : undefined} onFocus={isMini ? tipAt : undefined} onClick={() => onSelect?.(item.id)} aria-current={on ? "true" : undefined} className={`in-btn ${on ? "on" : ""}`}>
                 {item.iconImage ? <img src={item.iconImage} alt="" className="in-ico-img" /> : <ItemIcon size={isMini ? 20 : 17} className="in-ico" />}
                 <span className="in-label">{item.label}</span>
                 {item.count !== undefined && <span className="in-count">{item.count}</span>}
@@ -92,7 +94,7 @@ export default function InletNav({ items = [], active, onSelect, query = "", onQ
           <p className="in-group"><span>{labels.featured}</span><i>{featured.length}</i></p>
           <ul className="in-feat">
             {featured.map((project, at) => <li key={project.id}>
-              <button type="button" className="in-frow" onClick={() => onFeatured?.(project)} style={{ "--dot": DOTS[at % DOTS.length] }}>
+              <button type="button" className="in-frow" onMouseEnter={isMini ? tipAt : undefined} onFocus={isMini ? tipAt : undefined} onClick={() => onFeatured?.(project)} style={{ "--dot": DOTS[at % DOTS.length] }}>
                 <i className="in-dot" />
                 <span className="in-label">{project.title}</span>
                 {(project.year || project.category) && <span className="in-badge">{project.year || project.category}</span>}

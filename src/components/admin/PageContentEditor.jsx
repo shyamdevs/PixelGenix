@@ -17,9 +17,11 @@ import TeamManager from "./TeamManager";
 import FounderManager from "./FounderManager";
 import StoryManager from "./StoryManager";
 import ServicesManager from "./ServicesManager";
+import ClassAdmin from "./ClassAdmin";
+import CourseManager from "./CourseManager";
 import ReviewsManager from "./ReviewsManager";
 import ContactTopicsManager from "./ContactTopicsManager";
-import { isAboutKind, isBlogKind, isContactKind, isFreelancerKind, isProjectsKind, isTemplateKind, isVideosKind } from "../public/pageKinds";
+import { courseCategoryOf, isAboutKind, isBlogKind, isContactKind, isFreelancerKind, isProjectsKind, isTemplateKind, isVideosKind } from "../public/pageKinds";
 import { isGalleryPage as detectGallery } from "../public/galleryConfig";
 import DigitalMarketingServicesEditor from "./DigitalMarketingServicesEditor";
 const field = "mt-1.5 w-full rounded-xl border border-pg-primary/15 bg-white px-3.5 py-3 text-xs text-pg-primary outline-none transition duration-200 focus:border-pg-secondary focus:ring-4 focus:ring-pg-secondary/10";
@@ -37,7 +39,8 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
   const isAboutPage = !isDigitalMarketingPage && !isGalleryPage && !isBlogPage && !isTemplatePage && !isVideosPage && !isFreelancerPage && !isProjectsPage && isAboutKind(item.id, item.slug, item.label);
   const isContactPage = !isDigitalMarketingPage && !isGalleryPage && !isBlogPage && !isTemplatePage && !isVideosPage && !isFreelancerPage && !isProjectsPage && !isAboutPage && isContactKind(item.id, item.slug, item.label);
   const pageKind = isGalleryPage ? "gallery" : isBlogPage ? "blog" : isTemplatePage ? "template" : isVideosPage ? "video" : isFreelancerPage ? "freelancer" : isProjectsPage ? "projects" : isAboutPage ? "about" : isContactPage ? "contact" : "";
-  const [mode, setMode] = useState(isGalleryPage ? "gallery" : isBlogPage ? "blogs" : isTemplatePage ? "templates" : isVideosPage ? "videos" : isFreelancerPage ? "freelancers" : isProjectsPage ? "projectitems" : isAboutPage ? "team" : isContactPage ? "topics" : "studio");
+  const courseCategory = courseCategoryOf(item.id, item.slug, item.label);
+  const [mode, setMode] = useState(item.slug === "courses" ? "classes" : courseCategory ? "courses" : isGalleryPage ? "gallery" : isBlogPage ? "blogs" : isTemplatePage ? "templates" : isVideosPage ? "videos" : isFreelancerPage ? "freelancers" : isProjectsPage ? "projectitems" : isAboutPage ? "team" : isContactPage ? "topics" : "studio");
   const tab = id => `rounded-lg px-4 py-2 text-[11px] font-bold transition ${mode === id ? "bg-white text-pg-primary shadow-sm" : "text-pg-muted"}`;
   return <div className="space-y-6 animate-[adminContentIn_.5s_ease-out_both] motion-reduce:animate-none">
     <header className="flex flex-wrap items-end justify-between gap-3"><div><p className="font-mono text-[9px] font-bold tracking-[1.5px] text-pg-secondary-ink">{isSubmenu ? `SUBMENU PAGE · ${parentLabel}` : "TOP-LEVEL MENU PAGE"}</p><h2 className="mt-2 text-2xl font-extrabold tracking-[-1px] text-pg-primary">{item.label || "Untitled page"}</h2><p className="mt-1 text-[11px] text-pg-muted">Public URL: <span className="font-semibold text-pg-secondary-ink">{pageUrl}</span></p></div><button onClick={onSave} disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-pg-primary px-4 py-3 text-xs font-bold text-white transition hover:bg-pg-primary-dark disabled:opacity-50"><Save size={15} />{saving ? "Saving…" : "Save page"}</button></header>
@@ -58,10 +61,12 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
       {isFreelancerPage && <button onClick={() => setMode("freelancers")} className={tab("freelancers")}>Sections &amp; freelancers</button>}
       {isProjectsPage && <button onClick={() => setMode("projectitems")} className={tab("projectitems")}>Menus &amp; projects</button>}
       {isTemplatePage && <button onClick={() => setMode("plans")} className={tab("plans")}>Plans &amp; download pop-up</button>}
+      {courseCategory && <button onClick={() => setMode("courses")} className={tab("courses")}>{courseCategory === "it" ? "IT courses" : "Non-IT courses"}</button>}
+      {item.slug === "courses" && <button onClick={() => setMode("classes")} className={tab("classes")}>Classes</button>}
       <button onClick={() => setMode("studio")} className={tab("studio")}>Design Studio (visual)</button>
       {isDigitalMarketingPage
         ? <><button onClick={() => setMode("projects")} className={tab("projects")}>Projects manager</button><button onClick={() => setMode("services")} className={tab("services")}>Services manager</button></>
-        : isGalleryPage || isBlogPage || isTemplatePage || isVideosPage || isFreelancerPage || isProjectsPage || isAboutPage || isContactPage ? null
+        : item.slug === "courses" || courseCategory || isGalleryPage || isBlogPage || isTemplatePage || isVideosPage || isFreelancerPage || isProjectsPage || isAboutPage || isContactPage ? null
         : <button onClick={() => setMode("forms")} className={tab("forms")}>Form builder (classic)</button>}
       <button onClick={() => setMode("import")} className={tab("import")}>Import (image + design.md)</button>
     </div>
@@ -78,6 +83,8 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
       : mode === "projectitems" && isProjectsPage ? <ProjectsManager settings={item.pageContent?.projectSettings || {}} menus={item.pageContent?.projectMenus || []} projects={item.pageContent?.projectItems || []} token={token} onChange={onContentChange} />
       : mode === "plans" && isTemplatePage ? <TemplatePlansManager plans={item.pageContent?.templatePlans || []} settings={item.pageContent?.templateSettings || {}} onChange={onContentChange} />
       : mode === "blogs" && isBlogPage ? <BlogManager items={item.pageContent?.blogs || []} token={token} onChange={blogs => onContentChange({ blogs })} />
+      : mode === "courses" && courseCategory ? <CourseManager category={courseCategory} token={token} />
+      : mode === "classes" && item.slug === "courses" ? <ClassAdmin token={token} />
       : mode === "studio" ? <DesignStudio pageKind={pageKind} item={item} pageRef={pageRef} token={token} saving={saving} pageUrl={pageUrl} onContentChange={onContentChange} onSave={onSave} />
       : mode === "services" && isDigitalMarketingPage ? <DigitalMarketingServicesEditor services={item.pageContent?.services || []} managed={Boolean(item.pageContent?.servicesManaged)} token={token} saving={saving} onSave={onSave} onChange={services => onContentChange({ services, servicesManaged: true })} />
       : mode === "import" ? <ImportPanel item={item} token={token} onContentChange={onContentChange} onImported={() => setMode("studio")} />

@@ -13,7 +13,7 @@ const SPREAD = [ // position of the card on top (0) ... at the back (4): x, y (%
 const MAX_CARDS = 5;
 const initialsOf = text => String(text || "?").trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() || "").join("") || "?";
 
-export default function ProjectFolder({ menu, items = [], tone = 0, onOpen }) {
+export default function ProjectFolder({ menu, items = [], tone = 0, onOpen, nouns = ["project", "projects"] }) {
   const [hover, setHover] = useState(false);
   const [shift, setShift] = useState(0);
   const cards = items.slice(0, MAX_CARDS), n = cards.length;
@@ -24,7 +24,7 @@ export default function ProjectFolder({ menu, items = [], tone = 0, onOpen }) {
   }, [hover, n]);
 
   return <button type="button" className={`fd t${tone % 4}`} onClick={() => onOpen?.(menu.id)} onMouseEnter={() => setHover(true)} onMouseLeave={() => { setHover(false); setShift(0); }}
-    onFocus={() => setHover(true)} onBlur={() => setHover(false)} aria-label={`Open ${menu.label}, ${items.length} project${items.length === 1 ? "" : "s"}`}>
+    onFocus={() => setHover(true)} onBlur={() => setHover(false)} aria-label={`Open ${menu.label}, ${items.length} ${items.length === 1 ? nouns[0] : nouns[1]}`}>
     <span className="fd-back" aria-hidden="true" />
     {cards.map((item, index) => {
       const pos = ((index - shift) % n + n) % n, cover = coverOf(item), s = SPREAD[pos];
@@ -35,7 +35,7 @@ export default function ProjectFolder({ menu, items = [], tone = 0, onOpen }) {
     })}
     <span className="fd-front">
       <span className="fd-name">{menu.label}</span>
-      <span className="fd-sub">{items.length} {items.length === 1 ? "project" : "projects"}</span>
+      <span className="fd-sub">{items.length} {items.length === 1 ? nouns[0] : nouns[1]}</span>
       <span className="fd-go" aria-hidden="true"><Plus size={18} /></span>
     </span>
   </button>;
