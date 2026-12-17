@@ -13,8 +13,9 @@ export async function request(path, options = {}) {
   });
 
   const data = await response.json().catch(() => ({}));
+  if (response.status === 401 && token && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("pg-session-check", { detail: token })); // lets SessionGuard tell a deleted/blocked user why
   if (!response.ok) {
-    throw new Error(data.message || "Request failed. Please try again.");
+    throw Object.assign(new Error(data.message || "Request failed. Please try again."), { data });
   }
   return data;
 }

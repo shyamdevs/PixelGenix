@@ -1,0 +1,5 @@
+.cl-act { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.cl-act .cl-btn { flex: 1 1 130px; justify-content: center; min-height: 42px; margin: 0; white-space: nowrap; }
+.sv-err { flex-basis: 100%; color: #e11d48; font-weight: 600; }
+.sv-spin { animation: sv-spin .8s linear infinite; }
+@keyframes sv-spin { to { transform: rotate(360deg); } }

@@ -5,6 +5,7 @@ import "./design.css";
 import "./scrollfx.css";
 import "./theme.css";
 import "lenis/dist/lenis.css";
+import SessionGuard from "../src/components/SessionGuard";
 import ThemeProvider from "../src/components/theme/ThemeProvider";
 import SmoothScroll from "../src/components/motion/SmoothScroll";
 import ScrollChoreo from "../src/components/motion/ScrollChoreo";
@@ -33,7 +34,7 @@ export default function RootLayout({ children }) {
     <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable)}>
       <head><script dangerouslySetInnerHTML={{ __html: earlyTheme }} /></head>
       {/* <body><SmoothScroll /><ScrollChoreo /><ThemeProvider>{children}</ThemeProvider></body> */}
-      <body suppressHydrationWarning><SmoothScroll /><ScrollChoreo /><ThemeProvider>{children}</ThemeProvider></body>
+      <body suppressHydrationWarning><SmoothScroll /><ScrollChoreo /><ThemeProvider>{children}<SessionGuard /></ThemeProvider></body>
     </html>
   );
 }

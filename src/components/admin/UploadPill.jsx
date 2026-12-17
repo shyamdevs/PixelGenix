@@ -51,15 +51,15 @@ export default function UploadPill({ accept, onUpload, idleText = "Drop file to 
       const t0 = done ? S.w / 2 - COMPACT : PAD, t1 = done ? S.w / 2 + COMPACT : S.w - PAD;
       if (rm) { S.x0 = t0; S.x1 = t1; S.p = S.target; S.bh = 0; S.fo = done ? 1 : active ? 0.13 : 0; S.co = 0; }
       else {
-        spr(S, "x0", "x0v", t0, 140, 17, dt); spr(S, "x1", "x1v", t1, 140, 17, dt); spr(S, "p", "pv", S.target, 40, 11, dt);
+        spr(S, "x0", "x0v", t0, 130, 21, dt); spr(S, "x1", "x1v", t1, 130, 21, dt); spr(S, "p", "pv", S.target, 60, 15.5, dt);
       }
       const p = clamp(S.p);
       if (!rm) {
-        spr(S, "bx", "bv", S.x0 + R + (S.x1 - S.x0 - 2 * R) * p, 170, 15, dt);
+        spr(S, "bx", "bv", S.x0 + R + (S.x1 - S.x0 - 2 * R) * p, 150, 22, dt);
         const base = active ? 10 * (1 - clamp((p - 0.9) / 0.1) * 0.85) : 0;
-        spr(S, "bh", "bhv", base + Math.min(7, Math.abs(S.bv) * 0.012), 200, 20, dt);
+        spr(S, "bh", "bhv", base + Math.min(7, Math.abs(S.bv) * 0.012), 160, 24, dt);
         spr(S, "fo", "fov", done ? 1 : active ? 0.13 : 0, 60, 14, dt);
-        spr(S, "co", "cov", 0, 150, 14, dt);
+        spr(S, "co", "cov", 0, 130, 21, dt);
       } else S.bx = S.x0 + R + (S.x1 - S.x0 - 2 * R) * p;
       const sigma = 17 + Math.min(24, Math.abs(S.bv) * 0.05);
       const d = outline(S.x0, S.x1, S.bx, Math.max(0, S.bh), sigma);
@@ -106,7 +106,11 @@ export default function UploadPill({ accept, onUpload, idleText = "Drop file to 
     Promise.resolve()
       .then(() => onUpload(picked, value => { S.target = Math.max(S.target, clamp(value) * 0.97); }))
       .then(() => { S.target = 1; go("finishing"); })
-      .catch(() => { S.target = 0; S.errAt = performance.now(); go("error"); });
+      .catch(e => {
+        S.target = 0;
+        if (e?.cancelled) { S.p = 0; S.pv = 0; S.bx = S.x0 + R; go("idle"); return; } // the caller cancelled (e.g. closed a crop dialog): not an error
+        S.errAt = performance.now(); go("error");
+      });
   }
 
   const busy = phase === "uploading" || phase === "finishing";

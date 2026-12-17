@@ -1,0 +1,46 @@
+.acc.pf { color: var(--a-ink); }
+.pf-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; max-width: 1040px; margin: 0 auto; align-items: start; animation: acc-fade-up .6s cubic-bezier(.22,1,.36,1) both; }
+.pf-card { background: var(--a-card); border: 1px solid var(--a-line); border-radius: 22px; padding: 24px; }
+.pf-card h2 { margin: 0 0 4px; font-size: 19px; font-weight: 800; }
+.pf-card p { margin: 0 0 14px; font-size: 13px; color: var(--a-muted); overflow-wrap: anywhere; }
+.pf-card .acc-btn { width: auto; margin-top: 4px; }
+.pf-card .pf-ok { color: #15803d; font-weight: 700; }
+.pf-card textarea { display: block; width: 100%; border: 0; outline: 0; background: transparent; color: var(--a-ink); font: inherit; resize: vertical; }
+.pf-main { display: grid; gap: 20px; }
+.pf-side { position: sticky; top: 110px; text-align: center; }
+.pf-side h1 { margin: 14px 0 2px; font-size: 21px; font-weight: 800; overflow-wrap: anywhere; }
+.pf-photo { position: relative; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.pf-photo > span { position: absolute; right: 4px; bottom: 4px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--a-grad); color: #fff; }
+.pf-avatars { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 8px 0 18px; }
+.pf-avatars button { padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.pf-load { text-align: center; }
+@media (max-width: 800px) { .pf-grid { grid-template-columns: 1fr; } .pf-side { position: static; } }
+.pf-nav { display: grid; gap: 6px; margin: 12px 0 18px; }
+.pf-nav button { padding: 11px 14px; border: 0; border-radius: 12px; background: transparent; color: var(--a-ink); font-weight: 700; text-align: left; cursor: pointer; }
+.pf-nav button[aria-current="true"] { background: var(--a-grad); color: #fff; }
+.pf-folder summary { display: flex; gap: 8px; align-items: center; padding: 10px 0; font-weight: 800; cursor: pointer; }
+.pf-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.pf-row button { display: flex; gap: 10px; align-items: center; padding: 12px; border: 1px solid var(--a-line); border-radius: 12px; background: var(--a-field); color: var(--a-ink); cursor: pointer; text-align: left; }
+.pf-row button:first-child { flex: 1; justify-content: space-between; }
+.pf-video, .pf-invoice { width: 100%; border-radius: 12px; margin-bottom: 12px; }
+.pf-invoice { height: 460px; margin-top: 12px; border: 1px solid var(--a-line); background: #fff; }
+.pf-grid { grid-template-columns: auto minmax(0, 1fr); }
+.pf-main { width: 100%; max-width: 680px; margin: 0 auto; isolation: isolate; } /* keeps the page content (folder cards use z-index up to 20) below the opened side menu */
+.pf-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.pf-head > div:not(.pf-avatars):not(.pf-upload) { flex: 1 1 140px; min-width: 0; }
+.pf-head p { margin: 0; overflow-wrap: anywhere; }
+.pf-head .pf-avatars { flex-basis: 100%; margin: 0; }
+.pf-main form .acc-btn { width: 100%; }
+.pf-card select { width: 100%; border: 0; outline: 0; background: var(--a-field); color: var(--a-ink); font: inherit; font-weight: 600; }
+@media (max-width: 800px) { .pf-grid { grid-template-columns: 66px minmax(0, 1fr); gap: 10px; } .pf-grid > .pf-nav-slot { min-width: 66px; } .pf-card { padding: 16px; } }
+.pf-nav-slot { align-self: stretch; }
+/* My classes: folders like the Projects page */
+.pf-folders { padding-top: 44px; gap: 64px 24px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
+.pf-folder-open h3 { margin: 6px 0 14px; font-size: 17px; font-weight: 800; }
+.pf-back { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px 6px 8px; border: 1px solid var(--a-line); border-radius: 999px; background: var(--a-field); color: var(--a-ink); font-size: 12px; font-weight: 700; cursor: pointer; }
+/* Payments: the typed bill */
+.pf-row button[aria-current="true"] { border-color: var(--pg-secondary); box-shadow: 0 0 0 3px rgba(59,167,242,.16); }
+.pf-bill { margin-top: 16px; animation: acc-fade-up .5s cubic-bezier(.22,1,.36,1) both; }
+
+/* "Upload photo": the same taffy upload pill as the admin pages */
+.pf-head > .pf-upload { flex: 0 0 100%; min-width: 0; display: flex; justify-content: center; margin: -8px 0 -6px; }

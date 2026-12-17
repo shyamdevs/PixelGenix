@@ -9,7 +9,7 @@ export default function SignIn({ onDone }) {
     {["email", "password"].map(key => <input key={key} type={key} placeholder={key === "email" ? "Email" : "Password (8+ characters)"}
       value={form[key]} onChange={e => setForm({ ...form, [key]: e.target.value })} className="flex-1 rounded-lg border p-2 text-sm" />)}
     <button onClick={() => go("login")} className="rounded-lg bg-pg-primary px-4 py-2 text-sm text-white">Sign in</button>
-    <button onClick={() => go("register")} className="rounded-lg border px-4 py-2 text-sm">Create account</button>
+    <button onClick={() => window.location.assign(`/account?mode=signup&next=${encodeURIComponent(window.location.pathname)}`)} className="rounded-lg border px-4 py-2 text-sm">Create account</button>
     {error && <p className="w-full text-sm text-red-600">{error}</p>}
   </div>;
 }

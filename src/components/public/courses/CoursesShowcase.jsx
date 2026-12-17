@@ -7,6 +7,8 @@ import CourseCard from "./CourseCard";
 import CourseDetail from "./CourseDetail";
 import PageRevealSheet from "../PageRevealSheet";
 import SignIn from "./SignIn";
+import PurchaseBill from "./PurchaseBill";
+import { getStudent, setStudent, clearStudent, onStudentChange } from "../../../lib/studentAuth";
 
 const loadRazorpay = () => window.Razorpay ? Promise.resolve() : new Promise((resolve, reject) => {
   const s = document.createElement("script");
@@ -23,14 +25,18 @@ export default function CoursesShowcase() {
   const [note, setNote] = useState("");
   const [openId, setOpenId] = useState("");
   const [askLogin, setAskLogin] = useState(false);
+  const [bill, setBill] = useState(null);
   const loadMine = token => request("/learn/my", { token }).then(list => setMine(Object.fromEntries(list.map(p => [p.video, p.expiresAt]))));
-  const login = next => { setUser(next); setNote(""); sessionStorage.setItem("student", JSON.stringify(next)); loadMine(next.token).catch(() => setUser(null)); };
+  const start = next => { setUser(next); setNote(""); loadMine(next.token).catch(() => { setUser(null); clearStudent(); }); };
+  const login = next => { setStudent(next); start(next); };
   useEffect(() => {
     request("/learn/videos").then(setVideos).catch(e => setNote(e.message));
     request("/learn/class-menus").then(setMenus).catch(e => setNote(e.message));
     request("/learn/courses").then(setCourses).catch(e => setNote(e.message));
-    const saved = sessionStorage.getItem("student");
-    if (saved) login(JSON.parse(saved));
+    const saved = getStudent();
+    if (saved) start(saved);
+    // the navbar profile menu can log out (or in) while this page is open
+    return onStudentChange(() => { const now = getStudent(); setUser(now); if (!now) setMine({}); });
   }, []);
   const post = (path, body) => request(path, { method: "POST", token: user?.token, body: body && JSON.stringify(body) });
   const fail = e => setNote(e.message);
@@ -41,7 +47,7 @@ export default function CoursesShowcase() {
       const order = await post(`/learn/order/${video._id}`);
       await loadRazorpay();
       new window.Razorpay({ ...order, name: "PIXELGenix", description: video.title,
-        handler: result => post("/learn/verify", result).then(() => loadMine(user.token)).catch(fail) }).open();
+        handler: result => post("/learn/verify", result).then(r => { loadMine(user.token); if (r?.payment) setBill(r.payment); }).catch(fail) }).open();
     } catch (e) { fail(e); }
   };
   const opened = courses.find(c => c._id === openId);
@@ -63,6 +69,7 @@ export default function CoursesShowcase() {
     {opened && <PageRevealSheet key={opened._id} label={opened.name} onClose={() => setOpenId("")}>
       {({ close }) => <CourseDetail course={opened} onClose={close} />}
     </PageRevealSheet>}
+    {bill && <PurchaseBill payment={bill} user={user} onClose={() => setBill(null)} />}
     {ticket && <Player ticket={ticket} email={user?.email} onClose={() => setTicket("")} />}
   </div>;
 }

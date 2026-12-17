@@ -4,12 +4,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CheckCheck, ExternalLink, Inbox, Mail, MailOpen, Phone, RefreshCw, Search, Trash2 } from "lucide-react";
 import { request } from "../../api";
 
-const FILTERS = [["all", "All"], ["unread", "Unread"], ["popup", "Popup forms"], ["form", "Page forms"], ["contact", "Contact"]];
+const FILTERS = [["all", "All"], ["unread", "Unread"], ["popup", "Popup forms"], ["form", "Page forms"], ["contact", "Contact"], ["user", "User"]];
 const CHANNEL = { popup: ["Popup form", "bg-pg-bg text-pg-primary"], form: ["Page form", "bg-pg-bg text-pg-secondary-ink"], contact: ["Contact form", "bg-[#fff3e0] text-[#b36a00]"] };
 const when = value => (value ? new Date(value).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : "");
 const senderOf = message => message.name || message.email || message.phone || "Anonymous visitor";
 const sourceOf = message => message.popupName ? `Popup: ${message.popupName}` : message.formName || "Form";
-const previewOf = message => (message.answers || []).slice().sort((a, b) => b.value.length - a.value.length)[0]?.value || "";
+const isTicket = message => message.formName?.startsWith("Support ticket ");
+const answersOf = message => (message.answers || []).filter(answer => !(isTicket(message) && answer.label === "Chat")); // old tickets stored the chat
+const channelOf = message => isTicket(message) ? ["Talk to human", CHANNEL.contact[1]] : CHANNEL[message.channel] || CHANNEL.form;
+const previewOf = message => answersOf(message).slice().sort((a, b) => b.value.length - a.value.length)[0]?.value || "";
 
 function relative(value) {
   const diff = Date.now() - new Date(value).getTime();
@@ -104,14 +107,14 @@ export default function MessagesPanel({ token, onUnreadChange }) {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0"><h2 className="break-words text-xl font-extrabold tracking-[-0.5px] text-pg-primary">{senderOf(current)}</h2>
               <p className="mt-1 text-[11px] text-pg-muted">{when(current.createdAt)}</p></div>
-            <span className={`rounded-full px-3 py-1 text-[10px] font-bold ${(CHANNEL[current.channel] || CHANNEL.form)[1]}`}>{(CHANNEL[current.channel] || CHANNEL.form)[0]}</span>
+            <span className={`rounded-full px-3 py-1 text-[10px] font-bold ${channelOf(current)[1]}`}>{channelOf(current)[0]}</span>
           </div>
           <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
             {current.email && <a href={`mailto:${current.email}`} className="inline-flex items-center gap-1.5 rounded-lg bg-pg-bg px-3 py-2 font-semibold text-pg-ink hover:bg-pg-bg"><Mail size={13} />{current.email}</a>}
             {current.phone && <a href={`tel:${current.phone}`} className="inline-flex items-center gap-1.5 rounded-lg bg-pg-bg px-3 py-2 font-semibold text-pg-ink hover:bg-pg-bg"><Phone size={13} />{current.phone}</a>}
           </div>
           <dl className="mt-5 divide-y divide-pg-primary/5 rounded-xl border border-pg-primary/10">
-            {(current.answers || []).map((answer, index) => <div key={index} className="grid gap-1 px-4 py-3 sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-4"><dt className="text-[11px] font-bold text-pg-muted">{answer.label}</dt><dd className="whitespace-pre-wrap break-words text-xs leading-6 text-pg-primary">{answer.value}</dd></div>)}
+            {answersOf(current).map((answer, index) => <div key={index} className="grid gap-1 px-4 py-3 sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-4"><dt className="text-[11px] font-bold text-pg-muted">{answer.label}</dt><dd className="whitespace-pre-wrap break-words text-xs leading-6 text-pg-primary">{answer.value}</dd></div>)}
           </dl>
           <div className="mt-4 space-y-1 text-[11px] text-pg-muted">
             <p><b className="text-pg-muted">Sent from:</b> {sourceOf(current)}</p>

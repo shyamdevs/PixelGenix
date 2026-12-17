@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronRight, ChevronUp, Code2, FolderPlus, GripVertical, Layers3, LogOut, MessageSquare, Plus, ShieldCheck, Trash2, X } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, Code2, FolderPlus, GripVertical, Layers3, LogOut, MessageSquare, Plus, ShieldCheck, Trash2, X, Users } from "lucide-react";
 import Brand from "../Brand";
 import { SECTION_MIME } from "../design/studio/StudioContext";
 
@@ -74,7 +74,7 @@ export default function AdminWorkspaceSidebar({ menu, selected, busy, view = "pa
       </nav>
           </div>}
         </div>
-        <button onClick={() => { onView?.("messages"); onClose?.(); }} aria-current={view === "messages" ? "page" : undefined} className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-xs font-bold text-pg-primary transition ${view === "messages" ? "border-pg-secondary/30 bg-pg-bg shadow-[0_5px_18px_rgba(59,167,242,.06)]" : "border-pg-primary/10 bg-white hover:border-pg-secondary/30 hover:bg-pg-bg-soft"}`}><MessageSquare size={17} className="text-pg-secondary-ink" /><span className="flex-1">Messages</span>{unread > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-pg-accent px-1.5 text-[10px] font-extrabold text-white" aria-label={`${unread} unread`}>{unread > 99 ? "99+" : unread}</span>}</button>
+        <button onClick={() => { onView?.("users"); onClose?.(); }} aria-current={view === "users" ? "page" : undefined} className={`mb-2 flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-xs font-bold text-pg-primary transition ${view === "users" ? "border-pg-secondary/30 bg-pg-bg shadow-[0_5px_18px_rgba(59,167,242,.06)]" : "border-pg-primary/10 bg-white hover:border-pg-secondary/30 hover:bg-pg-bg-soft"}`}><Users size={17} className="text-pg-secondary-ink" /><span className="flex-1">Users</span></button><button onClick={() => { onView?.("messages"); onClose?.(); }} aria-current={view === "messages" ? "page" : undefined} className={`flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-xs font-bold text-pg-primary transition ${view === "messages" ? "border-pg-secondary/30 bg-pg-bg shadow-[0_5px_18px_rgba(59,167,242,.06)]" : "border-pg-primary/10 bg-white hover:border-pg-secondary/30 hover:bg-pg-bg-soft"}`}><MessageSquare size={17} className="text-pg-secondary-ink" /><span className="flex-1">Messages</span>{unread > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-pg-accent px-1.5 text-[10px] font-extrabold text-white" aria-label={`${unread} unread`}>{unread > 99 ? "99+" : unread}</span>}</button>
       </div>
       <div className="mt-4 border-t border-pg-primary/10 pt-4"><div className="flex items-center gap-2 px-2 text-[10px] text-pg-muted"><ShieldCheck size={15} className="text-pg-secondary-ink" />Secure admin session</div><button onClick={onLogout} className="mt-3 flex w-full items-center gap-2 rounded-xl border border-pg-primary/10 px-3 py-3 text-left text-xs text-pg-muted transition hover:border-pg-secondary/30 hover:bg-pg-bg-soft"><LogOut size={15} />Sign out</button></div>
     </aside>

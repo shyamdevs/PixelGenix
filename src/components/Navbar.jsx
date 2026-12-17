@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import Brand from "./Brand";
 import PullCord from "./theme/PullCord";
+import ProfileButton, { MobileProfileLink } from "./ProfileButton";
 import { MarkerText, Mark } from "@/components/kokonutui/marker-text";
 
 // Tailwind ko poori class strings chahiye, isliye inhe dynamically mat jodna.
@@ -131,9 +132,10 @@ export default function Navbar({ menu, loading }) {
 
   const close = () => { setMobileOpen(false); setOpenId(null); };
 
-  return <header ref={navRef} data-glass={glass ? "true" : undefined} className={`pg-nav sticky top-0 z-50 border-b border-pg-primary/10 bg-white/95 shadow-[0_5px_24px_rgba(11,61,145,.04)] backdrop-blur transition-all duration-500 ${glass ? GLASS_HEADER : ""}`}>
+  return <header ref={navRef} data-glass={glass ? "true" : undefined} className={`pg-nav sticky top-0 z-50 min-[851px]:max-[1599px]:!pr-[140px] border-b border-pg-primary/10 bg-white/95 shadow-[0_5px_24px_rgba(11,61,145,.04)] backdrop-blur transition-all duration-500 ${glass ? GLASS_HEADER : ""}`}>
     <div className={`mx-auto flex h-[88px] max-w-[1400px] items-center justify-between gap-5 px-8 transition-all duration-500 max-[850px]:h-[75px] max-[560px]:px-4 min-[851px]:rounded-full min-[851px]:border min-[851px]:border-transparent ${glass ? GLASS_PILL : ""}`}><Brand /><button onClick={() => setMobileOpen(value => !value)} aria-label="Toggle navigation" className="hidden rounded-lg border border-pg-primary/15 p-2 text-pg-primary max-[850px]:grid">{mobileOpen ? <X size={21} /> : <Menu size={21} />}</button>
       <nav aria-label="Main navigation" className={`${mobileOpen ? "flex animate-[mobileReveal_.24s_ease-out_both]" : "hidden"} min-[851px]:flex min-[851px]:items-center min-[851px]:gap-[clamp(14px,2.2vw,32px)] max-[850px]:absolute max-[850px]:left-4 max-[850px]:right-4 max-[850px]:top-[calc(100%+8px)] max-[850px]:z-50 max-[850px]:max-h-[calc(100vh-100px)] max-[850px]:flex-col max-[850px]:overflow-auto max-[850px]:rounded-xl max-[850px]:border max-[850px]:border-pg-primary/10 max-[850px]:bg-white max-[850px]:p-3 max-[850px]:shadow-xl motion-reduce:animate-none`}>
+        <MobileProfileLink onNavigate={close} />
         {loading && <span className="px-3 py-2 text-xs text-pg-muted">Loading menu…</span>}
         {!loading && menu.map(item => {
           const opened = openId === item.id;
@@ -148,6 +150,7 @@ export default function Navbar({ menu, loading }) {
         })}
       </nav>
     </div>
+    <ProfileButton glass={glass} />
     <PullCord />
   </header>;
 }

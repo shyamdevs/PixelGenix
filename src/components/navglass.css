@@ -50,3 +50,7 @@
     opacity: 0.8;
   }
 }
+/* glass mode: bell + profile ke liye jagah chhodo, taaki About US bell se na chipke */
+@media (min-width: 851px) and (max-width: 1599px) {
+  header.pg-nav[data-glass="true"] { padding-right: 140px !important; }
+}

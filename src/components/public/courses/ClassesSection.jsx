@@ -49,6 +49,8 @@ const SEARCH_KINDS = { menu: "Menu", title: "Class", language: "Language", tag: 
 const OTHER = "__other";
 const initialsOf = text => String(text || "?").trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() || "").join("") || "?";
 
+import SaveButton from "./SaveButton";
+
 function ClassCard({ video, menuLabel, until, onWatch, onBuy, index }) {
   const free = video.access === "free", owned = Boolean(until), playable = free || owned;
   return <div className="cl-cell" style={{ "--i": index }}>
@@ -64,7 +66,7 @@ function ClassCard({ video, menuLabel, until, onWatch, onBuy, index }) {
         {video.description && <p className="cl-sum">{video.description}</p>}
         <div className="cl-act">{playable
           ? <button type="button" className="cl-btn" onClick={() => onWatch(video._id)}><Play size={13} fill="currentColor" />{free ? "Watch free" : "Watch"}</button>
-          : <button type="button" className="cl-btn buy" onClick={() => onBuy(video)}><Lock size={13} />Buy ₹{video.price} for {video.accessDays} days</button>}</div>
+          : <button type="button" className="cl-btn buy" onClick={() => onBuy(video)}><Lock size={13} />Buy ₹{video.price} for {video.accessDays} days</button>}{playable && <SaveButton id={video._id} />}</div>
       </div>
     </article>
   </div>;
