@@ -23,13 +23,14 @@ export default function ProjectFolder({ menu, items = [], tone = 0, onOpen, noun
     return () => clearInterval(id);
   }, [hover, n]);
 
-  return <button type="button" className={`fd t${tone % 4}`} onClick={() => onOpen?.(menu.id)} onMouseEnter={() => setHover(true)} onMouseLeave={() => { setHover(false); setShift(0); }}
+  return <button type="button" className={`fd t${tone % 4}`} style={{ "--fd-i": tone }} onClick={() => onOpen?.(menu.id)} onMouseEnter={() => setHover(true)} onMouseLeave={() => { setHover(false); setShift(0); }}
     onFocus={() => setHover(true)} onBlur={() => setHover(false)} aria-label={`Open ${menu.label}, ${items.length} ${items.length === 1 ? nouns[0] : nouns[1]}`}>
     <span className="fd-back" aria-hidden="true" />
     {cards.map((item, index) => {
       const pos = ((index - shift) % n + n) % n, cover = coverOf(item), s = SPREAD[pos];
       return <span key={item.id} className="fd-card" aria-hidden="true" style={{ "--p": pos, "--z": n - pos, "--x": s.x, "--y": s.y, "--r": s.r }}>
-        {cover ? (cover.kind === "video" ? <video src={`${cover.url}#t=0.5`} muted playsInline preload="metadata" /> : <img src={cover.url} alt="" loading="lazy" />) : <i>{initialsOf(item.title)}</i>}
+        {/* a video cover is only loaded while the folder is open: six folders x five videos each decoded behind blurred glass is what made scrolling heavy */}
+        {cover && (cover.kind !== "video" || hover) ? (cover.kind === "video" ? <video src={`${cover.url}#t=0.5`} muted playsInline preload="metadata" /> : <img src={cover.url} alt="" loading="lazy" decoding="async" />) : <i>{initialsOf(item.title)}</i>}
         <b>{item.title}{item.year ? ` · ${item.year}` : ""}</b>
       </span>;
     })}

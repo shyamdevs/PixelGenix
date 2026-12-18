@@ -8,10 +8,10 @@ import { useEffect, useRef } from "react";
    - The fuse only shows if loading takes longer than SHOW_AFTER ms, so a page that is already fast never flashes a loader.
    - The burn can not know how long the page will take, so it moves quickly at first and slows down (it never reaches the end before the page is ready).
    Drawn with one <canvas>, no packages. Reduced motion: the bar and the time only, without flame, smoke and ash. */
-const SHOW_AFTER = 220;   // ms of loading before the loader is shown at all
+const SHOW_AFTER = 400;   // ms of loading before the loader is shown at all
 const TAU = 2600;         // how slowly the fuse creeps while the page is still loading (bigger = slower)
-const BURN_FINISH = 460;  // ms the fuse needs to burn the rest of the bar once the page is ready
-const SETTLE = 380;       // ms the final time stays visible after the bar is gone (set 0 to open the page at once)
+const BURN_FINISH = 300;  // ms the fuse needs to burn the rest of the bar once the page is ready
+const SETTLE = 140;       // ms the final time stays visible after the bar is gone (set 0 to open the page at once)
 const MAX_PARTICLES = 200;
 
 const clamp01 = value => Math.min(1, Math.max(0, value));

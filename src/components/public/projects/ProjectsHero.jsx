@@ -106,6 +106,7 @@ export default function ProjectsHero(props) {
       cv.style.width = `${W}px`; cv.style.height = `${H}px`;
       nav = navOffset();
       trackEl.style.setProperty("--ph-nav", `${nav}px`);
+      measure();
       makeDots();
       if (reduced) frame(0, true);
     };
@@ -183,18 +184,19 @@ export default function ProjectsHero(props) {
     // the track is one stage-height taller than the story; the projects list is pulled up by that height, so it slides up over the
     // vortex while the circle is finishing and reaches the top exactly when the story ends (progress 1): no empty screen in between
     const runOf = r => Math.max(1, r.height - stageEl.offsetHeight);
-    let runPx = 1;
-    const readScroll = () => {
-      if (reduced) return 0;
-      const r = trackEl.getBoundingClientRect();
-      runPx = runOf(r);
-      return clamp01(-(r.top - nav) / runPx);
-    };
+    let runPx = 1, trackTop = 0;
+    // The track only moves when the page is re-laid-out, so measure it then (resize / late layout) and compute the progress from the scroll
+    // position alone. Reading getBoundingClientRect() twice per frame forced a layout on every frame, right while the projects were sliding in.
+    const measure = () => { const r = trackEl.getBoundingClientRect(); trackTop = r.top + window.scrollY; runPx = runOf(r); };
+    const scrollNow = () => (window.lenis ? window.lenis.scroll : window.scrollY);
+    const readScroll = () => (reduced ? 0 : clamp01((scrollNow() - trackTop + nav) / runPx));
     /** Keep the projects list under the pinned stage (it is pulled up by the page); from progress 1 on it simply scrolls. */
+    let sheetT = "";
     const syncSheet = () => {
       if (!sheetEl) return;
       const raw = readScroll();
-      sheetEl.style.transform = reduced || raw >= 1 ? "" : `translate3d(0, ${((raw - 1) * runPx).toFixed(1)}px, 0)`;
+      const next = reduced || raw >= 1 ? "" : `translate3d(0, ${((raw - 1) * runPx).toFixed(1)}px, 0)`;
+      if (next !== sheetT) { sheetT = next; sheetEl.style.transform = next; } // no style write (and no style recalculation) when nothing moved
     };
     /** Scroll (through Lenis) to the end of the pinned story: the circle opens and fills the screen. */
     const diveTo = (progress = 1, duration = 2.6) => {
@@ -254,6 +256,9 @@ export default function ProjectsHero(props) {
       const p = rawP >= 1 ? 1 : ps;
       t01 = ease(clamp01(p / 0.3));
       const rp = clamp01((p - 0.36) / 0.3);
+      // Once the circle is fully open the vortex is hidden (.is-done) and the projects list is what the visitor sees and scrolls. The canvas
+      // used to keep drawing thousands of letters every frame for another ~1.3 screens of scrolling, which is exactly what made the projects stutter.
+      if (rp >= 1) { stageEl.classList.remove("is-open"); stageEl.classList.add("is-done"); return; }
 
       // hold / release physics
       holdTime = holding ? holdTime + dt : 0;
@@ -279,6 +284,8 @@ export default function ProjectsHero(props) {
       if (opening) { stageEl.style.setProperty("--cx", `${cx.toFixed(1)}px`); stageEl.style.setProperty("--cy", `${cy.toFixed(1)}px`); stageEl.style.setProperty("--r", `${(12 + ease(rp) * diag * 0.62).toFixed(1)}px`); }
     };
 
+    const lateMeasure = [setTimeout(measure, 400), setTimeout(measure, 1500)]; // fonts / images can still shift the layout once
+    window.addEventListener("load", measure);
     const onVis = () => { running = !document.hidden; last = performance.now(); };
     const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; last = performance.now(); }, { rootMargin: "100px" });
     io.observe(trackEl);
@@ -292,7 +299,7 @@ export default function ProjectsHero(props) {
     stageEl.classList.add("is-ready");
 
     return () => {
-      cancelAnimationFrame(raf); clearTimeout(diveTimer); if (sheetEl) sheetEl.style.transform = ""; io.disconnect(); ro.disconnect();
+      cancelAnimationFrame(raf); clearTimeout(diveTimer); lateMeasure.forEach(clearTimeout); window.removeEventListener("load", measure); if (sheetEl) sheetEl.style.transform = ""; io.disconnect(); ro.disconnect();
       wide.removeEventListener?.("change", resize);
       document.removeEventListener("visibilitychange", onVis);
       window.removeEventListener("resize", resize);

@@ -56,7 +56,7 @@ export default function InletNav({ items = [], active, onSelect, query = "", onQ
   const step = dir => { const next = items[index + dir]; if (next) onSelect?.(next.id); };
   const Icon = current ? (current.iconImage ? null : current.icon || LayoutGrid) : Search;
 
-  return <aside aria-label={ariaLabel} style={{ width: isMini ? MINI : EXPANDED }} className={`in ${isMini ? "in-mini" : ""} ${open ? "in-open" : ""} ${sticky ? "in-sticky" : ""}`}>
+  return <aside data-no-motion aria-label={ariaLabel} style={{ width: isMini ? MINI : EXPANDED }} className={`in ${isMini ? "in-mini" : ""} ${open ? "in-open" : ""} ${sticky ? "in-sticky" : ""}`}>
     <div className="in-col">
       <div className="in-head">
         <SidebarLogo src={logo} />

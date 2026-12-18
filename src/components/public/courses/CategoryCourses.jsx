@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { request } from "../../../api";
+import { getLearn } from "../../../lib/learnCache";
 import CourseCard from "./CourseCard";
 import CourseDetail from "./CourseDetail";
 import PageRevealSheet from "../PageRevealSheet";
@@ -10,7 +10,7 @@ export default function CategoryCourses({ category }) {
   const [courses, setCourses] = useState([]);
   const [note, setNote] = useState("");
   const [openId, setOpenId] = useState("");
-  useEffect(() => { request("/learn/courses").then(setCourses).catch(e => setNote(e.message)); }, []);
+  useEffect(() => { getLearn("/learn/courses").then(setCourses).catch(e => setNote(e.message)); }, []);
   const list = courses.filter(c => c.category === category).sort((a, b) => (a._id < b._id ? 1 : -1));
   const opened = list.find(c => c._id === openId);
   return <div className="mx-auto max-w-6xl px-5 py-14">

@@ -44,3 +44,10 @@
 
 /* "Upload photo": the same taffy upload pill as the admin pages */
 .pf-head > .pf-upload { flex: 0 0 100%; min-width: 0; display: flex; justify-content: center; margin: -8px 0 -6px; }
+
+/* Profile > Templates: a row = small preview + title, and a Download button */
+.pf-tpl { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--a-line); border-radius: 12px; background: var(--a-field); font-weight: 700; }
+.pf-tpl img { width: 56px; height: 38px; flex: none; border-radius: 8px; object-fit: cover; }
+.pf-tpl > span { min-width: 0; display: grid; overflow-wrap: anywhere; }
+.pf-tpl small { color: var(--a-muted); font-size: 11px; font-weight: 600; }
+.pf-row button:disabled { opacity: .55; cursor: not-allowed; }

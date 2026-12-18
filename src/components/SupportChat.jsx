@@ -52,7 +52,7 @@ export default function SupportChat() {
   const ask = async list => {
     setMessages(list); setStatus("submitted");
     try {
-      const data = await request("/assistant/chat", { method: "POST", body: JSON.stringify({ messages: list }) });
+      const data = await request("/assistant/chat", { method: "POST", token: token || undefined, body: JSON.stringify({ messages: list }) });
       setMessages([...list, say("assistant", data.text)]); setStatus("ready");
     } catch (e) { setNote(e.message); setStatus("error"); }
   };

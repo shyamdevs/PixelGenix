@@ -9,7 +9,7 @@ const field = "mt-1.5 w-full rounded-xl border border-pg-primary/15 bg-white px-
 const listOf = text => String(text || "").split(/[\n,]/).map(part => part.trim()).filter(Boolean);
 const MAX_EXTRA = 6;
 const emptyMedia = () => ({ kind: "image", source: "url", url: "" });
-const blank = menuId => ({ id: "", menuId: menuId || "", title: "", description: "", liveUrl: "", tagsText: "", featuresText: "", gallery: [], image: { kind: "image", source: "url", url: "" } });
+const blank = menuId => ({ id: "", menuId: menuId || "", title: "", description: "", liveUrl: "", downloadUrl: "", tagsText: "", featuresText: "", gallery: [], image: { kind: "image", source: "url", url: "" } });
 
 /** Admin form for the Template page (replaces the classic form builder on that page):
  *  1) add / rename / reorder / delete the menus shown in the page's left sidebar,
@@ -59,7 +59,7 @@ export default function TemplateManager({ menus = [], templates = [], settings =
     if (!draft.title.trim()) { setError("Please enter a template title."); return; }
     if (!draft.image?.url) { setError("Please add a preview image (upload a file or paste a URL)."); return; }
     const { tagsText, featuresText, ...rest } = draft;
-    const item = { ...rest, tags: listOf(tagsText).slice(0, 8), features: listOf(featuresText).slice(0, 8), id: draft.id || uid(), title: draft.title.trim(), description: draft.description.trim(), liveUrl: draft.liveUrl.trim(), image: { ...draft.image, kind: "image" }, gallery: (draft.gallery || []).filter(media => media?.url).slice(0, MAX_EXTRA).map(media => ({ ...media, kind: "image" })) };
+    const item = { ...rest, tags: listOf(tagsText).slice(0, 8), features: listOf(featuresText).slice(0, 8), id: draft.id || uid(), title: draft.title.trim(), description: draft.description.trim(), liveUrl: draft.liveUrl.trim(), downloadUrl: (draft.downloadUrl || "").trim(), image: { ...draft.image, kind: "image" }, gallery: (draft.gallery || []).filter(media => media?.url).slice(0, MAX_EXTRA).map(media => ({ ...media, kind: "image" })) };
     onChange({ templates: editing ? templates.map(existing => (existing.id === item.id ? item : existing)) : [item, ...templates] });
     setDraft(blank(draft.menuId)); setError("");
     say(editing ? "Template updated. Click “Save page” to publish." : `Template added to “${labelOf(item.menuId)}”. Click “Save page” to publish.`);
@@ -135,6 +135,8 @@ export default function TemplateManager({ menus = [], templates = [], settings =
             <input value={draft.title} maxLength={140} onChange={event => setDraft({ ...draft, title: event.target.value })} placeholder="e.g. Restaurant landing page" className={field} /></label>
           <label className="block text-[11px] font-semibold text-pg-ink">Live preview link (optional)
             <input value={draft.liveUrl} maxLength={1000} onChange={event => setDraft({ ...draft, liveUrl: event.target.value })} placeholder="https://…" className={field} /></label>
+          <label className="block text-[11px] font-semibold text-pg-ink">Source files download link (zip / Google Drive / GitHub)
+            <input value={draft.downloadUrl || ""} maxLength={1000} onChange={event => setDraft({ ...draft, downloadUrl: event.target.value })} placeholder="https://…  (only buyers get this link)" className={field} /></label>
           <label className="block text-[11px] font-semibold text-pg-ink">Tags (comma separated, shown as chips on the template page)
             <input value={draft.tagsText} onChange={event => setDraft({ ...draft, tagsText: event.target.value })} placeholder="Free, Clean, Responsive" className={field} /></label>
           <label className="block text-[11px] font-semibold text-pg-ink">Highlights (comma separated, max 8)

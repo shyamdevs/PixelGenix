@@ -2,14 +2,17 @@ const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 export async function request(path, options = {}) {
   const { token, headers: customHeaders, ...fetchOptions } = options;
+  // Public GETs may use the browser cache (the server answers with an ETag, so unchanged data costs a tiny 304); anything signed-in or that writes is never cached.
+  const readOnly = !token && (!fetchOptions.method || fetchOptions.method.toUpperCase() === "GET");
   const response = await fetch(`${API}${path}`, {
+    cache: readOnly ? "default" : "no-store",
     ...fetchOptions,
     headers: {
-      "Content-Type": "application/json",
+      // A GET without custom headers is a "simple" cross-origin request: no extra OPTIONS round trip before every call.
+      ...(fetchOptions.body ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...customHeaders,
     },
-    cache: "no-store",
   });
 
   const data = await response.json().catch(() => ({}));

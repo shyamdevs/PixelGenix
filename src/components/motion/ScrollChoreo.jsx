@@ -101,12 +101,22 @@ export default function ScrollChoreo() {
       });
     };
 
-    let frame = 0;
-    const queue = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; scan(); }); };
+    // Pages fill in after the API answers, so new elements keep appearing. The scan still runs on the next frame (so new content never flashes
+    // before it is hidden for its entrance), but changes within a frame are batched, and while the visitor is actively scrolling the scan waits
+    // a moment so its querySelectorAll + layout reads never compete with the scroll frames.
+    let timer = 0, raf = 0, lastScroll = 0;
+    const onScroll = () => { lastScroll = performance.now(); };
+    const run = () => {
+      timer = 0; raf = 0;
+      if (performance.now() - lastScroll < 140) { timer = setTimeout(run, 140); return; }
+      scan();
+    };
+    const queue = () => { if (!timer && !raf) raf = requestAnimationFrame(run); };
     scan();
-    const mutation = new MutationObserver(queue); // pages load their content from the API after first paint
+    window.addEventListener("scroll", onScroll, { passive: true });
+    const mutation = new MutationObserver(queue);
     mutation.observe(document.body, { childList: true, subtree: true });
-    return () => { cancelAnimationFrame(frame); mutation.disconnect(); io.disconnect(); };
+    return () => { clearTimeout(timer); cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); mutation.disconnect(); io.disconnect(); };
   }, [pathname]);
   return null;
 }

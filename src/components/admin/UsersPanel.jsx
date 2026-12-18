@@ -1,14 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { request } from "../../api";
+import { downloadInvoice, invoiceHtml, printInvoice } from "../profile/invoice";
 
-const esc = v => String(v ?? "").replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-function openInvoice(p, u) {
-  const w = window.open("", "_blank");
-  if (!w) return;
-  w.document.write(`<title>Invoice ${esc(p.orderId)}</title><body style="font:14px sans-serif;max-width:480px;margin:40px auto"><h2>PIXELGenix IT Solutions</h2><p>Invoice no: ${esc(p._id)}<br>Order: ${esc(p.orderId)}<br>Date: ${new Date(p.date).toLocaleDateString("en-IN")}</p><p>Billed to: ${esc(u.name)}<br>${esc(u.email)}</p><hr><p>${esc(p.title)}</p><h3>Total: ₹${esc(p.amount)}</h3>`);
-  w.document.close();
-}
 const state = u => u.blocked ? "Blocked" : u.deletedAt ? "Deleted" : "Active";
 const btn = "rounded-lg border border-pg-primary/15 bg-white px-3 py-2 text-xs font-bold text-pg-primary";
 
@@ -18,6 +12,13 @@ export default function UsersPanel({ token }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(null);
   const [error, setError] = useState("");
+  const [bill, setBill] = useState(null); // { p, u }: the invoice shown in the pop-up
+  useEffect(() => {
+    if (!bill) return undefined;
+    const close = e => { if (e.key === "Escape") setBill(null); };
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [bill]);
   const load = useCallback(() => request("/admin/users", { token }).then(setUsers).catch(e => setError(e.message)), [token]);
   useEffect(() => { load(); }, [load]);
   const view = id => request(`/admin/users/${id}`, { token }).then(setOpen).catch(e => setError(e.message));
@@ -51,11 +52,26 @@ export default function UsersPanel({ token }) {
         <button onClick={() => act(u.blocked ? "unblock" : "block")} className={btn}>{u.blocked ? "Unblock" : "Block"}</button>
         <button onClick={() => act(u.deletedAt ? "recover" : "delete")} className={btn}>{u.deletedAt ? "Recover account" : "Delete account"}</button>
       </div>
-      <h3 className="mb-2 mt-5 font-bold">Purchases</h3>
-      {open.purchases.length ? open.purchases.map(p => <div key={p._id} className="flex items-center justify-between gap-3 border-t border-pg-primary/10 py-2"><span>{p.title} · ₹{p.amount} · {new Date(p.date).toLocaleDateString("en-IN")}</span><button onClick={() => openInvoice(p, u)} className={btn}>Invoice</button></div>) : <p className="text-pg-muted">No purchases yet.</p>}
+      {[["Classes bill", open.purchases, "No class purchases yet."], ["Template packs", open.templatePacks || [], "No template pack bought yet."]].map(([heading, rows, none]) => <div key={heading}>
+        <h3 className="mb-2 mt-5 font-bold">{heading}</h3>
+        {rows.length ? rows.map(p => <div key={p._id} className="flex items-center justify-between gap-3 border-t border-pg-primary/10 py-2"><span>{p.title} · ₹{p.amount} · {new Date(p.date).toLocaleDateString("en-IN")}</span><button onClick={() => setBill({ p, u })} className={btn}>Invoice</button></div>) : <p className="text-pg-muted">{none}</p>}
+      </div>)}
     </section>}
     <div className="overflow-hidden rounded-2xl border border-pg-primary/10 bg-white">
       {list.length ? list.map(x => <button key={x._id} onClick={() => view(x._id)} className="flex w-full flex-wrap justify-between gap-2 border-b border-pg-primary/10 px-4 py-3 text-left text-xs hover:bg-pg-bg-soft"><span className="font-bold text-pg-primary">{x.name || "No name"}</span><span className="text-pg-muted">{x.email} · {state(x)}</span></button>) : <p className="p-6 text-center text-xs text-pg-muted">No users here.</p>}
     </div>
+    {bill && <div className="fixed inset-0 z-[300] grid place-items-center bg-pg-night/60 p-4 backdrop-blur-sm" onMouseDown={e => { if (e.target === e.currentTarget) setBill(null); }}>
+      <section role="dialog" aria-modal="true" aria-label="Invoice" className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-pg-primary/10 px-4 py-3">
+          <h3 className="text-sm font-bold text-pg-primary">Invoice · {bill.p.orderId}</h3>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => printInvoice(bill.p, bill.u)} className={btn}>Print / Save PDF</button>
+            <button onClick={() => downloadInvoice(bill.p, bill.u)} className={btn}>Download</button>
+            <button onClick={() => setBill(null)} className={btn}>Close</button>
+          </div>
+        </header>
+        <iframe title="Invoice" sandbox="" srcDoc={invoiceHtml(bill.p, bill.u)} className="h-[60vh] w-full bg-white" />
+      </section>
+    </div>}
   </div>;
 }

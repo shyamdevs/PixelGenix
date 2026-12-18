@@ -11,8 +11,8 @@ export default function SmoothScroll() {
     if (off || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const lenis = new Lenis({
       autoRaf: true,
-      lerp: 0.075, // lower = floatier, video-like glide
-      wheelMultiplier: 0.9,
+      lerp: 0.095, // lower = floatier. 0.075 trailed so far behind the wheel that any dropped frame showed as a stutter
+      wheelMultiplier: 1,
       smoothWheel: true,
       anchors: true, // #section links glide instead of jumping
       allowNestedScroll: true, // inner scroll areas keep their own scrolling

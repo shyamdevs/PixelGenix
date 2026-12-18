@@ -19,7 +19,7 @@ export default function PurchaseBill({ payment, user, onClose }) {
       <p className="tw-sub">{typed ? "Here is your bill. You can print or download it." : "Typing out your bill…"}</p>
       <div className="tw-stage"><InvoiceTypewriter payment={payment} user={user} onDone={() => setTyped(true)} /></div>
       <InvoiceActions payment={payment} user={user} show={typed} />
-      <a className="tw-link" href="/profile?tab=payments">You can see this bill anytime in Profile → Payments</a>
+      <a className="tw-link" href="/profile?tab=payments">You can see this bill anytime in Profile → Classes bill</a>
     </div>
   </div>;
 }

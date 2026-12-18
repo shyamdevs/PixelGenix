@@ -1,28 +1,39 @@
 "use client";
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Navbar from "../Navbar";
 import SiteFooter from "../SiteFooter";
-import PublicPageSections from "./PublicPageSections";
 import SectionMedia from "./SectionMedia";
-import DesignRenderer from "../design/DesignRenderer";
 import { hasDesign } from "../design/designModel";
 import { request } from "../../api";
-import DigitalMarketingPage from "./DigitalMarketingPage";
-import GalleryShowcase from "./GalleryShowcase";
-import { isGalleryPage } from "./galleryConfig";
-import BlogBook from "./BlogBook";
+import { prefetchCourses } from "../../lib/learnCache";
 import { courseCategoryOf, isAboutKind, isBlogKind, isContactKind, isFreelancerKind, isProjectsKind, isTemplateKind, isVideosKind } from "./pageKinds";
-import ProjectsHero from "./projects/ProjectsHero";
-import ProjectsShowcase from "./projects/ProjectsShowcase";
-import AboutPage from "./AboutPage";
-import ContactPage from "./contact/ContactPage";
-import ContactHero from "./contact/ContactHero";
-import TemplateShowcase from "./TemplateShowcase";
-import VideoShowcase from "./VideoShowcase";
-import FreelancerShowcase from "./FreelancerShowcase";
-import CoursesShowcase from "./courses/CoursesShowcase";
-import CategoryCourses from "./courses/CategoryCourses";
 import FuseLoader from "./FuseLoader";
+import { isGalleryPage } from "./galleryConfig";
+
+/* Every page type lives in its own chunk and is downloaded only when that page is opened. Before, this one file imported all of them
+   (3D gallery, contact scene, projects vortex, design renderer, ...), so even the Courses page had to download and parse all that code first.
+   The loaders are plain functions so the matching chunk can also be started early (see the effect in DynamicPageClient). */
+const lazy = loader => dynamic(loader, { ssr: false });
+const loadCourses = () => import("./courses/CoursesShowcase");
+const loadCategory = () => import("./courses/CategoryCourses");
+const loadProjectsHero = () => import("./projects/ProjectsHero");
+const loadProjectsShowcase = () => import("./projects/ProjectsShowcase");
+const PublicPageSections = lazy(() => import("./PublicPageSections"));
+const DesignRenderer = lazy(() => import("../design/DesignRenderer"));
+const DigitalMarketingPage = lazy(() => import("./DigitalMarketingPage"));
+const GalleryShowcase = lazy(() => import("./GalleryShowcase"));
+const BlogBook = lazy(() => import("./BlogBook"));
+const ProjectsHero = lazy(loadProjectsHero);
+const ProjectsShowcase = lazy(loadProjectsShowcase);
+const AboutPage = lazy(() => import("./AboutPage"));
+const ContactPage = lazy(() => import("./contact/ContactPage"));
+const ContactHero = lazy(() => import("./contact/ContactHero"));
+const TemplateShowcase = lazy(() => import("./TemplateShowcase"));
+const VideoShowcase = lazy(() => import("./VideoShowcase"));
+const FreelancerShowcase = lazy(() => import("./FreelancerShowcase"));
+const CoursesShowcase = lazy(loadCourses);
+const CategoryCourses = lazy(loadCategory);
 function LegacyCard({ card }) {
   return <article className="overflow-hidden rounded-2xl border border-pg-primary/10 bg-white shadow-lg">
     {card.media?.url && <div className="overflow-hidden bg-pg-night"><SectionMedia media={card.media} section={{ mediaHeight: "260px", objectFit: "cover" }} /></div>}
@@ -48,6 +59,12 @@ export default function DynamicPageClient({ slug }) {
   const [loading, setLoading] = useState(true);
   const [held, setHeld] = useState(true); // keeps the loader on screen while its fuse finishes burning
   const [error, setError] = useState("");
+  // The slug already tells which page is coming: start its code and its data now, in parallel with the page request, instead of after it.
+  useEffect(() => {
+    if (String(slug || "").toLowerCase() === "courses") { prefetchCourses(); loadCourses(); }
+    else if (courseCategoryOf(null, slug, null)) { prefetchCourses({ classes: false }); loadCategory(); }
+    else if (isProjectsKind(null, slug, null)) { loadProjectsHero(); loadProjectsShowcase(); }
+  }, [slug]);
   useEffect(() => {
     let active = true;
     setLoading(true); setHeld(true);

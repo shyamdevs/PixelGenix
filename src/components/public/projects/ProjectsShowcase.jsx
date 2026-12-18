@@ -18,14 +18,15 @@ const CSS = `
 .pj-panel{container-type:inline-size}
 .pj-grid{display:grid;gap:24px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @container (max-width:460px){.pj-grid{grid-template-columns:minmax(0,1fr);gap:16px}}
-.pj-cell{animation:pj-in .7s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0) * 55ms);perspective:900px}
-.pj-card{display:flex;flex-direction:column;width:100%;height:100%;text-align:left;padding:10px 10px 16px;border-radius:24px;background:#fff;border:1px solid rgb(var(--pg-border-rgb,216 234 247));box-shadow:0 10px 30px rgba(var(--pg-primary-rgb)/.08);transition:box-shadow .35s,border-color .3s;transform:translateZ(0);cursor:pointer}
+.pj-cell{animation:pj-in .8s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(min(var(--i,0),8) * 60ms)}
+.pj-head{animation:pj-in .8s cubic-bezier(.22,1,.36,1) backwards}
+.pj-card{display:flex;flex-direction:column;width:100%;height:100%;text-align:left;padding:10px 10px 16px;border-radius:24px;background:#fff;border:1px solid rgb(var(--pg-border-rgb,216 234 247));box-shadow:0 10px 30px rgba(var(--pg-primary-rgb)/.08);transition:box-shadow .35s,border-color .3s;cursor:pointer}
 .pj-cell:hover .pj-card{box-shadow:0 28px 60px rgba(var(--pg-primary-rgb)/.2);border-color:rgba(var(--pg-secondary-rgb)/.7)}
 .pj-ph{position:relative;aspect-ratio:16/10;overflow:hidden;border-radius:16px;background:linear-gradient(135deg,rgb(var(--pg-primary-rgb)),rgb(var(--pg-secondary-rgb)))}
 .pj-ph img,.pj-ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.22,1,.36,1)}
 .pj-cell:hover .pj-ph img,.pj-cell:hover .pj-ph video{transform:scale(1.05)}
 .pj-ph b{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(34px,6cqw,56px)/1 var(--font-display,Manrope,sans-serif);letter-spacing:-.05em;color:rgba(255,255,255,.9)}
-.pj-chip{position:absolute;left:10px;top:10px;z-index:2;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);font-size:9.5px;font-weight:800;color:rgb(var(--pg-accent-ink-rgb,194 65 12))}
+.pj-chip{position:absolute;left:10px;top:10px;z-index:2;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.94);font-size:9.5px;font-weight:800;color:rgb(var(--pg-accent-ink-rgb,194 65 12))}
 .pj-play{position:absolute;right:10px;bottom:10px;z-index:2;display:grid;place-items:center;width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.92);color:rgb(var(--pg-primary-rgb))}
 .pj-body{display:flex;flex:1;flex-direction:column;padding:14px 8px 0}
 .pj-meta{font:700 9.5px/1.3 var(--font-mono,"DM Mono",monospace);letter-spacing:.16em;text-transform:uppercase;color:rgb(var(--pg-accent-ink-rgb,194 65 12))}
@@ -104,7 +105,7 @@ export default function ProjectsShowcase({ menus = [], projects = [], settings: 
   const count = list => `${list.length} project${list.length === 1 ? "" : "s"}`;
   const grid = list => <div className="pj-grid">{list.map((item, index) => <ProjectCard key={item.id} item={item} index={index} menuLabel={labelOf(item.menuId)} onOpen={open} />)}</div>;
   const empty = (message, icon = true) => <div className="rounded-2xl border border-dashed border-pg-primary/20 p-12 text-center">{icon && <Clapperboard size={22} className="mx-auto mb-3 text-pg-secondary" />}<p className="text-sm text-pg-muted">{message}</p></div>;
-  const heading = (title, sub, actions) => <div className="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-2xl font-extrabold tracking-[-.04em] text-pg-primary">{title}</h2><p className="mt-1 text-[11px] text-pg-muted">{sub}</p></div>{actions}</div>;
+  const heading = (title, sub, actions) => <div className="pj-head mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-2xl font-extrabold tracking-[-.04em] text-pg-primary">{title}</h2><p className="mt-1 text-[11px] text-pg-muted">{sub}</p></div>{actions}</div>;
   const soft = "inline-flex items-center gap-1.5 rounded-xl bg-pg-bg-soft px-4 py-2.5 text-[11px] font-bold text-pg-primary ring-1 ring-pg-primary/10 transition hover:ring-pg-secondary";
 
   return <section id="projects-archive" className={preview ? "relative" : "relative min-h-[70vh]"} aria-label="Projects">
@@ -116,7 +117,7 @@ export default function ProjectsShowcase({ menus = [], projects = [], settings: 
           onOpenSearch={preview ? undefined : () => { setDrawer(false); setSearchOpen(true); }}
           labels={{ search: settings.searchPlaceholder, featured: settings.featuredTitle, results: "Search results", empty: "No category yet. Add one from the admin page." }} />
         {drawer && <button type="button" aria-label="Close menu" onClick={() => setDrawer(false)} className="fixed inset-0 z-[55] bg-pg-night/50 backdrop-blur-[2px] lg:hidden" />}
-        <div className="pj-panel min-w-0 flex-1 rounded-[28px] bg-white px-4 py-8 shadow-[0_24px_60px_rgba(11,61,145,.1)] ring-1 ring-pg-primary/10 sm:px-8 lg:px-10">
+        <div data-no-motion className="pj-panel min-w-0 flex-1 rounded-[28px] bg-white px-4 py-8 shadow-[0_24px_60px_rgba(11,61,145,.1)] ring-1 ring-pg-primary/10 sm:px-8 lg:px-10">
           <div className="mb-6 flex items-center gap-3 lg:hidden"><button type="button" onClick={() => setDrawer(true)} className="inline-flex items-center gap-2 rounded-xl border border-pg-primary/15 bg-white px-4 py-2.5 text-xs font-bold text-pg-primary"><MenuIcon size={16} />{settings.groupTitle}</button><span className="text-xs font-semibold text-pg-muted">{text ? "Search results" : activeMenu ? activeMenu.label : "All projects"}</span></div>
           <div key={text ? `q-${text}` : active}>
             {text ? <section aria-live="polite">

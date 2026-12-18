@@ -51,3 +51,9 @@ export async function showRecoveredAlert() {
   const result = await Swal.fire({ icon: "success", title: "Your account has been recovered", text: "Welcome back! You can log in now.", confirmButtonText: "Log in now", confirmButtonColor: brand(), showCancelButton: true, cancelButtonText: "Later" });
   return result.isConfirmed;
 }
+
+/** A plain SweetAlert in the site colours (used by the Templates page). Resolves to the SweetAlert result. */
+export async function showNotice(options) {
+  const Swal = await load();
+  return Swal.fire({ confirmButtonColor: brand(), ...options });
+}

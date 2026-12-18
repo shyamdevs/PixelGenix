@@ -7,6 +7,7 @@ import CropDialog from "../account/CropDialog";
 import SideNav from "./SideNav";
 import EditProfile from "./EditProfile";
 import Security from "./Security";
+import MyTemplates from "./MyTemplates";
 import MyClasses from "./MyClasses";
 import Payments from "./Payments";
 import { request } from "../../api";
@@ -22,7 +23,7 @@ export default function ProfilePage() {
   const [tab, setTab] = useState("info");
   // logging out from anywhere (mobile menu, another tab) closes this page
   // /profile?tab=payments opens that tab (used by the link in the payment success pop-up)
-  useEffect(() => { const t = new URLSearchParams(location.search).get("tab"); if (["classes", "payments"].includes(t)) setTab(t); }, []);
+  useEffect(() => { const t = new URLSearchParams(location.search).get("tab"); if (["classes", "templates", "payments", "packs"].includes(t)) setTab(t); }, []);
   useEffect(() => onStudentChange(() => { if (!getStudent()) window.location.replace("/"); }), []);
 
   const api = (path, method = "GET", body) => request(`/learn/profile${path}`, { method, token: getStudent()?.token, ...(body ? { body: JSON.stringify(body) } : {}) });
@@ -62,7 +63,9 @@ export default function ProfilePage() {
         <div className="pf-nav-slot"><SideNav user={user} tab={tab} onTab={setTab} onLogout={() => { clearStudent(); window.location.assign("/"); }} /></div>
         <div className="pf-main">
           {tab === "classes" && <MyClasses />}
-          {tab === "payments" && <Payments user={user} />}
+          {tab === "templates" && <MyTemplates />}
+          {tab === "payments" && <Payments user={user} type="classes" />}
+          {tab === "packs" && <Payments user={user} type="templates" />}
           {tab === "info" && <>
             <EditProfile user={user} form={form} set={set} onSave={save} onUpload={pick} onAvatar={id => photo({ avatarId: id })} />
           <Security email={user.email} api={api} onEmail={apply} />

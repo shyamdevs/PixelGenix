@@ -4,6 +4,9 @@ import { ArrowRight, ChevronLeft, ChevronRight, Folder, LayoutGrid, Menu as Menu
 import { TEMPLATE_PREVIEW_COUNT, templateSettings, templatesOf } from "./templateConfig";
 import { PlansOverlay, SubscribeModal, TemplateDetail } from "./TemplateViews";
 import useScrollSpy from "./useScrollSpy";
+import { getStudent, onStudentChange } from "../../lib/studentAuth";
+import { myTemplates, claimTemplate, buyPlan, openFile } from "../../lib/templateStore";
+import { showNotice } from "../../lib/accountAlerts";
 
 /* Sidebar animation is modelled on the Otika admin template:
    - the whole layout animates with "transition: all .5s" (width 250px <-> 65px "mini" mode, off-canvas slide on mobile),
@@ -32,6 +35,14 @@ export default function TemplateShowcase({ menus = [], templates = [], plans = [
   const [subscribeFor, setSubscribeFor] = useState(null);
   const [plansOpen, setPlansOpen] = useState(false);
   const chipRow = useRef(null);
+  const [user, setUser] = useState(null);
+  const [mine, setMine] = useState({ subscription: null, owned: [] });
+  const [busy, setBusy] = useState(""); // id of the template being downloaded, or "plan:<id>" while a plan is being paid
+  const pending = useRef(null);         // the template the visitor wanted when they were sent to buy a plan
+  useEffect(() => { if (preview) return undefined; const sync = () => setUser(getStudent()); sync(); return onStudentChange(sync); }, [preview]);
+  const refresh = token => myTemplates(token).then(setMine).catch(() => {});
+  useEffect(() => { if (!user?.token || preview) { setMine({ subscription: null, owned: [] }); return; } refresh(user.token); }, [user?.token, preview]);
+  const ownedIds = useMemo(() => new Set(mine.owned.map(entry => entry.templateId)), [mine]);
   const settings = useMemo(() => templateSettings(savedSettings), [savedSettings]);
   const menuList = useMemo(() => menus.filter(menu => menu.label), [menus]);
   const activeMenu = menuList.find(menu => menu.id === active);
@@ -56,13 +67,48 @@ export default function TemplateShowcase({ menus = [], templates = [], plans = [
   useEffect(() => {
     if (!open && !subscribeFor && !plansOpen) return undefined;
     const onKey = event => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || document.querySelector(".swal2-container")) return;
       if (plansOpen) setPlansOpen(false); else if (subscribeFor) setSubscribeFor(null); else closeTemplate();
     };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, [open, subscribeFor, plansOpen]);
+  const toLogin = itemId => window.location.assign(`/account?next=${encodeURIComponent(`${window.location.pathname}${itemId ? `#t-${itemId}` : ""}`)}`);
+  const askLogin = async (itemId, what) => {
+    const answer = await showNotice({ icon: "info", title: "Log in first", text: `Please log in or create an account to ${what}.`, confirmButtonText: "Log in", showCancelButton: true, cancelButtonText: "Not now" });
+    if (answer.isConfirmed) toLogin(itemId);
+  };
+  // Download = take the template with my plan: it is saved in Profile > Templates and its source files start downloading.
+  const download = async item => {
+    if (preview) return;
+    if (!user) return askLogin(item.id, "download this template");
+    setBusy(item.id);
+    try {
+      const result = await claimTemplate(item.id, user.token);
+      openFile(result.url);
+      refresh(user.token);
+      if (result.added) showNotice({ icon: "success", title: "Added to your Templates", text: `“${item.title}” is saved in Profile → Templates and your download has started.`, timer: 4500, timerProgressBar: true });
+    } catch (e) {
+      if (e.data?.code === "NO_PLAN") { pending.current = item; setSubscribeFor(item); }
+      else showNotice({ icon: e.data?.code === "LIMIT" ? "info" : "error", title: e.data?.code === "LIMIT" ? "Download limit reached" : "Could not download", text: e.message });
+    } finally { setBusy(""); }
+  };
+  const buy = async plan => {
+    if (preview) return;
+    if (!user) return askLogin(open?.id, "buy a plan");
+    setBusy(`plan:${plan.id}`);
+    try {
+      const result = await buyPlan(plan, user.token);
+      refresh(user.token);
+      setPlansOpen(false);
+      await showNotice({ icon: "success", title: `${plan.name} plan is active`, text: `Valid till ${new Date(result.subscription.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}. You can download templates now.` });
+      const wanted = pending.current; pending.current = null;
+      if (wanted) download(wanted);
+    } catch (e) {
+      if (!e.cancelled) showNotice({ icon: "error", title: "Payment not completed", text: e.message });
+    } finally { setBusy(""); }
+  };
   const scrollChips = step => chipRow.current?.scrollBy({ left: step * 320, behavior: "smooth" });
   const total = menuList.reduce((sum, menu) => sum + templatesOf(templates, menu.id).length, 0);
   const width = mini ? MINI : EXPANDED;
@@ -146,8 +192,8 @@ export default function TemplateShowcase({ menus = [], templates = [], plans = [
         </div>
       </div>
     </div>
-    {open && <TemplateDetail item={open} menus={menuList} templates={templates} settings={settings} onClose={closeTemplate} onOpen={openTemplate} onDownload={setSubscribeFor} />}
-    {open && subscribeFor && <SubscribeModal item={subscribeFor} settings={settings} onClose={() => setSubscribeFor(null)} onChoosePlan={() => { setSubscribeFor(null); setPlansOpen(true); }} />}
-    {plansOpen && <PlansOverlay plans={plans} settings={settings} onClose={() => setPlansOpen(false)} />}
+    {open && <TemplateDetail item={open} menus={menuList} templates={templates} settings={settings} onClose={closeTemplate} onOpen={openTemplate} onDownload={download} owned={ownedIds.has(open.id)} busy={busy === open.id} />}
+    {open && subscribeFor && <SubscribeModal item={subscribeFor} settings={settings} onClose={() => { setSubscribeFor(null); pending.current = null; }} onChoosePlan={() => { setSubscribeFor(null); setPlansOpen(true); }} />}
+    {plansOpen && <PlansOverlay plans={plans} settings={settings} onClose={() => { setPlansOpen(false); pending.current = null; }} onBuy={buy} currentPlanId={mine.subscription?.planId || ""} busyPlan={busy.startsWith("plan:") ? busy.slice(5) : ""} />}
   </section>;
 }

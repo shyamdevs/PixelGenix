@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { request } from "../../../api";
+import { getLearn } from "../../../lib/learnCache";
 import Player from "./Player";
 import ClassesSection from "./ClassesSection";
 import CourseCard from "./CourseCard";
@@ -30,9 +31,10 @@ export default function CoursesShowcase() {
   const start = next => { setUser(next); setNote(""); loadMine(next.token).catch(() => { setUser(null); clearStudent(); }); };
   const login = next => { setStudent(next); start(next); };
   useEffect(() => {
-    request("/learn/videos").then(setVideos).catch(e => setNote(e.message));
-    request("/learn/class-menus").then(setMenus).catch(e => setNote(e.message));
-    request("/learn/courses").then(setCourses).catch(e => setNote(e.message));
+    // these three were already started by the page (see DynamicPageClient), so they usually arrive together and instantly
+    getLearn("/learn/courses").then(setCourses).catch(e => setNote(e.message));
+    getLearn("/learn/class-menus").then(setMenus).catch(e => setNote(e.message));
+    getLearn("/learn/videos").then(setVideos).catch(e => setNote(e.message));
     const saved = getStudent();
     if (saved) start(saved);
     // the navbar profile menu can log out (or in) while this page is open

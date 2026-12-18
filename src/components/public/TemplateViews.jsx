@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Check, Copy, Eye, Lock, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Download, Eye, Lock, X } from "lucide-react";
 import { templatesOf } from "./templateConfig";
 
 /* Colours use the site's own utility classes (bg-white, bg-pg-bg-soft, text-pg-primary, text-pg-muted, border-pg-primary/10 ...).
@@ -11,7 +11,7 @@ import { templatesOf } from "./templateConfig";
 const imagesOf = item => [item?.image, ...(item?.gallery || [])].filter(media => media?.url);
 
 /** Full-screen template page. The Download button is locked: it only opens the subscribe pop-up. */
-export function TemplateDetail({ item, menus, templates, settings, onClose, onOpen, onDownload }) {
+export function TemplateDetail({ item, menus, templates, settings, onClose, onOpen, onDownload, owned = false, busy = false }) {
   const scroller = useRef(null);
   const [shot, setShot] = useState(0);
   const images = useMemo(() => imagesOf(item), [item]);
@@ -40,7 +40,8 @@ export function TemplateDetail({ item, menus, templates, settings, onClose, onOp
           </div>
           {item.liveUrl ? <a href={item.liveUrl} target="_blank" rel="noreferrer" className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-pg-bg-soft px-5 py-4 text-sm font-bold text-pg-primary ring-1 ring-pg-primary/15 transition hover:bg-pg-bg"><Eye size={17} />Live Preview</a>
             : <span className="mt-4 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl bg-pg-bg-soft px-5 py-4 text-sm font-bold text-pg-muted opacity-60 ring-1 ring-pg-primary/10"><Eye size={17} />Live Preview</span>}
-          <button type="button" onClick={() => onDownload(item)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-pg-secondary px-5 py-4 text-sm font-extrabold text-pg-night shadow-[0_8px_22px_rgba(59,167,242,.35)] transition hover:brightness-105"><Lock size={16} />Download</button>
+          <button type="button" disabled={busy} onClick={() => onDownload(item)} className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl bg-pg-secondary px-5 py-4 text-sm font-extrabold text-pg-night shadow-[0_8px_22px_rgba(59,167,242,.35)] transition hover:brightness-105 disabled:cursor-progress disabled:opacity-70">{owned ? <Download size={16} /> : <Lock size={16} />}{busy ? "Please wait…" : owned ? "Download again" : "Download"}</button>
+          {owned && <p className="mt-2 text-center text-[11px] font-semibold text-pg-secondary-ink">In your Profile → Templates</p>}
           {item.tags?.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{item.tags.map(tag => <span key={tag} className="rounded-full border border-pg-primary/15 px-4 py-2 text-xs font-bold text-pg-primary">{tag}</span>)}</div>}
           {item.features?.length > 0 && <ul className="mt-5 grid grid-cols-2 gap-x-3 gap-y-3 text-[13px] font-semibold text-pg-ink">{item.features.map(feature => <li key={feature} className="flex items-start gap-2"><Check size={15} className="mt-0.5 shrink-0 text-pg-secondary-ink" />{feature}</li>)}</ul>}
           {item.description && <p className="mt-5 whitespace-pre-wrap text-[13px] leading-6 text-pg-muted">{item.description}</p>}
@@ -78,7 +79,7 @@ export function SubscribeModal({ item, settings, onClose, onChoosePlan }) {
 }
 
 /** Plans page: the plans are created by the admin. */
-export function PlansOverlay({ plans, settings, onClose }) {
+export function PlansOverlay({ plans, settings, onClose, onBuy, currentPlanId = "", busyPlan = "" }) {
   const grid = plans.length >= 4 ? "xl:grid-cols-4" : plans.length === 3 ? "lg:grid-cols-3" : plans.length === 2 ? "lg:grid-cols-2 max-w-4xl" : "max-w-md";
   return <div className="fixed inset-0 z-[120] overflow-y-auto bg-pg-bg-soft text-pg-primary" role="dialog" aria-modal="true" aria-label={settings.plansTitle}>
     <button type="button" onClick={onClose} aria-label="Close" className="fixed right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-white text-pg-primary shadow-lg ring-1 ring-pg-primary/10 transition hover:bg-pg-bg"><X size={18} /></button>
@@ -91,7 +92,8 @@ export function PlansOverlay({ plans, settings, onClose }) {
           <h3 className="text-3xl font-extrabold tracking-[-.03em] text-pg-primary">{plan.name}</h3>
           {plan.description && <p className="mt-3 min-h-[48px] text-[13px] leading-6 text-pg-muted">{plan.description}</p>}
           <div className="mt-6">{plan.priceLabel && <p className="text-sm text-pg-muted">{plan.priceLabel}</p>}<p className="mt-1 flex items-end gap-1.5"><span className="text-5xl font-extrabold tracking-[-.04em] text-pg-primary">{plan.price}</span>{plan.period && <span className="pb-1.5 text-sm text-pg-muted">{plan.period}</span>}</p></div>
-          {plan.buttonUrl ? <a href={plan.buttonUrl} target="_blank" rel="noreferrer" className={`mt-6 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-4 text-sm font-extrabold transition hover:brightness-110 ${plan.highlight ? "bg-pg-secondary text-pg-night" : "bg-pg-primary text-white"}`}>{plan.buttonLabel || "Get started"}<ArrowUpRight size={15} /></a>
+          {plan.amount > 0 && onBuy ? <button type="button" disabled={Boolean(busyPlan) || plan.id === currentPlanId} onClick={() => onBuy(plan)} className={`mt-6 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-4 text-sm font-extrabold transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70 ${plan.highlight ? "bg-pg-secondary text-pg-night" : "bg-pg-primary text-white"}`}>{plan.id === currentPlanId ? <><Check size={15} />Your current plan</> : busyPlan === plan.id ? "Opening payment…" : plan.buttonLabel || `Get ${plan.name}`}</button>
+            : plan.buttonUrl ? <a href={plan.buttonUrl} target="_blank" rel="noreferrer" className={`mt-6 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-4 text-sm font-extrabold transition hover:brightness-110 ${plan.highlight ? "bg-pg-secondary text-pg-night" : "bg-pg-primary text-white"}`}>{plan.buttonLabel || "Get started"}<ArrowUpRight size={15} /></a>
             : <span className="mt-6 inline-flex cursor-not-allowed items-center justify-center rounded-xl bg-pg-bg px-5 py-4 text-sm font-bold text-pg-muted">{plan.buttonLabel || "Coming soon"}</span>}
           {plan.features?.length > 0 && <ul className="mt-6 space-y-3 border-t border-pg-primary/10 pt-6">{plan.features.map(feature => <li key={feature} className="flex items-start gap-2.5 text-[13px] font-semibold leading-5 text-pg-ink"><Check size={15} className="mt-0.5 shrink-0 text-pg-secondary-ink" />{feature}</li>)}</ul>}
         </article>)}</div>}

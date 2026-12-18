@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, CreditCard, GraduationCap, LogOut, UserRound } from "lucide-react";
+import { ChevronLeft, CreditCard, GraduationCap, LayoutTemplate, LogOut, Package, UserRound } from "lucide-react";
 import { ProfileImage } from "../Avatar";
 import "./sidenav.css";
 
-const ITEMS = [["info", "Personal information", UserRound], ["classes", "My classes", GraduationCap], ["payments", "Payments", CreditCard], ["logout", "Log out", LogOut]];
+const ITEMS = [["info", "Personal information", UserRound], ["classes", "My classes", GraduationCap], ["templates", "Templates", LayoutTemplate], ["payments", "Classes bill", CreditCard], ["packs", "Template pack", Package], ["logout", "Log out", LogOut]];
 
 /** "Sidebar Collapse" (DesignBookmark), in React: folds to an icon rail, labels cascade in, the highlight slides. */
 export default function SideNav({ user, tab, onTab, onLogout }) {

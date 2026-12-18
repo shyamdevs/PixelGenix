@@ -6,19 +6,24 @@
 .fd.t2 { --back: #0f1f4d; --fa: rgba(16, 38, 96, .9); --fb: rgba(70, 40, 120, .65); --ink: #fff; --sub: rgba(255, 255, 255, .68); --bb: #fff; --bi: #0b1b3d; }
 .fd.t3 { --back: #d9ccff; --fa: rgba(232, 224, 255, .9); --ink: #2b1b66; --sub: rgba(43, 27, 102, .6); }
 .fd:hover, .fd:focus-visible { z-index: 5; transform: translateY(-4px); outline: 0; }
+/* Entrance: the folders rise in one after another (opacity + transform only, so it runs on the GPU and never touches layout). */
+@keyframes fd-rise { from { opacity: 0; transform: translate3d(0, 34px, 0) scale(.96); } to { opacity: 1; transform: none; } }
+.fd { animation: fd-rise .9s cubic-bezier(.22, 1, .36, 1) backwards; /* "backwards", not "both": a held end-state would override the hover lift */ animation-delay: calc(80ms + var(--fd-i, 0) * 70ms); }
 .fd-back { position: absolute; inset: 9% 0 0; border-radius: 6px 18px 18px 18px; background: var(--back); box-shadow: 0 18px 40px rgba(11, 61, 145, .18); }
 .fd-back::before { content: ""; position: absolute; left: 0; bottom: 100%; width: 40%; height: 15%; min-height: 16px; border-radius: 14px 18px 0 0; background: var(--back); }
 .fd-card { position: absolute; left: 13%; top: 17%; width: 66%; height: 54%; overflow: hidden; border-radius: 12px; background: linear-gradient(135deg, #0b3d91, #3ba7f2); box-shadow: 0 10px 24px rgba(11, 24, 52, .28); transform-origin: 50% 90%;
   transform: translate3d(0, calc(var(--p) * -5px), 0) scale(calc(1 - var(--p) * .035)); transition: transform .65s cubic-bezier(.22, 1, .36, 1); z-index: var(--z); }
 .fd:hover .fd-card, .fd:focus-visible .fd-card { transform: translate3d(var(--x), var(--y), 0) rotate(var(--r)); }
+/* The frosted-glass blur is drawn only on the folder you are pointing at. Blurring all of them at once, on every scrolled frame, was costly. */
+.fd:hover .fd-front, .fd:focus-visible .fd-front { -webkit-backdrop-filter: blur(10px) saturate(1.25); backdrop-filter: blur(10px) saturate(1.25); }
 .fd-card img, .fd-card video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fd-card i { position: absolute; inset: 0; display: grid; place-items: center; font: 800 28px/1 var(--font-display, Manrope, sans-serif); font-style: normal; color: rgba(255, 255, 255, .9); }
 .fd-card::after { content: ""; position: absolute; inset: 0 0 45%; background: linear-gradient(rgba(0, 0, 0, .45), transparent); }
 .fd-card b { position: absolute; left: 9px; top: 7px; right: 9px; z-index: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 10px/1.2 var(--font-mono, "DM Mono", monospace); color: #fff; }
 .fd-front { position: absolute; inset: auto 0 0; height: 60%; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px 16px; z-index: 20; border-radius: 6px 18px 18px 18px / 6px 18px 18px 18px;
-  background: linear-gradient(160deg, var(--fa), var(--fb)); border: 1px solid rgba(255, 255, 255, .65); -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3); box-shadow: 0 -2px 12px rgba(255, 255, 255, .35) inset, 0 14px 30px rgba(11, 61, 145, .16); }
+  background: linear-gradient(160deg, var(--fa), var(--fb)); border: 1px solid rgba(255, 255, 255, .65); box-shadow: 0 -2px 12px rgba(255, 255, 255, .35) inset, 0 14px 30px rgba(11, 61, 145, .16); }
 .fd-name { display: block; max-width: calc(100% - 52px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 16px/1.2 var(--font-display, Manrope, sans-serif); letter-spacing: -.02em; color: var(--ink); }
 .fd-sub { margin-top: 3px; font: 500 11px/1.2 var(--font-mono, "DM Mono", monospace); color: var(--sub); }
 .fd-go { position: absolute; right: 14px; bottom: 14px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 13px; background: var(--bb); color: var(--bi); box-shadow: 0 6px 14px rgba(0, 0, 0, .25); transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
 .fd:hover .fd-go { transform: scale(1.08) rotate(90deg); }
-@media (prefers-reduced-motion: reduce) { .fd, .fd-card, .fd-go { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fd, .fd-card, .fd-go { transition: none !important; animation: none !important; } }
