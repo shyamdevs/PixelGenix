@@ -91,7 +91,7 @@ export function AboutServices({ title = "WHAT WE DO", subtitle = "Everything you
       {items.map((service, i) => {
         const tags = (Array.isArray(service.tags) ? service.tags : String(service.tags || "").split(",")).map(tag => String(tag).trim()).filter(Boolean);
         const image = imageUrl(service.image);
-        return <div key={service.title + i} ref={node => { wraps.current[i] = node; }} className={editing ? "pb-5" : "sticky top-[88px] pb-5 min-[851px]:top-[108px] sm:pb-[11vh]"}>
+        return <div key={service.title + i} ref={node => { wraps.current[i] = node; }} className={editing ? "pb-5" : "sticky top-[88px] pb-5 min-[1280px]:top-[108px] sm:pb-[11vh]"}>
           <article className="grid origin-top gap-6 rounded-[28px] bg-white p-5 shadow-[0_24px_70px_rgba(11,61,145,.10)] will-change-transform sm:gap-10 sm:rounded-[44px] sm:p-9 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:p-12">
             <div className="flex flex-col items-start">
               <h3 className="font-display text-[clamp(34px,5.6vw,76px)] font-normal leading-[.98] tracking-[-.04em] text-pg-ink">{service.title}</h3>

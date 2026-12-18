@@ -63,15 +63,15 @@ html[data-theme="dark"] .dm-icon-badge { box-shadow: 0 0 0 4px #0e1b3d, 0 10px 2
 html[data-theme="dark"] .pg-card, html[data-theme="dark"] .pg-input { background: #0e1b3d; border-color: rgba(255,255,255,.12); color: #eaf3ff; }
 html[data-theme="dark"] .pg-btn-secondary { color: #eaf3ff; }
 html[data-theme="dark"] .pg-section-soft { background: #0a1733; }
-/* Mobile menu panel (<= 850px). Its colours come from "max-[850px]:" classes, so these rules are scoped to the same breakpoint. */
-@media (max-width: 850px) {
-  html[data-theme="dark"] [class~="max-[850px]:bg-white"]{background-color:#0e1b3d}
-  html[data-theme="dark"] [class~="max-[850px]:border-pg-primary/10"]{border-color:rgba(255,255,255,.12)}
+/* Mobile menu panel (<= 1279px). Its colours come from "max-[1279px]:" classes, so these rules are scoped to the same breakpoint. */
+@media (max-width: 1279px) {
+  html[data-theme="dark"] [class~="max-[1279px]:bg-white"]{background-color:#0e1b3d}
+  html[data-theme="dark"] [class~="max-[1279px]:border-pg-primary/10"]{border-color:rgba(255,255,255,.12)}
 }
 
 /* Dark theme: navbar glass mode (hero video ke upar). Upar ke bg-white/95 aur border-pg-primary/10 overrides
    header ko solid dark bana dete the; yahan glass mode me header ko transparent rakhte hain, taaki sirf pill glass dikhe (light theme jaisa). */
-@media (min-width: 851px) {
+@media (min-width: 1280px) {
   html[data-theme="dark"] header.pg-nav[data-glass="true"] {
     background-color: transparent !important;
     border-color: transparent !important;

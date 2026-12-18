@@ -31,7 +31,7 @@ export default function ProfileButton({ glass }) {
   const pathname = usePathname();
   const look = `grid h-[44px] w-[44px] place-items-center overflow-hidden rounded-full border transition-all duration-500 hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pg-secondary/40 ${glass ? GLASS_BTN : PLAIN_BTN}`;
 
-  return <div className="absolute right-[48px] top-[44px] z-[55] hidden -translate-y-1/2 min-[851px]:block">
+  return <div className="absolute right-[48px] top-[44px] z-[55] hidden -translate-y-1/2 min-[1280px]:block">
     {student && <div className="absolute right-[52px] top-0"><NotificationBell key={student.email} student={student} className={look} /></div>}
     {student
       ? <a href="/profile" aria-label="Open your profile" title="My profile" className={`${look} !p-0`}><ProfileImage student={student} size={42} /></a>
@@ -43,13 +43,13 @@ export default function ProfileButton({ glass }) {
 export function MobileProfileLink({ onNavigate }) {
   const student = useStudent();
   const pathname = usePathname();
-  if (student) return <div className="flex items-center gap-3 border-b border-pg-primary/10 px-2 pb-3 min-[851px]:hidden">
+  if (student) return <div className="flex items-center gap-3 border-b border-pg-primary/10 px-2 pb-3 min-[1280px]:hidden">
     <a href="/profile" onClick={onNavigate} aria-label="Open your profile"><ProfileImage student={student} size={38} /></a>
     <a href="/profile" onClick={onNavigate} className="min-w-0 flex-1"><p className="truncate text-[13px] font-bold text-pg-ink">{student.name || "My account"}</p><p className="truncate text-[11px] text-pg-muted">{student.email}</p></a>
     <NotificationBell key={student.email} student={student} className="grid h-[38px] w-[38px] place-items-center rounded-full border border-pg-primary/15 text-pg-primary" />
     <button type="button" onClick={() => { clearStudent(); onNavigate?.(); }} className="rounded-lg border border-pg-primary/15 px-3 py-2 text-xs font-semibold text-pg-primary">Log out</button>
   </div>;
-  return <a href={accountHref(pathname)} onClick={onNavigate} className="flex items-center gap-3 border-b border-pg-primary/10 px-2 pb-3 pt-1 text-[13px] font-semibold text-pg-ink min-[851px]:hidden">
+  return <a href={accountHref(pathname)} onClick={onNavigate} className="flex items-center gap-3 border-b border-pg-primary/10 px-2 pb-3 pt-1 text-[13px] font-semibold text-pg-ink min-[1280px]:hidden">
     <span className="grid h-[38px] w-[38px] place-items-center rounded-full border border-pg-primary/15 text-pg-primary"><User size={18} /></span>Log in / Sign up
   </a>;
 }

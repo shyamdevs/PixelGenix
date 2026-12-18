@@ -1,7 +1,7 @@
 /* Desktop-only "liquid glass" navbar while it sits over the hero video (Navbar.jsx sets data-glass="true" on the header).
-   Everything is inside the media query, so below 851px (mobile / tablet) nothing changes. The header keeps its total height
+   Everything is inside the media query, so below 1280px (mobile / tablet) nothing changes. The header keeps its total height
    (10px + 68px + 10px + 1px border = 89px, same as before), so the page never jumps when the mode switches. */
-@media (min-width: 851px) {
+@media (min-width: 1280px) {
   header.pg-nav {
     transition: background-color 0.45s ease, padding 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
   }
@@ -51,6 +51,6 @@
   }
 }
 /* glass mode: bell + profile ke liye jagah chhodo, taaki About US bell se na chipke */
-@media (min-width: 851px) and (max-width: 1599px) {
+@media (min-width: 1280px) and (max-width: 1599px) {
   header.pg-nav[data-glass="true"] { padding-right: 140px !important; }
 }

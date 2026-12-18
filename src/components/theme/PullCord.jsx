@@ -88,7 +88,7 @@ export default function PullCord() {
     autoPull();
   };
 
-  return <div className="pointer-events-none absolute right-1 top-0 z-[60] h-0 w-8 max-[850px]:right-[72px]" aria-hidden={false}>
+  return <div className="pointer-events-none absolute right-1 top-0 z-[60] h-0 w-8 max-[1279px]:right-[72px]" aria-hidden={false}>
     <svg width="32" height={CORD.rest + CORD.maxPull + 30} viewBox={`0 0 32 ${CORD.rest + CORD.maxPull + 30}`} className="absolute left-0 top-0 overflow-visible" aria-hidden="true">
       <path ref={rope} d={`M16 0 L16 ${CORD.rest - 11}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-pg-muted" />
     </svg>
