@@ -27,3 +27,5 @@ export function pageKindOf(...parts) {
   if (isProjectsKind(...parts)) return "projects";
   return "";
 }
+/** The Web Development page (menu or submenu whose own id / slug / label is exactly "web development" / "website development"). */
+export const isWebDevKind = (...parts) => parts.some(part => /^(web|website)(development|dev)$/.test(squash(part)));

@@ -13,6 +13,7 @@ import TemplatePlansManager from "./TemplatePlansManager";
 import VideoManager from "./VideoManager";
 import FreelancerManager from "./FreelancerManager";
 import ProjectsManager from "./ProjectsManager";
+import FeaturedProjectsManager from "./FeaturedProjectsManager";
 import TeamManager from "./TeamManager";
 import FounderManager from "./FounderManager";
 import StoryManager from "./StoryManager";
@@ -21,7 +22,7 @@ import ClassAdmin from "./ClassAdmin";
 import CourseManager from "./CourseManager";
 import ReviewsManager from "./ReviewsManager";
 import ContactTopicsManager from "./ContactTopicsManager";
-import { courseCategoryOf, isAboutKind, isBlogKind, isContactKind, isFreelancerKind, isProjectsKind, isTemplateKind, isVideosKind } from "../public/pageKinds";
+import { courseCategoryOf, isAboutKind, isBlogKind, isContactKind, isFreelancerKind, isProjectsKind, isTemplateKind, isVideosKind, isWebDevKind } from "../public/pageKinds";
 import { isGalleryPage as detectGallery } from "../public/galleryConfig";
 import DigitalMarketingServicesEditor from "./DigitalMarketingServicesEditor";
 const field = "mt-1.5 w-full rounded-xl border border-pg-primary/15 bg-white px-3.5 py-3 text-xs text-pg-primary outline-none transition duration-200 focus:border-pg-secondary focus:ring-4 focus:ring-pg-secondary/10";
@@ -38,6 +39,7 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
   const isProjectsPage = !isSubmenu && !isDigitalMarketingPage && !isGalleryPage && !isBlogPage && !isTemplatePage && !isVideosPage && !isFreelancerPage && isProjectsKind(item.id, item.slug, item.label);
   const isAboutPage = !isDigitalMarketingPage && !isGalleryPage && !isBlogPage && !isTemplatePage && !isVideosPage && !isFreelancerPage && !isProjectsPage && isAboutKind(item.id, item.slug, item.label);
   const isContactPage = !isDigitalMarketingPage && !isGalleryPage && !isBlogPage && !isTemplatePage && !isVideosPage && !isFreelancerPage && !isProjectsPage && !isAboutPage && isContactKind(item.id, item.slug, item.label);
+  const isWebDevPage = !isDigitalMarketingPage && !isGalleryPage && !isBlogPage && !isTemplatePage && !isVideosPage && !isFreelancerPage && !isProjectsPage && !isAboutPage && !isContactPage && isWebDevKind(item.id, item.slug, item.label);
   const pageKind = isGalleryPage ? "gallery" : isBlogPage ? "blog" : isTemplatePage ? "template" : isVideosPage ? "video" : isFreelancerPage ? "freelancer" : isProjectsPage ? "projects" : isAboutPage ? "about" : isContactPage ? "contact" : "";
   const courseCategory = courseCategoryOf(item.id, item.slug, item.label);
   const [mode, setMode] = useState(item.slug === "courses" ? "classes" : courseCategory ? "courses" : isGalleryPage ? "gallery" : isBlogPage ? "blogs" : isTemplatePage ? "templates" : isVideosPage ? "videos" : isFreelancerPage ? "freelancers" : isProjectsPage ? "projectitems" : isAboutPage ? "team" : isContactPage ? "topics" : "studio");
@@ -59,6 +61,7 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
       {isTemplatePage && <button onClick={() => setMode("templates")} className={tab("templates")}>Sidebar menu &amp; templates</button>}
       {isVideosPage && <button onClick={() => setMode("videos")} className={tab("videos")}>Sidebar menu &amp; videos</button>}
       {isFreelancerPage && <button onClick={() => setMode("freelancers")} className={tab("freelancers")}>Sections &amp; freelancers</button>}
+      {isWebDevPage && <button onClick={() => setMode("featured")} className={tab("featured")}>Featured projects (scroll)</button>}
       {isProjectsPage && <button onClick={() => setMode("projectitems")} className={tab("projectitems")}>Menus &amp; projects</button>}
       {isTemplatePage && <button onClick={() => setMode("plans")} className={tab("plans")}>Plans &amp; download pop-up</button>}
       {courseCategory && <button onClick={() => setMode("courses")} className={tab("courses")}>{courseCategory === "it" ? "IT courses" : "Non-IT courses"}</button>}
@@ -70,7 +73,8 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
         : <button onClick={() => setMode("forms")} className={tab("forms")}>Form builder (classic)</button>}
       <button onClick={() => setMode("import")} className={tab("import")}>Import (image + design.md)</button>
     </div>
-    {mode === "topics" && isContactPage ? <ContactTopicsManager items={item.pageContent?.contactTopics || []} onChange={contactTopics => onContentChange({ contactTopics })} />
+    {mode === "featured" && isWebDevPage ? <FeaturedProjectsManager settings={item.pageContent?.featuredSettings || {}} projects={item.pageContent?.featuredProjects || []} token={token} onChange={onContentChange} />
+      : mode === "topics" && isContactPage ? <ContactTopicsManager items={item.pageContent?.contactTopics || []} onChange={contactTopics => onContentChange({ contactTopics })} />
       : mode === "whatwedo" && isAboutPage ? <ServicesManager items={item.pageContent?.whatWeDo || []} token={token} onChange={whatWeDo => onContentChange({ whatWeDo })} />
       : mode === "reviews" && isAboutPage ? <ReviewsManager items={item.pageContent?.reviews || []} token={token} onChange={reviews => onContentChange({ reviews })} />
       : mode === "story" && isAboutPage ? <StoryManager items={item.pageContent?.story || []} token={token} onChange={story => onContentChange({ story })} />
