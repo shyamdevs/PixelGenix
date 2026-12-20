@@ -48,3 +48,16 @@
 
 /* Service card icon that straddles the image / card-body boundary. The ring matches the card surface so it reads as "cut out". */
 .dm-icon-badge { box-shadow: 0 0 0 4px #fff, 0 10px 22px rgba(11,61,145,.22); }
+
+@media (max-width: 1024px) {
+  main:has(.wdf) {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+}
+
+@media (max-width: 768px) {
+  button.eyt-button {
+    bottom: calc(35px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X, Send, Trash2, Headset } from "lucide-react";
 import { Watcher } from "./Watcher";
+import "./SupportChat.css";
 import { getStudent, onStudentChange } from "../lib/studentAuth";
 import { request } from "../api";
 
@@ -103,7 +104,19 @@ export default function SupportChat() {
     setStatus("ready");
   };
   if (hidden) return null;
-  if (!open) return <button onClick={() => setOpen(true)} aria-label="Ask AI" title="Ask AI" className="eyt-button fixed bottom-5 right-5 z-[60]"><Watcher /></button>;
+  if (!open) return (
+    <button
+      type="button"
+      onClick={() => setOpen(true)}
+      aria-label="Ask AI"
+      aria-haspopup="dialog"
+      title="Ask AI"
+      data-no-motion
+      className="eyt-button pg-ai-launcher"
+    >
+      <Watcher />
+    </button>
+  );
   const clearChat = async () => {
     if (token) {
       if (!window.confirm("Delete your saved chat?")) return;
@@ -117,7 +130,7 @@ export default function SupportChat() {
   const last = messages[messages.length - 1];
 
   return <aside role="dialog" aria-label="PIXELGenix Care" onKeyDown={e => e.key === "Escape" && setOpen(false)} data-lenis-prevent
-    className="fixed bottom-3 right-3 z-[150] flex h-[min(680px,calc(100dvh-1.5rem))] w-[min(440px,calc(100vw-1.5rem))] flex-col overflow-hidden rounded-[28px] border border-pg-primary/15 bg-white text-slate-800 shadow-[0_24px_60px_-12px_rgba(25,22,107,.4)]">
+    className="pg-ai-panel flex flex-col overflow-hidden rounded-[28px] border border-pg-primary/15 bg-white text-slate-800 shadow-[0_24px_60px_-12px_rgba(25,22,107,.4)]">
     <header className="flex items-center gap-3 bg-pg-primary px-5 py-4 text-white">
       {logo("h-12 w-12")}
       <div className="min-w-0 flex-1">
@@ -150,7 +163,7 @@ export default function SupportChat() {
     <div className="border-t border-slate-200 px-4 pb-3 pt-2">
       {!form && <button onClick={startHuman} className="mb-2 inline-flex items-center gap-2 py-1 text-sm font-bold text-pg-primary"><Headset size={16} />Talk to our team</button>}
       <div className="flex items-center gap-2">
-        <input autoFocus value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === "Enter" && send()} placeholder={form ? "Type your answer" : "Type your question…"} className="min-w-0 flex-1 rounded-2xl border border-pg-primary/20 bg-white px-4 py-3 text-sm text-slate-800" />
+        <input autoFocus={typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches} value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === "Enter" && send()} placeholder={form ? "Type your answer" : "Type your question…"} className="min-w-0 flex-1 rounded-2xl border border-pg-primary/20 bg-white px-4 py-3 text-sm text-slate-800" />
         <button onClick={send} disabled={!draft.trim() || status === "submitted"} aria-label="Send" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-pg-primary text-white disabled:opacity-40"><Send size={18} /></button>
       </div>
       <p className="mt-2 text-center text-[11px] leading-4 text-slate-500">AI assistant: please confirm prices and payments with our team. Messages are processed by Google Gemini. Never share passwords, card details or verification codes.</p>

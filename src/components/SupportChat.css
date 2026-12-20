@@ -1,0 +1,53 @@
+/* Keep the floating controls anchored independently of generated utilities. */
+button.pg-ai-launcher,
+aside.pg-ai-panel {
+  position: fixed;
+  inset: auto max(var(--gap), env(safe-area-inset-right, 0px))
+    max(var(--gap), env(safe-area-inset-bottom, 0px)) auto;
+  pointer-events: auto;
+}
+
+button.pg-ai-launcher {
+  --gap: 20px;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  touch-action: manipulation;
+}
+
+aside.pg-ai-panel {
+  --gap: 12px;
+  z-index: 150;
+  display: flex;
+  width: min(440px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  height: min(680px, calc(100vh - 24px));
+  height: min(680px, calc(100dvh - 24px - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px)));
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  button.pg-ai-launcher {
+    --gap: 16px;
+    width: 56px;
+    height: 56px;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 5px 21px rgb(11 61 145 / 30%), 0 0 0 2px #0b3d91;
+  }
+
+  button.pg-ai-launcher .eyt-ball {
+    display: block;
+    max-width: 56px;
+    max-height: 56px;
+    filter: none;
+    pointer-events: none;
+  }
+
+  .pg-ai-panel input { font-size: 16px; }
+  .pg-ai-panel > header { padding: 12px; gap: 8px; }
+}
