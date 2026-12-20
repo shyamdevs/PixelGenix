@@ -14,6 +14,7 @@ import VideoManager from "./VideoManager";
 import FreelancerManager from "./FreelancerManager";
 import ProjectsManager from "./ProjectsManager";
 import FeaturedProjectsManager from "./FeaturedProjectsManager";
+import WebProjectsManager from "./WebProjectsManager";
 import TeamManager from "./TeamManager";
 import FounderManager from "./FounderManager";
 import StoryManager from "./StoryManager";
@@ -62,6 +63,7 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
       {isVideosPage && <button onClick={() => setMode("videos")} className={tab("videos")}>Sidebar menu &amp; videos</button>}
       {isFreelancerPage && <button onClick={() => setMode("freelancers")} className={tab("freelancers")}>Sections &amp; freelancers</button>}
       {isWebDevPage && <button onClick={() => setMode("featured")} className={tab("featured")}>Featured projects (scroll)</button>}
+      {isWebDevPage && <button onClick={() => setMode("webprojects")} className={tab("webprojects")}>Website projects (Static / Dynamic / E-commerce)</button>}
       {isProjectsPage && <button onClick={() => setMode("projectitems")} className={tab("projectitems")}>Menus &amp; projects</button>}
       {isTemplatePage && <button onClick={() => setMode("plans")} className={tab("plans")}>Plans &amp; download pop-up</button>}
       {courseCategory && <button onClick={() => setMode("courses")} className={tab("courses")}>{courseCategory === "it" ? "IT courses" : "Non-IT courses"}</button>}
@@ -73,7 +75,8 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
         : <button onClick={() => setMode("forms")} className={tab("forms")}>Form builder (classic)</button>}
       <button onClick={() => setMode("import")} className={tab("import")}>Import (image + design.md)</button>
     </div>
-    {mode === "featured" && isWebDevPage ? <FeaturedProjectsManager settings={item.pageContent?.featuredSettings || {}} projects={item.pageContent?.featuredProjects || []} token={token} onChange={onContentChange} />
+    {mode === "webprojects" && isWebDevPage ? <WebProjectsManager projects={item.pageContent?.webProjects || []} token={token} onChange={onContentChange} />
+      : mode === "featured" && isWebDevPage ? <FeaturedProjectsManager settings={item.pageContent?.featuredSettings || {}} projects={item.pageContent?.featuredProjects || []} token={token} onChange={onContentChange} />
       : mode === "topics" && isContactPage ? <ContactTopicsManager items={item.pageContent?.contactTopics || []} onChange={contactTopics => onContentChange({ contactTopics })} />
       : mode === "whatwedo" && isAboutPage ? <ServicesManager items={item.pageContent?.whatWeDo || []} token={token} onChange={whatWeDo => onContentChange({ whatWeDo })} />
       : mode === "reviews" && isAboutPage ? <ReviewsManager items={item.pageContent?.reviews || []} token={token} onChange={reviews => onContentChange({ reviews })} />

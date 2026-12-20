@@ -192,6 +192,9 @@ export function mountShowcase(root, clearPreview) {
     set("title", 1 - ease(t, 6.3, 7));
     set("slide", ease(t, 6, 7.15));
     set("label", ease(t, 8, 8.65) * (1 - globe));
+    // phones: the "interlude" fills the stretch where the ribbon has left and the grid has not arrived yet; the ambient glow sits behind everything until the globe
+    set("inter", ease(t, 6.1, 6.8) * (1 - ease(t, 7.45, 8.1)));
+    set("amb", 1 - globe);
     const lead = travel(t);
     const count = Number(root.dataset.count);
     const cols = Math.min(count, mobile ? (count <= 8 ? 2 : 3) : 4);

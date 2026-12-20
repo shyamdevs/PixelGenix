@@ -1,0 +1,56 @@
+.wpp { min-height: 80vh; background: rgb(var(--pg-bg-soft-rgb)); color: rgb(var(--pg-primary-rgb)); padding: 120px clamp(16px, 4vw, 56px) 96px; }
+.wpp-hero { max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.wpp-back { align-self: flex-start; font-size: 12px; font-weight: 700; color: rgb(var(--pg-secondary-ink-rgb)); text-decoration: none; }
+.wpp-back:hover { text-decoration: underline; }
+.wpp-hero h1 { margin: 18px 0 0; font-family: Manrope, sans-serif; font-size: clamp(34px, 5.4vw, 64px); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; }
+.wpp-hero > p { margin: 12px 0 0; max-width: 520px; font-size: 14px; line-height: 1.7; color: rgb(var(--pg-muted-rgb)); }
+.wpp-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+.wpp-tabs a { padding: 8px 16px; border-radius: 999px; border: 1px solid rgb(var(--pg-primary-rgb) / .16); font-size: 12px; font-weight: 800; color: rgb(var(--pg-primary-rgb)); text-decoration: none; transition: background .25s, color .25s; }
+.wpp-tabs a:hover { background: rgb(var(--pg-primary-rgb) / .08); }
+.wpp-tabs a[aria-current="page"] { background: rgb(var(--pg-primary-rgb)); color: #fff; border-color: transparent; }
+
+/* search (YouTube style: pill, grey search button on the right, suggestion list) */
+.wpp-search { position: relative; width: min(680px, 100%); margin-top: 28px; text-align: left; z-index: 20; }
+.wpp-field { display: flex; align-items: center; height: 48px; border-radius: 999px; border: 1px solid rgb(var(--pg-primary-rgb) / .2); background: rgb(var(--pg-bg-rgb) / .55); overflow: hidden; transition: border-color .2s, box-shadow .2s, border-radius .2s; }
+.wpp-field.is-open { border-color: rgb(var(--pg-secondary-rgb)); box-shadow: 0 0 0 4px rgb(var(--pg-secondary-rgb) / .14); }
+.wpp-field[data-flat="true"] { border-radius: 24px 24px 0 0; }
+.wpp-lead { display: none; padding-left: 16px; color: rgb(var(--pg-muted-rgb)); }
+.wpp-field.is-open .wpp-lead { display: grid; }
+.wpp-field input { flex: 1; min-width: 0; height: 100%; padding: 0 18px; border: 0; outline: 0; background: transparent; font: 500 15px "DM Sans", sans-serif; color: rgb(var(--pg-ink-rgb)); }
+.wpp-field.is-open input { padding-left: 10px; }
+.wpp-field input:focus, .wpp-field input:focus-visible { outline: 0 !important; box-shadow: none !important; border: 0 !important; background: transparent !important; }
+.wpp-field input::placeholder { color: rgb(var(--pg-muted-rgb)); }
+.wpp-clear { display: grid; place-items: center; width: 36px; height: 36px; margin-right: 4px; border: 0; border-radius: 99px; background: transparent; color: rgb(var(--pg-ink-rgb)); cursor: pointer; }
+.wpp-clear:hover { background: rgb(var(--pg-primary-rgb) / .08); }
+.wpp-go { display: grid; place-items: center; width: 64px; height: 100%; border: 0; border-left: 1px solid rgb(var(--pg-primary-rgb) / .16); background: rgb(var(--pg-primary-rgb) / .07); color: rgb(var(--pg-ink-rgb)); cursor: pointer; transition: background .2s; }
+.wpp-go:hover { background: rgb(var(--pg-primary-rgb) / .14); }
+.wpp-suggest { position: absolute; top: 100%; left: 0; right: 0; margin: 0; padding: 6px 0 10px; list-style: none; border: 1px solid rgb(var(--pg-secondary-rgb)); border-top: 0; border-radius: 0 0 24px 24px; background: rgb(var(--pg-bg-soft-rgb)); box-shadow: 0 24px 40px rgb(11 61 145 / .16); overflow: hidden; }
+.wpp-suggest li { display: flex; align-items: center; gap: 14px; padding: 10px 18px; font-size: 14px; color: rgb(var(--pg-ink-rgb)); cursor: pointer; }
+.wpp-suggest li svg { flex: none; color: rgb(var(--pg-muted-rgb)); }
+.wpp-suggest li.on { background: rgb(var(--pg-primary-rgb) / .07); }
+.wpp-suggest li > span { font-weight: 500; }   /* the part you typed stays regular ... */
+.wpp-suggest li b { font-weight: 800; }        /* ... and the rest that completes it is bold, like YouTube */
+.wpp-card h3 b { font-weight: inherit; }
+
+.wpp-body { max-width: 1280px; margin: 44px auto 0; }
+.wpp-count { margin: 0 0 18px; font: 700 11px "DM Mono", monospace; letter-spacing: 1.2px; text-transform: uppercase; color: rgb(var(--pg-muted-rgb)); }
+.wpp-count strong { color: rgb(var(--pg-primary-rgb)); }
+.wpp-note { text-align: center; padding: 60px 0; font-size: 13px; color: rgb(var(--pg-muted-rgb)); }
+.wpp-grid { display: grid; gap: 28px 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.wpp-card h3 { margin: 12px 0 0; font-size: 15px; font-weight: 800; line-height: 1.3; }
+.wpp-card h3 span { background: rgb(var(--pg-accent-rgb) / .22); border-radius: 3px; }
+.wpp-card p { margin: 6px 0 0; font-size: 12px; line-height: 1.6; color: rgb(var(--pg-muted-rgb)); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.wpp-thumb { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 14px; background: rgb(var(--pg-night-rgb)); box-shadow: 0 10px 28px rgb(11 61 145 / .12); transition: transform .4s cubic-bezier(.22, 1, .36, 1), box-shadow .4s; }
+.wpp-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+.wpp-thumb:hover { transform: translateY(-4px); box-shadow: 0 18px 38px rgb(11 61 145 / .22); }
+.wpp-thumb:hover img { transform: scale(1.06); }
+.wpp-visit { position: absolute; right: 10px; bottom: 10px; padding: 5px 11px; border-radius: 99px; background: rgb(8 16 40 / .75); color: #fff; font-size: 10px; font-weight: 800; opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; }
+.wpp-thumb:hover .wpp-visit, .wpp-thumb:focus-visible .wpp-visit { opacity: 1; transform: none; }
+.wpp-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.wpp-tags li { padding: 3px 9px; border-radius: 99px; background: rgb(var(--pg-primary-rgb) / .07); font-size: 10px; font-weight: 700; color: rgb(var(--pg-secondary-ink-rgb)); }
+.wpp-empty { text-align: center; padding: 56px 0; }
+.wpp-empty h1, .wpp-empty h2 { margin: 0; font-family: Manrope, sans-serif; font-weight: 800; letter-spacing: -.03em; }
+.wpp-empty p { margin: 10px 0 18px; font-size: 13px; color: rgb(var(--pg-muted-rgb)); }
+.wpp-empty button { padding: 10px 20px; border: 0; border-radius: 999px; background: rgb(var(--pg-primary-rgb)); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
+@media (max-width: 640px) { .wpp { padding-top: 104px; } .wpp-go { width: 54px; } }
+.wpp-feat { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 99px; background: linear-gradient(135deg, #ffd534, #ffb100); color: #3a2600; font: 800 9px "DM Mono", monospace; letter-spacing: 1.2px; text-transform: uppercase; box-shadow: 0 4px 12px rgb(255 177 0 / .4); }

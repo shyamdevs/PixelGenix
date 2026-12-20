@@ -5,7 +5,9 @@
 
 @layer base {
   * { @apply box-border; }
-  html { scroll-behavior: smooth; }
+  /* Never let anything wider than the screen make the page pan sideways (the white strip on the right on phones).
+     Set on <html> only: "clip" adds no scroll container, so the position:sticky showcases keep working. */
+  html { scroll-behavior: smooth; overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
   body { @apply m-0 min-w-[320px] bg-white font-sans text-pg-ink antialiased; }
   a { @apply text-inherit no-underline; }
   button, input, select { font: inherit; }

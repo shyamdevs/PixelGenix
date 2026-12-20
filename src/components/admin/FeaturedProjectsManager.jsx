@@ -1,4 +1,5 @@
 "use client";
+import { featuredTypeOf } from "../public/webdev/webProjectsConfig";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import FeaturedSettingsForm from "./FeaturedSettingsForm";
@@ -7,7 +8,7 @@ import { uid } from "./pageBuilder";
 
 const card = "rounded-2xl border border-pg-primary/10 bg-white p-4 shadow-[0_8px_30px_rgba(11,61,145,.035)] sm:p-6";
 const eyebrow = "font-mono text-[9px] font-bold tracking-[1.4px] text-pg-secondary-ink";
-const blank = () => ({ id: uid(), title: "", category: "", summary: "", liveUrl: "", image: { kind: "image", source: "url", url: "" } });
+const blank = () => ({ id: uid(), title: "", category: "", type: "static", summary: "", liveUrl: "", image: { kind: "image", source: "url", url: "" } });
 const small = "inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-[11px] font-bold transition disabled:opacity-30";
 
 /** Admin of the Web Development scroll showcase - same flow as the Videos page: fill the form, press "Add project", it appears as a card below.
@@ -38,7 +39,7 @@ export default function FeaturedProjectsManager({ settings = {}, projects = [], 
       <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {projects.map((item, index) => <article key={item.id} className="overflow-hidden rounded-2xl border border-pg-primary/10 bg-pg-bg-soft">
           <div className="aspect-[16/10] bg-pg-night">{item.image?.url && <img src={item.image.url} alt={item.title} className="h-full w-full object-cover" />}</div>
-          <div className="p-4"><p className="font-mono text-[9px] font-bold uppercase tracking-[1.2px] text-pg-secondary-ink">#{index + 1} · {item.category || "—"}</p>
+          <div className="p-4"><p className="font-mono text-[9px] font-bold uppercase tracking-[1.2px] text-pg-secondary-ink">#{index + 1} · {featuredTypeOf(item)} · {item.category || "—"}</p>
             <h3 className="mt-1 text-sm font-extrabold text-pg-primary">{item.title}</h3>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" onClick={() => setForm({ ...item })} className={`${small} border-pg-primary/15 text-pg-primary hover:bg-pg-bg`}><Pencil size={13} />Edit</button>

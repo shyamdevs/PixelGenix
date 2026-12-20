@@ -8,10 +8,21 @@ import {
 import { mountShowcase } from "./featuredFx";
 import "./webdevFeatured.css";
 
+// Shown only until real featured projects are added: small gradient "website" pictures drawn inline (no image files to go missing).
+const sampleImage = (i) => {
+  const hue = (i * 47 + 200) % 360;
+  const svg =
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 278 172'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>" +
+    "<stop offset='0' stop-color='hsl(" + hue + ",80%,58%)'/><stop offset='1' stop-color='hsl(" + ((hue + 50) % 360) + ",80%,38%)'/></linearGradient></defs>" +
+    "<rect width='278' height='172' fill='url(#g)'/><rect x='16' y='16' width='246' height='14' rx='7' fill='white' opacity='.35'/>" +
+    "<rect x='16' y='48' width='130' height='18' rx='6' fill='white' opacity='.9'/><rect x='16' y='74' width='92' height='9' rx='4' fill='white' opacity='.55'/>" +
+    "<rect x='16' y='112' width='72' height='44' rx='8' fill='white' opacity='.25'/><rect x='98' y='112' width='72' height='44' rx='8' fill='white' opacity='.25'/><rect x='180' y='112' width='82' height='44' rx='8' fill='white' opacity='.25'/></svg>";
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+};
 const samples = Array.from({ length: 12 }, (_, i) => ({
   id: i,
   title: "Design sample " + (i + 1),
-  image: { url: "/webdev-sky/" + i + ".webp" },
+  image: { url: sampleImage(i) },
 }));
 function Line({ text }) {
   const words = text.split(/\s+/);
@@ -52,6 +63,45 @@ export default function WebDevFeatured({
     >
       <div className="wdf-stage" data-stage="">
         <div className="wdf-sky" />
+        <div className="wdf-ambient" aria-hidden="true">
+          <i className="wdf-blob b1" />
+          <i className="wdf-blob b2" />
+          <i className="wdf-blob b3" />
+          <span className="wdf-grid" />
+          {Array.from({ length: 14 }, (_, i) => (
+            <b key={i} className="wdf-spark" style={{ "--i": i }} />
+          ))}
+        </div>
+        <div className="wdf-inter" aria-hidden="true">
+          <span className="wdf-chip">
+            <i /> Our portfolio
+          </span>
+          <h3>
+            <Line text={settings.gridLabel} />
+          </h3>
+          <p>
+            <b>{count}</b> handpicked builds, fast, sharp and made to convert.
+          </p>
+          <div className="wdf-rails">
+            {[0, 1].map((row) => (
+              <div key={row} className="wdf-rail" data-dir={row ? "rev" : "fwd"}>
+                <div className="wdf-track">
+                  {Array.from({ length: 16 }, (_, k) => {
+                    const it = items[(k + row * 3) % count];
+                    return (
+                      <span key={k} className="wdf-thumb">
+                        <img src={it.image.url} alt="" loading="lazy" draggable={false} />
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+          <span className="wdf-cue">
+            <i /> Keep scrolling
+          </span>
+        </div>
         <div className="wdf-head">
           <h2>
             <Line text={settings.line1} />

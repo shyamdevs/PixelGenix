@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import MediaField from "./MediaField";
+import { WEB_TYPES, featuredTypeOf } from "../public/webdev/webProjectsConfig";
 
 const field = "mt-1.5 w-full rounded-xl border border-pg-primary/15 bg-white px-3.5 py-3 text-xs text-pg-primary outline-none transition duration-200 focus:border-pg-secondary focus:ring-4 focus:ring-pg-secondary/10";
 const Text = ({ label, value, onChange, max = 120, placeholder, wide }) => <label className={`block text-[11px] font-semibold text-pg-ink ${wide ? "sm:col-span-2" : ""}`}>{label}<input maxLength={max} value={value || ""} placeholder={placeholder} onChange={event => onChange(event.target.value)} className={field} /></label>;
@@ -16,10 +17,15 @@ export default function FeaturedProjectForm({ initial, token, onSubmit, onCancel
     if (!draft.title.trim()) return setError("Please write the project title.");
     if (!draft.image?.url) return setError("Please upload a screenshot (or paste its URL) - without a picture the project cannot be shown.");
     if (draft.video?.url && !/^(https?:\/\/|\/uploads\/)/i.test(draft.video.url.trim())) return setError("Use a direct video URL or upload a file.");
-    onSubmit({ ...draft, title: draft.title.trim() });
+    onSubmit({ ...draft, type: featuredTypeOf(draft), title: draft.title.trim() });
   };
   return <div className="rounded-2xl border border-pg-secondary/40 bg-pg-bg-soft p-4 sm:p-5">
     <p className="font-mono text-[9px] font-bold tracking-[1.4px] text-pg-secondary-ink">{initial.title ? "EDIT PROJECT" : "NEW PROJECT"}</p>
+    <p className="mt-3 text-[11px] font-semibold text-pg-ink">Website type (the project also appears in this section, with a "Featured" label)</p>
+    <div className="mt-1.5 grid grid-cols-3 gap-2" role="radiogroup" aria-label="Website type">
+      {WEB_TYPES.map(t => <button key={t.id} type="button" role="radio" aria-checked={featuredTypeOf(draft) === t.id} onClick={() => set({ type: t.id })}
+        className={`rounded-xl border px-3 py-3 text-xs font-bold transition ${featuredTypeOf(draft) === t.id ? "border-pg-primary bg-pg-primary text-white" : "border-pg-primary/15 bg-white text-pg-primary hover:bg-pg-bg"}`}>{t.label}</button>)}
+    </div>
     <div className="mt-3 grid gap-3 sm:grid-cols-2">
       <Text label="Title" value={draft.title} onChange={title => set({ title })} />
       <Text label="Category (e.g. E-commerce)" value={draft.category} max={80} onChange={category => set({ category })} />
