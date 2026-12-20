@@ -133,8 +133,10 @@
   font-size: clamp(14px, 1.5vw, 25px);
   letter-spacing: -0.045em;
 }
+.wdf-head em,
+.wdf-night em,
 .wdf-bar small {
-  color: var(--gold);
+  color: var(--pg-accent, #ff692a);
 }
 .wdf-bar a {
   background: white;

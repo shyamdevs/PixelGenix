@@ -6,7 +6,7 @@ export const DEFAULT_FEATURED = {
   intro: "Websites that load fast, look sharp and convert - delivered in as little as 24 hours.",
   gridLabel: "Featured projects",
   ctaText: "See all projects",
-  ctaLink: "/menu/projects",
+  ctaLink: "/web-projects/all",
   nightText: "Time is money. We build high-quality websites in just 24 hours - combining speed, reliability and modern design. Trusted by hundreds of satisfied clients.",
   nightNote: "Scroll down",
 };
@@ -14,6 +14,8 @@ const TEXT_KEYS = ["line1", "line2", "intro", "gridLabel", "ctaText", "ctaLink",
 export const featuredSettings = (saved = {}) => {
   const out = { ...DEFAULT_FEATURED, enabled: saved?.enabled !== false };
   TEXT_KEYS.forEach(key => { if (typeof saved?.[key] === "string" && saved[key].trim()) out[key] = saved[key].trim(); });
+  // Older CMS records can still contain the original general portfolio URL.
+  if (/^\/menu\/projects\/?([?#].*)?$/i.test(out.ctaLink)) out.ctaLink = DEFAULT_FEATURED.ctaLink;
   return out;
 };
 export const featuredItems = list => (Array.isArray(list) ? list : []).filter(item => item?.title && item?.image?.url);

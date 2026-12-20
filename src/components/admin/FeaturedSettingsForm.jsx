@@ -4,7 +4,7 @@ import { DEFAULT_FEATURED } from "../public/webdev/featuredConfig";
 const field = "mt-1.5 w-full rounded-xl border border-pg-primary/15 bg-white px-3.5 py-3 text-xs text-pg-primary outline-none transition duration-200 focus:border-pg-secondary focus:ring-4 focus:ring-pg-secondary/10";
 const FIELDS = [
   ["line1", "Headline - line 1", 60], ["line2", "Headline - line 2 (last word is highlighted)", 60], ["intro", "Small text under the headline", 240],
-  ["gridLabel", "Grid title", 60], ["ctaText", "Button text", 30], ["ctaLink", "Button link (e.g. /menu/projects)", 300],
+  ["gridLabel", "Grid title", 60], ["ctaText", "Button text", 30], ["ctaLink", "Button link (e.g. /web-projects/all)", 300],
   ["nightText", "Night section text (first line is highlighted)", 400], ["nightNote", "Night section small note", 200],
 ];
 /** Texts of the Web Development scroll showcase. Empty field = the default text (shown as placeholder). */

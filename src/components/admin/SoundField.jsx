@@ -59,7 +59,7 @@ export default function SoundField({ settings = {}, token, onChange }) {
 
     <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-pg-primary/10 bg-white p-3">
       <div className="min-w-0 flex-1 text-[11px]"><span className="font-semibold text-pg-ink">{url ? "Custom sound" : "Default click (built-in)"}</span>{url && <span className="mt-0.5 block truncate text-[10px] text-pg-muted">{url}</span>}</div>
-      <button type="button" onClick={test} className="inline-flex items-center gap-1.5 rounded-lg bg-pg-primary px-3 py-2 text-[11px] font-bold text-white transition hover:bg-pg-primary-dark"><Play size={13} fill="currentColor" />Test</button>
+      <button type="button" data-own-sound onClick={test} className="inline-flex items-center gap-1.5 rounded-lg bg-pg-primary px-3 py-2 text-[11px] font-bold text-white transition hover:bg-pg-primary-dark"><Play size={13} fill="currentColor" />Test</button>
       {url && <button type="button" onClick={() => { if (window.confirm("Delete this sound and go back to the default click?")) patch({ clickSound: { kind: "audio", source: "url", url: "" } }); }} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-[11px] font-bold text-[#b13d32] ring-1 ring-pg-primary/10 hover:ring-[#b13d32]"><Trash2 size={13} />Delete</button>}
     </div>
 

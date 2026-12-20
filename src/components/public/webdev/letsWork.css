@@ -1,4 +1,4 @@
-/* "Let's work together!" - see LetsWork.jsx. Pixelgenix blue stage (same blues as the featured showcase), white type, sky + gold accents. */
+/* "Let's work together!" - see LetsWork.jsx. Pixelgenix blue stage (same blues as the featured showcase), white type, sky + logo orange accents. */
 .lw-run {
   position: relative;
   z-index: 1;
@@ -11,9 +11,8 @@
   --shape-2: #356fd4;
   --shape-3: #77baff;
   --shape-4: #4a90ec;
-  --shape-5: #ffd534;
+  --shape-5: #ff692a;
   --shape-6: #44e6ff;
-  --gold: #ffd534;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   position: sticky;
   top: 0;
@@ -119,7 +118,7 @@
   left: 0;
   width: 100%;
   height: 0.048em;
-  background: var(--gold);
+  background: var(--shape-5);
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.42s var(--ease);

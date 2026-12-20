@@ -57,7 +57,7 @@
 
 
 /* ---------- hover preview: blurred tile + play button, and the bigger card (see PreviewCard in WebProjects.jsx) ---------- */
-.wp-tag-feat { background: linear-gradient(135deg, #ffd534, #ffb100); color: #3a2600; box-shadow: 0 4px 12px rgb(255 177 0 / .45); z-index: 2; }
+.wp-tag-feat { background: var(--pg-primary, #0b3d91); color: #fff; box-shadow: 0 4px 12px rgb(11 61 145 / .45); z-index: 2; }
 .wp-play { position: absolute; left: 50%; top: 50%; z-index: 3; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgb(var(--pg-accent-rgb)); box-shadow: 0 0 0 6px rgb(var(--pg-accent-rgb) / .28), 0 10px 26px rgb(0 0 0 / .4); opacity: 0; transform: translate(-50%, -50%) scale(.4); transition: opacity .25s, transform .4s cubic-bezier(.34, 1.56, .64, 1); pointer-events: none; }
 .wp-play svg { margin-left: 2px; }
 .wp-tile.is-previewing .wp-play { opacity: 1; transform: translate(-50%, -50%) scale(1); }
