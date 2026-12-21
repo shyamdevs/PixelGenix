@@ -1,4 +1,8 @@
 "use client";
+import VideoEditing from "../../public/cut/VideoEditing";
+import {cutSections,cutRows} from "../../public/cut/data";
+import GraphicDesign from "../../public/graphic/GraphicDesign";
+import { graphicSections, getRows } from "../../public/graphic/data";
 import Automation from "../../public/automation/Automation";
 import { sections } from "../../public/automation/automationData";
 import { useEffect, useState } from "react";
@@ -11,6 +15,11 @@ import { WEB_TYPES, projectsOfType, withFeatured } from "../../public/webdev/web
 
 // Built-in public content stays outside design.sections so saving never duplicates it.
 export function managedLayers(kind, content = {}) {
+  if (kind === "editing") return cutSections.filter(([, , field])=>!field || cutRows(content,field).length);
+  if (kind === "graphic") {
+    const groups = {services:"gdServices",industries:"gdIndustries",tools:"gdTools"};
+    return graphicSections.filter(([id])=>!groups[id] || getRows(content,groups[id]).some(row=>row.title));
+  }
   if (kind === "automation") return sections;
   const categories = [["it", "IT courses"], ["non-it", "Non-IT courses"]];
   if (kind === "courses") return [...categories, ["classes", "Classes"]];
@@ -99,6 +108,8 @@ function WebPreview({ content }) {
 }
 
 export default function ManagedPreview({ kind, content }) {
+  if (kind === "editing") return <VideoEditing preview content={content}/>;
+  if (kind === "graphic") return <GraphicDesign preview content={content}/>;
   if (kind === "automation") return <Automation preview content={content}/>;
   if (kind === "webdev") return <WebPreview content={content} />;
   if (["courses","it","non-it"].includes(kind)) return <Catalogue key={kind} kind={kind} />;

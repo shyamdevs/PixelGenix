@@ -25,7 +25,10 @@ import { lists } from "../public/automation/automationData";
 import CourseManager from "./CourseManager";
 import ReviewsManager from "./ReviewsManager";
 import ContactTopicsManager from "./ContactTopicsManager";
-import { isAutomationKind, courseCategoryOf, isAboutKind, isBlogKind, isContactKind, isFreelancerKind, isProjectsKind, isTemplateKind, isVideosKind, isWebDevKind } from "../public/pageKinds";
+import { graphicTabs } from "../public/graphic/data";
+import CutManager from "./CutManager";
+import {cutTabs} from "../public/cut/data";
+import { isEditingKind, isGraphicKind, isAutomationKind, courseCategoryOf, isAboutKind, isBlogKind, isContactKind, isFreelancerKind, isProjectsKind, isTemplateKind, isVideosKind, isWebDevKind } from "../public/pageKinds";
 import { isGalleryPage as detectGallery } from "../public/galleryConfig";
 import DigitalMarketingServicesEditor from "./DigitalMarketingServicesEditor";
 const field = "mt-1.5 w-full rounded-xl border border-pg-primary/15 bg-white px-3.5 py-3 text-xs text-pg-primary outline-none transition duration-200 focus:border-pg-secondary focus:ring-4 focus:ring-pg-secondary/10";
@@ -45,7 +48,10 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
   const isWebDevPage = !isDigitalMarketingPage && !isGalleryPage && !isBlogPage && !isTemplatePage && !isVideosPage && !isFreelancerPage && !isProjectsPage && !isAboutPage && !isContactPage && isWebDevKind(item.id, item.slug, item.label);
   const courseCategory = courseCategoryOf(item.id, item.slug, item.label);
   const isAI = isAutomationKind(item.id, item.slug, item.label);
-  const pageKind = isAI ? "automation" : item.slug === "courses" ? "courses" : courseCategory ? courseCategory : isWebDevPage ? "webdev" : isGalleryPage ? "gallery" : isBlogPage ? "blog" : isTemplatePage ? "template" : isVideosPage ? "video" : isFreelancerPage ? "freelancer" : isProjectsPage ? "projects" : isAboutPage ? "about" : isContactPage ? "contact" : "";
+  const isGraphic = isGraphicKind(item.id,item.slug,item.label);
+  const editing = isEditingKind(item.id,item.slug,item.label);
+  const tabs = editing ? cutTabs : isGraphic ? graphicTabs : lists;
+  const pageKind = editing ? "editing" : isGraphic ? "graphic" : isAI ? "automation" : item.slug === "courses" ? "courses" : courseCategory ? courseCategory : isWebDevPage ? "webdev" : isGalleryPage ? "gallery" : isBlogPage ? "blog" : isTemplatePage ? "template" : isVideosPage ? "video" : isFreelancerPage ? "freelancer" : isProjectsPage ? "projects" : isAboutPage ? "about" : isContactPage ? "contact" : "";
   const [mode, setMode] = useState(item.slug === "courses" ? "classes" : courseCategory ? "courses" : isGalleryPage ? "gallery" : isBlogPage ? "blogs" : isTemplatePage ? "templates" : isVideosPage ? "videos" : isFreelancerPage ? "freelancers" : isProjectsPage ? "projectitems" : isAboutPage ? "team" : isContactPage ? "topics" : "studio");
   const tab = id => `rounded-lg px-4 py-2 text-[11px] font-bold transition ${mode === id ? "bg-white text-pg-primary shadow-sm" : "text-pg-muted"}`;
   return <div className="space-y-6 animate-[adminContentIn_.5s_ease-out_both] motion-reduce:animate-none">
@@ -54,7 +60,7 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
     <section className="rounded-2xl border border-pg-primary/10 bg-white p-4 shadow-[0_8px_30px_rgba(11,61,145,.035)] sm:p-6"><p className="font-mono text-[9px] font-bold tracking-[1.4px] text-pg-secondary-ink">PAGE SETTINGS</p><div className="mt-3 grid gap-4 sm:grid-cols-2"><label className="text-[11px] font-semibold text-pg-ink">Menu name<input value={item.label || ""} onChange={event => onMetaChange({ label: event.target.value })} className={field} /></label><label className="text-[11px] font-semibold text-pg-ink">URL slug<input value={item.slug || ""} onChange={event => onMetaChange({ slug: event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })} className={field} /></label></div>
       {!isSubmenu && <label className="mt-4 block text-[11px] font-semibold text-pg-ink">Menu behavior<select value={item.type || "dropdown"} onChange={event => onMetaChange({ type: event.target.value })} className={field}><option value="dropdown">Dropdown menu + page overview</option><option value="link">Direct page link</option></select></label>}</section>
     <div className="inline-flex flex-wrap rounded-xl bg-pg-bg p-1">
-      {isAI && Object.entries(lists).map(([key,label]) => <button type="button" key={key} className={tab(key)} onClick={()=>setMode(key)}>{label}</button>)}
+      {(editing || isAI || isGraphic) && Object.entries(tabs).map(([key,label]) => <button type="button" key={key} className={tab(key)} onClick={()=>setMode(key)}>{label}</button>)}
       {isAboutPage && <button onClick={() => setMode("founder")} className={tab("founder")}>Founders</button>}
       {isAboutPage && <button onClick={() => setMode("team")} className={tab("team")}>Team members</button>}
       {isAboutPage && <button onClick={() => setMode("story")} className={tab("story")}>Our story</button>}
@@ -79,7 +85,7 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
         : <button onClick={() => setMode("forms")} className={tab("forms")}>Form builder (classic)</button>}
       <button onClick={() => setMode("import")} className={tab("import")}>Import (image + design.md)</button>
     </div>
-    {isAI && lists[mode] ? <AutomationManager key={mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange} />
+    {editing && cutTabs[mode] ? <CutManager key={item.id+mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange}/> : (isAI || isGraphic) && tabs[mode] ? <AutomationManager key={mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange} />
       : mode === "webprojects" && isWebDevPage ? <WebProjectsManager projects={item.pageContent?.webProjects || []} token={token} onChange={onContentChange} />
       : mode === "featured" && isWebDevPage ? <FeaturedProjectsManager settings={item.pageContent?.featuredSettings || {}} projects={item.pageContent?.featuredProjects || []} token={token} onChange={onContentChange} />
       : mode === "topics" && isContactPage ? <ContactTopicsManager items={item.pageContent?.contactTopics || []} onChange={contactTopics => onContentChange({ contactTopics })} />

@@ -1,0 +1,893 @@
+.ve {
+  --paper: var(--pg-bg-soft, #f1f9ff);
+  --ink: var(--pg-primary, #103e87);
+  --surface: var(--pg-surface, white);
+  --muted: #446081;
+  --edge: var(--pg-border, #cedfed);
+  --accent: var(--pg-secondary-ink, #1d70bb);
+  --hot: #ff773f;
+  overflow: clip;
+  font-family: "DM Sans", sans-serif;
+  overflow-wrap: anywhere;
+}
+html[data-theme="dark"] .ve,
+.ve :is(.ve-portfolio, .ve-mix, .ve-contact) {
+  --paper: #071329;
+  --ink: #f2f7ff;
+  --surface: #0e2345;
+  --muted: #b7cce8;
+  --edge: #233c60;
+  --accent: #67c8ff;
+}
+.ve * {
+  box-sizing: border-box;
+}
+.ve section {
+  background: var(--paper);
+  color: var(--ink);
+  padding: clamp(64px, 7vw, 112px) 0;
+  position: relative;
+}
+.ve .ve-width {
+  width: min(89%, 1260px);
+  margin: auto;
+}
+.ve h2,
+.ve h3,
+.ve p,
+.ve ol {
+  margin: 0;
+  padding: 0;
+}
+.ve h2,
+.ve h3 {
+  font:
+    800 clamp(34px, 4.45vw, 68px)/1.06 Manrope,
+    sans-serif;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.ve h3 {
+  font-size: clamp(19px, 1.7vw, 27px);
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+.ve em {
+  font-style: normal;
+  color: var(--accent);
+}
+.ve header {
+  margin: 0 auto clamp(28px, 3.3vw, 55px);
+  text-align: center;
+}
+.ve header small,
+.ve small {
+  display: block;
+  font:
+    500 11px/1.5 "DM Mono",
+    monospace;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 16px;
+}
+.ve header small i {
+  display: inline-block;
+  margin-right: 10px;
+  width: 9px;
+  height: 9px;
+  border-radius: 100%;
+  background: var(--hot);
+}
+.ve p {
+  font:
+    400 clamp(15px, 1.16vw, 17px)/1.6 "DM Sans",
+    sans-serif;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.ve button,
+.ve a {
+  color: inherit;
+  font: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: none;
+}
+.ve :focus-visible {
+  outline: 3px solid #ff7744;
+  outline-offset: 3px;
+}
+.ve button:disabled {
+  cursor: default;
+}
+.ve img,
+.ve video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ve .ve-monitor {
+  padding: clamp(42px, 5vw, 80px) 0;
+  background: radial-gradient(ellipse at bottom, #379aff23, transparent 74%), var(--paper);
+}
+.ve :is(.ve-monitor, .ve-portfolio, .ve-contact) em {
+  display: block;
+}
+.ve-console {
+  max-width: min(1080px, 120svh);
+  border: 1px solid #254065;
+  margin: auto;
+  background: #091731;
+  color: white;
+  padding: 10px;
+  border-radius: 22px;
+  box-shadow: 0 30px 68px #0a336828;
+}
+.ve-screen {
+  position: relative;
+  aspect-ratio: 2.25;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+  isolation: isolate;
+}
+.ve-raw {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--split);
+  backdrop-filter: grayscale(0.9) contrast(0.56) brightness(1.25);
+  -webkit-backdrop-filter: grayscale(0.9) contrast(0.56) brightness(1.25);
+}
+.ve-screen span {
+  position: absolute;
+  left: 4%;
+  top: 9%;
+  background: #071023ba;
+  color: #fff;
+  border-radius: 5px;
+  font:
+    500 11px "DM Mono",
+    monospace;
+  letter-spacing: 0.1em;
+  padding: 6px 12px;
+}
+.ve-screen span + span {
+  right: 4%;
+  left: auto;
+}
+.ve-screen i {
+  position: absolute;
+  top: 0;
+  left: var(--split);
+  height: 100%;
+  width: 2px;
+  background: white;
+  display: grid;
+  place-content: center;
+}
+.ve-screen svg,
+.ve-wall i,
+.ve dialog button {
+  background: white;
+  border-radius: 50%;
+  color: #102343;
+  width: 46px;
+  height: 46px;
+  padding: 10px;
+  box-shadow: 0 4px 16px #0003;
+}
+.ve-screen input {
+  position: absolute;
+  appearance: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: ew-resize;
+  opacity: 0;
+  margin: 0;
+  touch-action: pan-y;
+}
+.ve-screen:focus-within {
+  box-shadow: 0 0 0 3px var(--hot);
+}
+.ve-clock {
+  position: absolute;
+  bottom: 0;
+  height: 4px;
+  background: var(--hot);
+  width: 100%;
+  transform-origin: left;
+  transform: scaleX(var(--time, 0));
+  pointer-events: none;
+}
+.ve-controls,
+.ve-controls div,
+.ve-controls button,
+.ve-contact a,
+.ve-filter,
+.ve summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.ve-controls {
+  padding: 14px 6px 4px;
+  flex-wrap: wrap;
+}
+.ve-controls div + div {
+  margin-left: auto;
+}
+.ve-controls button,
+.ve-filter button {
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 9px;
+  color: #c9d7ef;
+  background: #162a49;
+}
+.ve-controls svg {
+  width: 17px;
+  height: 17px;
+}
+.ve-controls button:first-child[aria-label="Play demo"],
+.ve-controls button[aria-pressed="true"],
+.ve-filter button[aria-pressed="true"] {
+  background: #82d5ff;
+  color: #08172d;
+}
+.ve-controls button:hover,
+.ve-filter button:hover {
+  box-shadow: inset 0 0 0 1px #a8ddff;
+}
+.ve-console p {
+  color: #b6cbe4;
+  text-align: center;
+  font-size: 12px;
+  padding: 0 10px 7px;
+}
+.ve .ve-services,
+.ve .ve-industries,
+.ve .ve-faq {
+  background: var(--surface);
+}
+.ve-deck,
+.ve-sectors,
+.ve-dock,
+.ve-wall {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(13px, 1.8vw, 28px);
+}
+.ve-card {
+  grid-column: span 2;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  overflow: hidden;
+  padding: clamp(19px, 2vw, 29px);
+  --c: #66dbff;
+  --d: #143d93;
+}
+.ve-card:nth-child(5n + 1),
+.ve-card:nth-child(5n + 2) {
+  grid-column: span 3;
+}
+.ve-card:nth-child(5n + 2) {
+  --c: #ff9d5d;
+  --d: #472146;
+}
+.ve-card:nth-child(5n + 3) {
+  --c: #90facb;
+  --d: #055566;
+}
+.ve-card:nth-child(5n + 4) {
+  --c: #e6b6ff;
+  --d: #4416a9;
+}
+.ve-card:nth-child(5n) {
+  --c: #ffe082;
+  --d: #ce4614;
+}
+.ve-card > div {
+  height: clamp(126px, 12vw, 182px);
+  border-radius: 11px;
+  overflow: hidden;
+  position: relative;
+  background: radial-gradient(ellipse at 60% 120%, var(--d), #071537);
+  margin-bottom: 22px;
+}
+.ve-card small {
+  position: absolute;
+  top: 12px;
+  left: 15px;
+  color: white;
+  background: #02091580;
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+.ve-signal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15%;
+  height: 100%;
+  transition: scale 0.65s;
+}
+.ve-signal i {
+  width: 1.55%;
+  border-radius: 8px;
+  height: calc(78% * var(--amp));
+  background: linear-gradient(var(--c), var(--d));
+  transform: scaleY(0.65);
+}
+.ve-live .ve-in .ve-signal i {
+  animation: veBeat 1.15s ease-in-out calc(-0.14s * var(--n)) infinite alternate;
+}
+.ve-s1 i {
+  height: 56%;
+  border-radius: 1px;
+  rotate: 24deg;
+}
+.ve-s2 i {
+  position: absolute;
+  border: 2px solid var(--c);
+  background: none;
+  width: 21%;
+  height: 51%;
+  rotate: calc(var(--n) * 6deg);
+  opacity: 0.56;
+}
+.ve-s3 i {
+  height: 43%;
+  border-radius: 100%;
+  width: 2.7%;
+  margin: 0 -0.45%;
+  rotate: -30deg;
+}
+.ve-s4 i {
+  height: 75%;
+  background: hsl(calc(9deg * var(--n)), 90%, 62%);
+  width: 2%;
+  rotate: 12deg;
+}
+.ve-card:hover .ve-signal {
+  scale: 1.24;
+}
+@keyframes veBeat {
+  to {
+    transform: scaleY(1.15) translateY(-8%);
+  }
+}
+.ve .ve-portfolio {
+  background: linear-gradient(#081631, #071329);
+}
+.ve-filter {
+  flex-wrap: wrap;
+  margin-bottom: 34px;
+}
+.ve-filter button {
+  border-radius: 36px;
+  padding: 12px 18px;
+}
+.ve-wall button {
+  grid-column: span 2;
+  text-align: left;
+  min-width: 0;
+  animation: vePanel 0.6s calc(0.075s * var(--n)) backwards;
+}
+.ve-wall button:nth-child(5n + 1),
+.ve-wall button:nth-child(5n + 2) {
+  grid-column: span 3;
+}
+.ve-wall button:only-child {
+  grid-column: 2/6;
+}
+.ve-wall button > div {
+  position: relative;
+  aspect-ratio: 16/9;
+  background: #020b1a;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.ve-wall i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  transition: 0.4s;
+}
+.ve-wall button:hover i {
+  scale: 1.24;
+  background: var(--hot);
+  color: #fff;
+}
+.ve-wall button > div:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, #ffffff38, transparent 65%);
+  translate: -100%;
+  transition: 0.72s;
+}
+.ve-wall button:hover > div:after {
+  translate: 100%;
+}
+.ve-wall small {
+  margin: 18px 0 6px;
+}
+.ve .ve-empty {
+  text-align: center;
+  color: var(--accent);
+}
+.ve dialog {
+  position: fixed;
+  margin: auto;
+  background: #081931;
+  border: 1px solid #2b4770;
+  color: white;
+  border-radius: 18px;
+  width: min(94%, 960px);
+  padding: 0;
+  overscroll-behavior: contain;
+}
+.ve dialog::backdrop {
+  background: #02091bdd;
+  backdrop-filter: blur(10px);
+}
+.ve dialog > div {
+  padding: 18px;
+}
+.ve dialog video {
+  max-height: 66svh;
+  background: black;
+  margin-bottom: 18px;
+}
+.ve dialog button {
+  display: grid;
+  place-items: center;
+  margin: 0 0 12px auto;
+  width: 38px;
+  height: 38px;
+  padding: 5px;
+}
+.ve-mix .ve-width,
+.ve-process .ve-width,
+.ve-faq .ve-width {
+  display: grid;
+  grid-template-columns: 40% 53%;
+  gap: 7%;
+  align-items: start;
+}
+.ve :is(.ve-process, .ve-mix, .ve-faq) header {
+  position: sticky;
+  top: 26svh;
+  text-align: left;
+}
+.ve ol {
+  list-style: none;
+}
+.ve-mix ol {
+  background: repeating-linear-gradient(90deg, transparent 0 9.8%, #7bbcff19 9.8% 10%);
+  padding-top: 16px;
+  border-top: 1px solid #4981bf;
+}
+.ve-mix li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-weight: 700;
+  font-size: clamp(14px, 1.3vw, 20px);
+  margin: 9px 0;
+  --clip: #145598;
+}
+.ve-mix li:nth-child(even) {
+  --clip: #6340b0;
+}
+.ve-mix li:nth-child(3n) {
+  --clip: #08675e;
+}
+.ve-mix li b {
+  font: 13px monospace;
+  color: #addbff;
+}
+.ve-mix li span {
+  width: 92%;
+  border-radius: 7px;
+  background: var(--clip);
+  padding: 19px 14px;
+  border-left: 4px solid #88ddff;
+  clip-path: inset(0 calc((1 - var(--v, 1)) * 100%) 0 0);
+}
+.ve-mix li:nth-child(even) span {
+  margin-left: 8%;
+}
+.ve-dock article {
+  text-align: center;
+}
+.ve-dock img {
+  height: 80px;
+  width: 80px;
+  padding: 15px;
+  background: white;
+  box-shadow: 0 15px 33px #0b376c16;
+  border-radius: 23px;
+  margin: 0 auto 25px;
+  transition: 0.4s;
+}
+.ve-dock article:hover img {
+  transform: translateY(-12px) rotate(-7deg);
+}
+.ve-dock h3 {
+  font-size: 19px;
+}
+.ve-sectors {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ve-sector {
+  border-top: 2px solid var(--edge);
+  padding: 22px 0;
+  transition: border-color 0.4s;
+}
+.ve-sector:hover {
+  border-color: var(--hot);
+}
+.ve-sector img {
+  height: 95px;
+  margin-bottom: 16px;
+}
+.ve-track li {
+  position: relative;
+  border-left: 2px solid var(--edge);
+  padding: 14px 0 45px 36px;
+}
+.ve-track li:before,
+.ve-track li:after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  width: 2px;
+  height: 100%;
+  background: var(--hot);
+  top: 0;
+  transform-origin: top;
+  transform: scaleY(var(--v, 1));
+}
+.ve-track li:after {
+  width: 14px;
+  height: 14px;
+  border-radius: 100%;
+  left: -8px;
+  top: 15px;
+  box-shadow: 0 0 0 6px #ff773f25;
+  transform: scale(var(--v, 1));
+}
+.ve-track li h3 {
+  translate: calc((1 - var(--v, 1)) * 34px);
+  opacity: calc(0.38 + 0.62 * var(--v, 1));
+}
+.ve details {
+  border-bottom: 1px solid var(--edge);
+}
+.ve summary {
+  justify-content: space-between;
+  padding: 24px 0;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 700;
+  list-style: none;
+}
+.ve summary svg {
+  flex: none;
+  transition: 0.4s;
+}
+.ve details[open] svg {
+  rotate: 45deg;
+  color: var(--hot);
+}
+.ve details p {
+  padding-bottom: 20px;
+  animation: vePanel 0.45s;
+}
+.ve .ve-contact {
+  text-align: center;
+  background: radial-gradient(ellipse at 50% 140%, #1675c9, #0b3071 55%, #071329);
+  padding: clamp(105px, 10vw, 158px) 0;
+  overflow: hidden;
+}
+.ve-contact:before,
+.ve-contact:after {
+  position: absolute;
+  content: "";
+  height: 23px;
+  left: -30%;
+  right: -30%;
+  top: 20px;
+  background: repeating-linear-gradient(90deg, #a2daff52 0 27px, transparent 27px 43px);
+  translate: calc(var(--v, 1) * 12%);
+}
+.ve-contact:after {
+  top: auto;
+  bottom: 20px;
+  translate: calc(var(--v, 1) * -12%);
+}
+.ve-contact p {
+  max-width: 620px;
+  margin: 0 auto 30px;
+  color: white;
+}
+.ve-contact a {
+  display: inline-flex;
+  background: white;
+  color: #0b3d91;
+  font-weight: 800;
+  padding: 15px 24px;
+  border-radius: 40px;
+  transition: 0.3s;
+}
+.ve-contact a:hover {
+  translate: 0 -5px;
+}
+.ve-live .ve-in header h2 {
+  animation: veIris 0.92s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ve-live .ve-in:is(.ve-card, .ve-sector, .ve-dock article) {
+  animation: vePanel 0.7s calc(0.085s * var(--n)) backwards;
+}
+.ve-live .ve-monitor.ve-in .ve-console {
+  animation: veIris 1s 0.12s backwards;
+}
+@keyframes veIris {
+  from {
+    clip-path: inset(48% 20%);
+    opacity: 0.2;
+  }
+  to {
+    clip-path: inset(-20%);
+    opacity: 1;
+  }
+}
+@keyframes vePanel {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(.94) rotateX(-19deg);
+  }
+}
+.ve-preview header {
+  position: relative !important;
+  top: auto !important;
+}
+@media (max-width: 1060px) {
+  .ve-dock {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 36px;
+  }
+  .ve-sectors {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ve-controls div + div {
+    margin: 0;
+  }
+  .ve-wall button,
+  .ve-card {
+    grid-column: span 3;
+  }
+}
+@media (max-width: 760px) {
+  .ve .ve-width {
+    width: 90%;
+  }
+  .ve-mix .ve-width,
+  .ve-process .ve-width,
+  .ve-faq .ve-width {
+    display: block;
+  }
+  .ve :is(.ve-process, .ve-mix, .ve-faq) header {
+    position: relative;
+    top: auto;
+  }
+  .ve h2 {
+    font-size: clamp(29px, 6.4vw, 40px);
+  }
+  .ve-console {
+    max-width: 100%;
+    padding: 6px;
+  }
+  .ve-controls {
+    gap: 5px;
+    padding: 10px 0 0;
+  }
+  .ve-controls div {
+    gap: 3px;
+  }
+  .ve-controls button,
+  .ve-filter button {
+    font-size: 11px;
+    padding: 8px 6px;
+  }
+  .ve-screen span {
+    font-size: 9px;
+    padding: 3px 5px;
+  }
+  .ve-screen svg {
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+  }
+  .ve-filter {
+    gap: 6px;
+  }
+  .ve-filter button {
+    padding: 9px 12px;
+  }
+  .ve-track {
+    margin-left: 8px !important;
+  }
+}
+@media (max-width: 590px) {
+  .ve-dock {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .ve-deck,
+  .ve-sectors,
+  .ve-wall {
+    grid-template-columns: 1fr;
+  }
+  .ve-card,
+  .ve-wall button,
+  .ve-wall button:only-child,
+  .ve-wall button:nth-child(n),
+  .ve-card:nth-child(n) {
+    grid-column: auto;
+  }
+  .ve-dock h3 {
+    font-size: 16px;
+  }
+  .ve-sector {
+    padding: 16px 0;
+  }
+  .ve-console p {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ve * {
+    animation: none !important;
+    transition: none !important;
+    --v: 1 !important;
+  }
+}
+.ve-mix li b {
+  white-space: nowrap;
+  flex: none;
+}
+.ve-mix li span {
+  flex: 1;
+  min-width: 0;
+}
+.ve-track li h3 {
+  translate: 0 calc((1 - var(--v, 1)) * 18px);
+}
+.ve-card {
+  min-width: 0;
+}
+.ve-signal svg {
+  position: absolute;
+  z-index: 1;
+  color: white;
+  width: 62px;
+  height: 62px;
+  padding: 15px;
+  backdrop-filter: blur(14px);
+  background: #081c429c;
+  border: 1px solid #ffffff53;
+  border-radius: 20px;
+  stroke-width: 1.6;
+  transition: rotate 0.5s;
+}
+.ve-card:hover svg {
+  rotate: -9deg;
+}
+.ve-s5 i,
+.ve-s6 i {
+  position: absolute;
+  width: 26%;
+  height: 58%;
+  rotate: calc(6.43deg * var(--n));
+  background: none;
+  border: 1px solid var(--c);
+  border-radius: 100%;
+}
+.ve-s6 i {
+  border-radius: 6%;
+  width: 20%;
+  height: 65%;
+  rotate: calc(3.4deg * var(--n));
+}
+.ve-s7 i {
+  height: 60%;
+  background: hsl(calc(13deg * var(--n)), 90%, 63%);
+  width: 2.4%;
+  border-radius: 2px;
+}
+.ve-s9 i {
+  width: 2.1%;
+  height: 54%;
+  rotate: -18deg;
+  background: linear-gradient(90deg, var(--d), var(--c));
+}
+.ve-live .ve-in .ve-s5 i,
+.ve-live .ve-in .ve-s6 i {
+  animation: veWhirl 14s linear infinite;
+}
+@keyframes veWhirl {
+  to {
+    transform: scaleY(0.65) rotate(1turn);
+  }
+}
+.ve-live .ve-portfolio.ve-in .ve-wall button {
+  animation: vePanel 0.9s calc(0.08s * var(--n)) backwards;
+}
+.ve-live .ve-card:not(.ve-in) .ve-signal i {
+  animation: none;
+}
+.ve-live .ve-mix ol {
+  position: relative;
+}
+.ve-live .ve-mix ol:after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 calc(100% * var(--v, 0));
+  width: 2px;
+  background: linear-gradient(var(--hot), transparent);
+  pointer-events: none;
+}
+.ve-live .ve-mix ol:before {
+  content: "";
+  position: absolute;
+  left: calc(100% * var(--v, 0));
+  translate: -50% -50%;
+  border: 7px solid transparent;
+  border-top: 12px solid var(--hot);
+}
+.ve-live .ve-mix ol {
+  width: 97%;
+}
+@media (min-width: 761px) and (max-height: 780px) {
+  .ve .ve-monitor {
+    padding: 32px 0;
+  }
+  .ve-monitor header {
+    margin-bottom: 20px;
+  }
+  .ve-monitor h2 {
+    font-size: min(4vw, 7svh);
+  }
+  .ve-monitor header small {
+    margin-bottom: 8px;
+  }
+  .ve-console {
+    max-width: min(1050px, 118svh);
+  }
+  .ve-controls button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .ve-console p {
+    margin: 5px 0 0;
+    padding-bottom: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ve * {
+    animation: none !important;
+  }
+}
+.ve summary { padding-right: 7px; }

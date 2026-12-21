@@ -31,3 +31,7 @@ export function pageKindOf(...parts) {
 export const isWebDevKind = (...parts) => parts.some(part => /^(web|website)(development|dev)$/.test(squash(part)));
 
 export const isAutomationKind = (...parts) => parts.some(part => /^aiautomations?(services?|page)?$/.test(squash(part)));
+
+export const isGraphicKind = (...parts) => parts.some(part => /^graphics?design(ing|s)?(services?|page)?$/.test(squash(part)));
+
+export const isEditingKind = (...parts) => parts.some(part => /^(post(and)?)?videos?editing(services?|page)?$/.test(squash(part)));
