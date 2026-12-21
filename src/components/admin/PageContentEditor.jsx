@@ -26,6 +26,7 @@ import CourseManager from "./CourseManager";
 import ReviewsManager from "./ReviewsManager";
 import ContactTopicsManager from "./ContactTopicsManager";
 import { graphicTabs } from "../public/graphic/data";
+import ComparisonEditor from "./ComparisonEditor";
 import CutManager from "./CutManager";
 import {cutTabs} from "../public/cut/data";
 import { isEditingKind, isGraphicKind, isAutomationKind, courseCategoryOf, isAboutKind, isBlogKind, isContactKind, isFreelancerKind, isProjectsKind, isTemplateKind, isVideosKind, isWebDevKind } from "../public/pageKinds";
@@ -60,6 +61,7 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
     <section className="rounded-2xl border border-pg-primary/10 bg-white p-4 shadow-[0_8px_30px_rgba(11,61,145,.035)] sm:p-6"><p className="font-mono text-[9px] font-bold tracking-[1.4px] text-pg-secondary-ink">PAGE SETTINGS</p><div className="mt-3 grid gap-4 sm:grid-cols-2"><label className="text-[11px] font-semibold text-pg-ink">Menu name<input value={item.label || ""} onChange={event => onMetaChange({ label: event.target.value })} className={field} /></label><label className="text-[11px] font-semibold text-pg-ink">URL slug<input value={item.slug || ""} onChange={event => onMetaChange({ slug: event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })} className={field} /></label></div>
       {!isSubmenu && <label className="mt-4 block text-[11px] font-semibold text-pg-ink">Menu behavior<select value={item.type || "dropdown"} onChange={event => onMetaChange({ type: event.target.value })} className={field}><option value="dropdown">Dropdown menu + page overview</option><option value="link">Direct page link</option></select></label>}</section>
     <div className="inline-flex flex-wrap rounded-xl bg-pg-bg p-1">
+      {editing && <button type="button" className={tab("comparison")} onClick={()=>setMode("comparison")}>Before & After</button>}
       {(editing || isAI || isGraphic) && Object.entries(tabs).map(([key,label]) => <button type="button" key={key} className={tab(key)} onClick={()=>setMode(key)}>{label}</button>)}
       {isAboutPage && <button onClick={() => setMode("founder")} className={tab("founder")}>Founders</button>}
       {isAboutPage && <button onClick={() => setMode("team")} className={tab("team")}>Team members</button>}
@@ -85,7 +87,7 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
         : <button onClick={() => setMode("forms")} className={tab("forms")}>Form builder (classic)</button>}
       <button onClick={() => setMode("import")} className={tab("import")}>Import (image + design.md)</button>
     </div>
-    {editing && cutTabs[mode] ? <CutManager key={item.id+mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange}/> : (isAI || isGraphic) && tabs[mode] ? <AutomationManager key={mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange} />
+    {editing && mode==="comparison" ? <ComparisonEditor key={item.id} pair={item.pageContent?.cutPair} token={token} onChange={onContentChange}/> : editing && cutTabs[mode] ? <CutManager key={item.id+mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange}/> : (isAI || isGraphic) && tabs[mode] ? <AutomationManager key={mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange} />
       : mode === "webprojects" && isWebDevPage ? <WebProjectsManager projects={item.pageContent?.webProjects || []} token={token} onChange={onContentChange} />
       : mode === "featured" && isWebDevPage ? <FeaturedProjectsManager settings={item.pageContent?.featuredSettings || {}} projects={item.pageContent?.featuredProjects || []} token={token} onChange={onContentChange} />
       : mode === "topics" && isContactPage ? <ContactTopicsManager items={item.pageContent?.contactTopics || []} onChange={contactTopics => onContentChange({ contactTopics })} />

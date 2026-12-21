@@ -1,0 +1,93 @@
+.ve-process .fx-dial {
+  margin: clamp(20px, 4svh, 48px) auto 0 0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: min(31svh, 275px);
+  aspect-ratio: 1;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    var(--ink) 0deg 0.5deg,
+    transparent 0.5deg 6deg
+  );
+}
+.ve-process .fx-dial:before,
+.ve-process .fx-dial:after {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    var(--hot) calc(360deg * var(--turn, 0)),
+    var(--edge) 0
+  );
+  z-index: -1;
+}
+.ve-process .fx-dial:after {
+  inset: 8%;
+  background:
+    linear-gradient(
+      90deg,
+      transparent 49.7%,
+      var(--edge) 50% 50.3%,
+      transparent 50.3%
+    ),
+    linear-gradient(
+      transparent 49.7%,
+      var(--edge) 50% 50.3%,
+      transparent 50.3%
+    ),
+    var(--surface);
+}
+.ve-process .fx-dial strong {
+  font: 800 min(14svh, 110px)/1 Manrope;
+  color: var(--ink);
+}
+.ve .ve-process header {
+  top: 19svh;
+}
+.ve .ve-process .ve-track li {
+  padding-top: 12px;
+  min-height: clamp(200px, 34svh, 370px);
+}
+.ve .ve-process .ve-track li h3 {
+  font-size: clamp(24px, 2.7vw, 42px);
+  transition: color 0.3s;
+}
+.ve .ve-process .ve-track li[data-now] h3 {
+  color: var(--accent);
+}
+@media (max-width: 760px) {
+  .ve-process .fx-dial {
+    display: none;
+  }
+  .ve .ve-process header {
+    top: auto;
+  }
+  .ve .ve-process .ve-track li {
+    min-height: 180px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ve-live .ve-process .ve-track li > p {
+    clip-path: inset(0 calc(100% * (1 - var(--enter, 1))) 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ve-process .fx-dial {
+    display: none;
+  }
+  .ve .ve-process .ve-track li {
+    min-height: auto;
+  }
+}
+.ve.ve-preview .ve-process .ve-track li {
+  min-height: 165px;
+}
+.ve.ve-preview .ve-process .fx-dial {
+  display: none;
+}

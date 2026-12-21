@@ -12,154 +12,15 @@ import {
   Mic,
   MonitorPlay,
   Play,
-  Pause,
-  Volume2,
-  VolumeX,
   ArrowUpRight,
   X,
   Plus,
-  ChevronsLeftRight,
 } from "lucide-react";
 import { cutSections, cutRows, categories, logo, capabilities, processSteps, faq } from "./data";
 import "./cut.css";
+import EditingProcessDial from "./EditingProcessDial";
 
-function Monitor({ preview }) {
-  const video = useRef(null),
-    sound = useRef(null),
-    [split, setSplit] = useState(44),
-    [playing, play] = useState(false),
-    [mode, setMode] = useState(0),
-    [error, fail] = useState(false);
-  useEffect(() => {
-    if (preview) return;
-    const v = video.current;
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) v.pause();
-    });
-    io.observe(v);
-    return () => {
-      io.disconnect();
-      sound.current?.ctx.close();
-    };
-  }, [preview]);
-  function start() {
-    video.current.play().catch((e) => {
-      if (e.name !== "AbortError") fail(true);
-    });
-  }
-  async function audio(next) {
-    const v = video.current;
-    try {
-      if (next && !sound.current && window.AudioContext) {
-        const ctx = new AudioContext(),
-          filter = ctx.createBiquadFilter();
-        ctx.createMediaElementSource(v).connect(filter).connect(ctx.destination);
-        sound.current = { ctx, filter };
-      }
-      if (next && sound.current) {
-        const { ctx, filter } = sound.current;
-        await ctx.resume();
-        filter.frequency.setTargetAtTime(next === 1 ? 137 : 19000, ctx.currentTime, 0.02);
-      }
-      v.muted = !next;
-      setMode(next);
-      if (next) start();
-    } catch {
-      fail(true);
-    }
-  }
-  return (
-    <div className="ve-console">
-      <div className="ve-screen" style={{ "--split": split + "%" }}>
-        {preview ? (
-          <img src="/cut/tide.webp" alt="Color grading demo" />
-        ) : (
-          <video
-            loop
-            ref={video}
-            poster="/cut/tide.webp"
-            playsInline
-            muted={!mode}
-            preload="none"
-            onTimeUpdate={(e) => e.target.parentElement.style.setProperty("--time", e.target.currentTime / 8)}
-            onPlay={() => play(true)}
-            onPause={() => play(false)}
-          >
-            <source src="/cut/tide.webm" type="video/webm" />
-            <source src="/cut/tide.mp4" type="video/mp4" />
-          </video>
-        )}
-        <div className="ve-raw" />
-        <span hidden={split < 18}>RAW</span>
-        <span hidden={split > 76}>FINAL CUT</span>
-        <i>
-          <ChevronsLeftRight />
-        </i>
-        <input
-          type="range"
-          aria-label="Raw footage coverage"
-          min="0"
-          max="100"
-          value={split}
-          disabled={preview}
-          onChange={(e) => setSplit(+e.target.value)}
-        />
-        <div className="ve-clock" />
-      </div>
-      <div className="ve-controls">
-        <button
-          disabled={preview}
-          aria-label={playing ? "Pause demo" : "Play demo"}
-          onClick={() => (playing ? video.current.pause() : start())}
-        >
-          {playing ? <Pause /> : <Play fill="currentColor" />}
-        </button>
-        <div>
-          {["Raw footage", "Color correction", "Final edit"].map((label, i) => (
-            <button
-              key={label}
-              disabled={preview}
-              aria-pressed={i === 0 ? split === 100 : i === 1 ? split > 0 && split < 100 : split === 0}
-              onClick={() => {
-                setSplit([100, 50, 0][i]);
-                if (mode) audio(i === 0 ? 1 : 2);
-                start();
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div>
-          {["Mute", "Raw audio", "Enhanced audio"].map((label, i) => (
-            <button
-              key={label}
-              disabled={preview}
-              aria-label={label}
-              aria-pressed={mode === i}
-              onClick={() => audio(i)}
-            >
-              {i === 0 ? (
-                <VolumeX />
-              ) : (
-                <>
-                  {i === 2 && <Volume2 />}
-                  {label}
-                </>
-              )}
-            </button>
-          ))}
-        </div>
-      </div>
-      <p>
-        {error
-          ? "Playback unavailable. Check browser media support."
-          : "Motion study · Drag to compare simulated raw and graded looks. Switch audio to hear the mix."}
-      </p>
-    </div>
-  );
-}
-
+import Comparison from "./Comparison";
 function Player({ item, close }) {
   const dialog = useRef(null),
     [failed, setFailed] = useState(false);
@@ -330,6 +191,7 @@ export default function VideoEditing({ content, preview = false, href = "/servic
               {String(n + 2).padStart(2, "0")} / {label}
             </small>
             <h2>{title}</h2>
+            {id === "process" && <EditingProcessDial preview={preview} total={processSteps.length} />}
           </header>
           {body}
         </div>
@@ -338,13 +200,7 @@ export default function VideoEditing({ content, preview = false, href = "/servic
   };
   return (
     <div ref={root} className={"ve" + (preview ? " ve-preview" : "")} data-no-motion="">
-      {part(
-        0,
-        <>
-          Every Frame Has a Story. <em>We Make It Unforgettable.</em>
-        </>,
-        <Monitor preview={preview} />,
-      )}
+      <Comparison preview={preview} pair={content?.cutPair} />
       {part(
         1,
         <>
