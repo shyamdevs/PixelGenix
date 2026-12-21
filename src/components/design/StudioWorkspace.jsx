@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { legacyToDesign } from "./convertLegacy";
 import { StudioCtx } from "./studio/StudioContext";
 import useDesignState from "./studio/useDesignState";
@@ -12,6 +12,7 @@ import Inspector from "./studio/Inspector";
 
 /** One editing session: the page itself, or one popup (remounted when the scope changes). */
 export default function StudioWorkspace({ pageKind = "", design, pageContent = {}, onChange, pageRef, popupApi, leftTab, onLeftTab, token, saving, pageUrl, onSave, legacy }) {
+  const previewFrame = useRef(null);
   const st = useDesignState(design, onChange);
   const [device, setDevice] = useState("desktop");
   const popup = popupApi.popups.find(p => p.id === popupApi.scope);
@@ -34,7 +35,7 @@ export default function StudioWorkspace({ pageKind = "", design, pageContent = {
   };
   const tab = id => `flex-1 px-2 py-3 text-[10px] font-bold uppercase tracking-wider ${leftTab === id ? "border-b-2 border-pg-secondary text-pg-secondary-ink" : "text-pg-muted"}`;
   const panels = { layers: <LayersPanel />, add: <AddPanel />, popups: <PopupsPanel /> };
-  return <StudioCtx.Provider value={{ ...st, token, pageRef, pageContent, pageKind, popups: popupApi.popups, popupApi }}>
+  return <StudioCtx.Provider value={{ ...st, previewFrame, token, pageRef, pageContent, pageKind, popups: popupApi.popups, popupApi }}>
     <div className="overflow-hidden rounded-2xl border border-pg-primary/10 bg-white shadow-[0_8px_30px_rgba(11,61,145,.05)]">
       <StudioToolbar device={device} onDevice={setDevice} st={st} saving={saving} onSave={onSave} onImport={importLegacy} canImport={!popup && legacy.length > 0} pageUrl={pageUrl} />
       <div className="grid xl:h-[78vh] xl:grid-cols-[260px_minmax(0,1fr)_310px]">

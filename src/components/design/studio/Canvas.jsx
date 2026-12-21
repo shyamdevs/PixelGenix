@@ -1,5 +1,6 @@
 "use client";
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import ManagedPreview from "./ManagedPreview";
+import { Fragment, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Sparkles } from "lucide-react";
 import SectionView from "../SectionView";
@@ -48,7 +49,7 @@ function copyPreviewStyles(doc) {
 
 export default function Canvas({ device }) {
   const ctx = useContext(StudioCtx);
-  const frameRef = useRef(null);
+  const frameRef = ctx.previewFrame;
   const hostRef = useRef(null);
   const [frameDocument, setFrameDocument] = useState(null);
   const [frameHeight, setFrameHeight] = useState(760);
@@ -91,7 +92,10 @@ export default function Canvas({ device }) {
       const updateHeight = () => {
         if (resizeFrame) view.cancelAnimationFrame(resizeFrame);
         resizeFrame = view.requestAnimationFrame(() => {
-          const next = Math.max(520, root?.scrollHeight || 0, doc.body?.scrollHeight || 0, doc.documentElement?.scrollHeight || 0);
+          // The document height includes the previous iframe height and cannot shrink.
+          const next = root?.querySelector(".ch-studio, .hx-desk, [data-managed]")
+            ? Math.max(520, root.scrollHeight)
+            : Math.max(520, root?.scrollHeight || 0, doc.body?.scrollHeight || 0, doc.documentElement?.scrollHeight || 0);
           setFrameHeight(current => (Math.abs(current - next) > 2 ? next : current));
         });
       };
@@ -128,8 +132,14 @@ export default function Canvas({ device }) {
     return () => observer.disconnect();
   }, []);
 
+  const builtIn = <ManagedPreview kind={pageKind} content={ctx.pageContent || {}} />;
+  const insertAt = pageKind === "webdev" ? ctx.design.sections.findIndex(s => s.enabled !== false) : -1;
   const inner = <>
-    {ctx.design.sections.map(section => <SectionView key={section.id} section={section} edit={edit} pageContent={ctx.pageContent || {}} />)}
+    {ctx.design.sections.map((section, index) => <Fragment key={section.id}>
+      <SectionView section={section} edit={edit} pageContent={ctx.pageContent || {}} />
+      {index === insertAt && builtIn}
+    </Fragment>)}
+    {insertAt < 0 && builtIn}
     {/* Same order as the public page: designed sections first, then the gallery / blog book. */}
     {pageKind === "gallery" && <GalleryShowcase preview items={ctx.pageContent?.gallery || []} title={ctx.pageContent?.title || "Gallery"} description={ctx.pageContent?.description || ""} showHeader={!ctx.design.sections.length} />}
     {pageKind === "blog" && <BlogBook preview items={ctx.pageContent?.blogs || []} title={ctx.pageContent?.title || "Blogs"} description={ctx.pageContent?.description || ""} showHeader={!ctx.design.sections.length} />}

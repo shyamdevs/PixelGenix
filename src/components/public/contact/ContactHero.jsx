@@ -95,19 +95,19 @@ export default function ContactHero({ editing = false, preview = false, ...texts
   };
   const email = FOOTER.contact.email;
 
-  return <section ref={root} className={`ch${ready || !live ? " is-ready" : ""}${failed ? " is-fallback" : ""}`} aria-label="Contact">
+  return <section ref={root} className={`ch${live ? "" : " ch-studio"}${ready || !live ? " is-ready" : ""}${failed ? " is-fallback" : ""}`} aria-label="Contact">
     <div className="ch-pin">
       <div className="ch-vignette" aria-hidden="true" />
       <div ref={host} className="ch-stage" aria-hidden="true"><canvas ref={canvas} /></div>
-      {(failed || !live) && <div className="ch-emoji" aria-hidden="true">🤝</div>}
+      {failed && live && <div className="ch-emoji" aria-hidden="true">🤝</div>}
       <div ref={veil} className="ch-veil" aria-hidden="true" />
       <div ref={content} className="ch-content">
         <span className="ch-badge"><Scramble text={t.badge} live={live} delay={200} /></span>
         <h1 className="ch-title">{lines.map((line, i) => <span key={i} className="ch-line"><span style={{ "--i": i }}>{line}</span></span>)}</h1>
         <p className="ch-lead">{t.lead}</p>
         <div className="ch-actions">
-          {email && <a className="ch-btn" href={`mailto:${email}`}><Scramble text={t.primaryLabel} live={live} delay={1100} hover /></a>}
-          <button type="button" className="ch-link" onClick={goForm}><Scramble text={t.secondaryLabel} live={live} delay={1250} hover /><span aria-hidden="true">↓</span></button>
+          {email && <a className="ch-btn" href={live ? `mailto:${email}` : undefined}><Scramble text={t.primaryLabel} live={live} delay={1100} hover /></a>}
+          <button type="button" className="ch-link" onClick={live ? goForm : undefined}><Scramble text={t.secondaryLabel} live={live} delay={1250} hover /><span aria-hidden="true">↓</span></button>
         </div>
       </div>
       {live && <div ref={cue} className="ch-cue" aria-hidden="true"><span>SCROLL</span><i /></div>}

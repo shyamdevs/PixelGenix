@@ -103,3 +103,21 @@
 /* the rotated e-commerce rows (118vw) and the tilted grids must never widen the page */
 .wp, .wp-block { max-width: 100%; overflow-x: clip; }
 .wp-sticky { touch-action: pan-y pinch-zoom; }
+
+/* Match the public site's dark palette across all three project galleries. */
+html[data-theme="dark"] .wp {
+  background-color: #071229;
+  color: #eaf3ff;
+}
+html[data-theme="dark"] .wp-head h3 { color: #eaf3ff; }
+html[data-theme="dark"] .wp-head h3 small { color: #a9bcd6; }
+html[data-theme="dark"] .wp-all {
+  background-color: #0e1b3d;
+  border-color: rgb(124 195 247 / .45);
+  color: #eaf3ff;
+}
+html[data-theme="dark"] .wp-all:is(:hover, :focus-visible) {
+  background-color: #7cc3f7;
+  border-color: transparent;
+  color: #071229;
+}

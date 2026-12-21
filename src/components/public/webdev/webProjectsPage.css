@@ -54,3 +54,25 @@
 .wpp-empty button { padding: 10px 20px; border: 0; border-radius: 999px; background: rgb(var(--pg-primary-rgb)); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; }
 @media (max-width: 640px) { .wpp { padding-top: 104px; } .wpp-go { width: 54px; } }
 .wpp-feat { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 99px; background: linear-gradient(135deg, #ffd534, #ffb100); color: #3a2600; font: 800 9px "DM Mono", monospace; letter-spacing: 1.2px; text-transform: uppercase; box-shadow: 0 4px 12px rgb(255 177 0 / .4); }
+
+/* Shared by /web-projects/all and the three category routes. */
+html[data-theme="dark"] .wpp {
+  --pg-bg-soft-rgb: 7 18 41;
+  --pg-bg-rgb: 14 27 61;
+  --pg-primary-rgb: 234 243 255;
+  --pg-ink-rgb: 234 243 255;
+  --pg-muted-rgb: 169 188 214;
+  --pg-secondary-ink-rgb: 124 195 247;
+}
+html[data-theme="dark"] .wpp-tabs a[aria-current="page"],
+html[data-theme="dark"] .wpp-empty button {
+  background-color: rgb(var(--pg-secondary-ink-rgb));
+  color: rgb(var(--pg-bg-soft-rgb));
+}
+html[data-theme="dark"] .wpp-field,
+html[data-theme="dark"] .wpp-suggest {
+  background-color: rgb(var(--pg-bg-rgb));
+}
+html[data-theme="dark"] .wpp-suggest li.on {
+  background-color: rgb(var(--pg-secondary-ink-rgb) / .16);
+}

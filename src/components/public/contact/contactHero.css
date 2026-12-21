@@ -33,3 +33,23 @@
 .ch-cue i { width: 1px; height: 38px; background: linear-gradient(180deg, rgba(185,196,255,.9), transparent); transform-origin: top; animation: ch-cue 1.8s ease-in-out infinite; }
 @keyframes ch-cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ch :is(.ch-badge, .ch-lead, .ch-actions, .ch-line > span) { transition: none !important; opacity: 1; transform: none; } .ch-cue i { animation: none; } }
+/* Studio fits the iframe to its contents. Keep the hero independent of iframe height. */
+.ch.ch-studio,
+.ch.ch-studio .ch-pin {
+  position: relative;
+  height: auto;
+}
+.ch-studio .ch-content {
+  position: relative;
+  padding: clamp(52px, 6vw, 88px) 20px 0;
+  overflow-wrap: anywhere;
+}
+.ch-studio .ch-stage {
+  inset: auto 0 0;
+  height: clamp(260px, 36vw, 520px);
+  background: url("/contact-hands.webp") center 64% / cover no-repeat;
+  pointer-events: none;
+}
+.ch-studio .ch-stage canvas { display: none; }
+.ch-studio .ch-pin { padding-bottom: clamp(230px, 32vw, 460px); }
+.ch-studio .ch-actions { pointer-events: none; }
