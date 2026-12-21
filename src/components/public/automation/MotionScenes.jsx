@@ -35,7 +35,9 @@ export function useChoreography(root, preview, content) {
     let raf = 0,
       travel = 0;
     const size = () => {
-      const enabled = !reduce.matches && innerHeight >= 625 && innerWidth >= 320;
+      // Short laptop windows still have enough horizontal space for both scenes.
+      const laptop = innerWidth > 760;
+      const enabled = !reduce.matches && innerWidth >= 320 && innerHeight >= (laptop ? 440 : 625);
       el.classList.toggle("pg-play", enabled);
       lane.classList.toggle("pg-scroll", enabled && rail.children.length > 1);
       if (lane.classList.contains("pg-scroll")) {
@@ -43,7 +45,13 @@ export function useChoreography(root, preview, content) {
           0,
           rail.lastElementChild.offsetLeft + rail.lastElementChild.offsetWidth - rail.clientWidth,
         );
-        lane.classList.toggle("pg-scroll", travel > 1 && deck.scrollHeight <= innerHeight + 2);
+        // Measure untransformed content. Rotated cards can extend the scroll box
+        // without increasing the space needed for their titles and descriptions.
+        const header = deck.querySelector("header");
+        const style = getComputedStyle(deck);
+        const needed = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
+          + header.offsetHeight + parseFloat(getComputedStyle(header).marginBottom) + rail.offsetHeight;
+        lane.classList.toggle("pg-scroll", travel > 1 && needed <= deck.clientHeight + 2);
         lane.style.setProperty("--travel", travel + "px");
       }
       update();
