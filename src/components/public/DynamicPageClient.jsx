@@ -83,7 +83,8 @@ export default function DynamicPageClient({ slug }) {
   }, [slug]);
   const analyticsContent = page?.pageContent;
   const programmingContent = page?.pageContent;
-  const content = programmingContent?.swInitialized ? {...programmingContent,swContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : analyticsContent?.dsInitialized ? {...analyticsContent,dsContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : analyticsContent || {};
+  const crmContent = page?.pageContent;
+  const content = crmContent?.crmInitialized ? {...crmContent,crmContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : programmingContent?.swInitialized ? {...programmingContent,swContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : analyticsContent?.dsInitialized ? {...analyticsContent,dsContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : analyticsContent || {};
   const normalizedSlug = String(slug || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const courseCategory = courseCategoryOf(page?.id, slug, page?.label);
   const isDigitalMarketingPage = ["digital-market", "digital-marketing"].includes(normalizedSlug);

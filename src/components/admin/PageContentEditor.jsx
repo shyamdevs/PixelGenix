@@ -6,6 +6,9 @@ import {tabs as analyticsTabs} from "../public/analytics/catalog";
 import { missingSoftware, restoreSoftware } from "./softwareLayers";
 import SoftwareManager from "./SoftwareManager";
 import {tabs as programmingTabs} from "../public/programming/catalog";
+import { missingCrm, restoreCrm } from "./crmLayers";
+import CrmManager from "./CrmManager";
+import {tabs as crmTabs} from "../public/crm/catalog";
 import DesignStudio from "../design/DesignStudio";
 import ImportPanel from "../design/importer/ImportPanel";
 import PageSectionsEditor from "./PageSectionsEditor";
@@ -46,6 +49,7 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
   const identity = `${item.id || ""} ${item.slug || ""} ${item.label || ""}`.toLowerCase().replace(/[^a-z0-9]/g, "");
   const isAnalytics = Boolean(item.pageContent?.dsInitialized)||[item.id,item.slug,item.label].some(s=>/^datascience(?:and)?analytics?(?:services?|page)?$/.test(String(s).toLowerCase().replace(/[^a-z0-9]/g,"")));
   const isSoftware = Boolean(item.pageContent?.swInitialized)||[item.id,item.slug,item.label].some(s=>/^(?:software(?:and)?programming|softwaredevelopment(?:and)?programming|programming)(?:services?|page)?$/.test(String(s).toLowerCase().replace(/[^a-z0-9]/g,"")));
+  const isCrm = Boolean(item.pageContent?.crmInitialized)||[item.id,item.slug,item.label].some(s=>/^(?:crm(?:software|solutions?|development|services)?|customerrelationshipmanagement)(?:services?|page)?$/.test(String(s).toLowerCase().replace(/[^a-z0-9]/g,"")));
   const isDigitalMarketingPage = identity.includes("digitalmarket") || identity.includes("digitalmarketing");
   const isGalleryPage = !isDigitalMarketingPage && detectGallery(item.id, item.slug, item.label);
   const isBlogPage = !isDigitalMarketingPage && !isGalleryPage && isBlogKind(item.id, item.slug, item.label);
@@ -90,8 +94,8 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
       {isTemplatePage && <button onClick={() => setMode("plans")} className={tab("plans")}>Plans &amp; download pop-up</button>}
       {courseCategory && <button onClick={() => setMode("courses")} className={tab("courses")}>{courseCategory === "it" ? "IT courses" : "Non-IT courses"}</button>}
       {item.slug === "courses" && <button onClick={() => setMode("classes")} className={tab("classes")}>Classes</button>}
-      <button onClick={() => setMode("studio")} className={tab("studio")}>Design Studio (visual)</button>{isSoftware && mode==="studio" && missingSoftware(item.pageContent).length>0 && <button type="button" className={tab("restoreSoftware")} onClick={()=>onContentChange(restoreSoftware(item.pageContent))}>Restore missing sections ({missingSoftware(item.pageContent).length})</button>}{isSoftware && Object.entries(programmingTabs).map(([id,label])=><button type="button" key={id} className={tab(id)} onClick={()=>setMode(id)}>{label}</button>)}
-      {isAnalytics ? Object.entries(analyticsTabs).map(([id,label])=><button type="button" key={id} className={tab(id)} onClick={()=>setMode(id)}>{label}</button>) : isSoftware ? null : isDigitalMarketingPage
+      <button onClick={() => setMode("studio")} className={tab("studio")}>Design Studio (visual)</button>{isCrm && mode==="studio" && missingCrm(item.pageContent).length>0 && <button type="button" className={tab("restoreCrm")} onClick={()=>onContentChange(restoreCrm(item.pageContent))}>Restore missing CRM sections</button>}{isCrm && Object.entries(crmTabs).map(([id,label])=><button type="button" key={id} className={tab(id)} onClick={()=>setMode(id)}>{label}</button>)}{isSoftware && mode==="studio" && missingSoftware(item.pageContent).length>0 && <button type="button" className={tab("restoreSoftware")} onClick={()=>onContentChange(restoreSoftware(item.pageContent))}>Restore missing sections ({missingSoftware(item.pageContent).length})</button>}{isSoftware && Object.entries(programmingTabs).map(([id,label])=><button type="button" key={id} className={tab(id)} onClick={()=>setMode(id)}>{label}</button>)}
+      {isAnalytics ? Object.entries(analyticsTabs).map(([id,label])=><button type="button" key={id} className={tab(id)} onClick={()=>setMode(id)}>{label}</button>) : isSoftware ? null : isCrm ? null : isDigitalMarketingPage
         ? <><button onClick={() => setMode("projects")} className={tab("projects")}>Projects manager</button><button onClick={() => setMode("services")} className={tab("services")}>Services manager</button></>
         : item.slug === "courses" || courseCategory || isGalleryPage || isBlogPage || isTemplatePage || isVideosPage || isFreelancerPage || isProjectsPage || isAboutPage || isContactPage ? null
         : <button onClick={() => setMode("forms")} className={tab("forms")}>Form builder (classic)</button>}
@@ -115,7 +119,7 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
       : mode === "blogs" && isBlogPage ? <BlogManager items={item.pageContent?.blogs || []} token={token} onChange={blogs => onContentChange({ blogs })} />
       : mode === "courses" && courseCategory ? <CourseManager category={courseCategory} token={token} />
       : mode === "classes" && item.slug === "courses" ? <ClassAdmin token={token} />
-      : isAnalytics && analyticsTabs[mode] ? <AnalyticsManager key={item.id+mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange}/> : isSoftware && programmingTabs[mode] ? <SoftwareManager key={item.id+mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange}/> : mode === "studio" ? <DesignStudio pageKind={pageKind} item={item} pageRef={pageRef} token={token} saving={saving} pageUrl={pageUrl} onContentChange={onContentChange} onSave={onSave} />
+      : isAnalytics && analyticsTabs[mode] ? <AnalyticsManager key={item.id+mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange}/> : isSoftware && programmingTabs[mode] ? <SoftwareManager key={item.id+mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange}/> : isCrm && crmTabs[mode] ? <CrmManager key={item.id+mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange}/> : mode === "studio" ? <DesignStudio pageKind={pageKind} item={item} pageRef={pageRef} token={token} saving={saving} pageUrl={pageUrl} onContentChange={onContentChange} onSave={onSave} />
       : mode === "services" && isDigitalMarketingPage ? <DigitalMarketingServicesEditor services={item.pageContent?.services || []} managed={Boolean(item.pageContent?.servicesManaged)} token={token} saving={saving} onSave={onSave} onChange={services => onContentChange({ services, servicesManaged: true })} />
       : mode === "import" ? <ImportPanel item={item} token={token} onContentChange={onContentChange} onImported={() => setMode("studio")} />
       : isDigitalMarketingPage ? <DigitalMarketingProjectsEditor

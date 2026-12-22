@@ -13,6 +13,8 @@ import Analytics from "../public/analytics/Analytics";
 import {parts as analyticsParts} from "../public/analytics/catalog";
 import Programming from "../public/programming/Programming";
 import {parts as programmingParts} from "../public/programming/catalog";
+import CRM from "../public/crm/CRM";
+import {parts as crmParts} from "../public/crm/catalog";
 import HeroSplit from "./HeroSplit";
 import { ABOUT_SECTIONS } from "./aboutRegistry";
 import { CONTACT_SECTIONS } from "./contactRegistry";
@@ -35,6 +37,17 @@ import {
 } from "./SMMSections";
 
 export const CODE_SECTIONS = {
+  "crm-part": {
+    label:"CRM — Page section",
+    description:"Select a page section and edit its heading. Manage cards from the five crm tabs.",
+    file:"src/components/public/crm/CRM.jsx", component:CRM,
+    section:{paddingX:0,paddingY:0,maxWidth:2400},
+    fields:[
+     {key:"part",label:"Page section",type:"select",default:"services",options:crmParts.map(([key,label])=>[key,label])},
+     {key:"title",label:"Heading override (optional)",type:"text",default:""},
+     {key:"contactUrl",label:"CTA contact link (optional)",type:"text",default:""}
+    ]
+  },
   "programming-part": {
     label:"Software Programming — Page section",
     description:"Select a page section and edit its heading. Manage cards from the five software tabs.",
