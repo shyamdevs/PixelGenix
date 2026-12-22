@@ -1,4 +1,5 @@
 "use client";
+import MobileApp, { mobileLayers } from "../../public/mobileApp/MobileApp";
 import VideoEditing from "../../public/cut/VideoEditing";
 import {cutSections,cutRows} from "../../public/cut/data";
 import GraphicDesign from "../../public/graphic/GraphicDesign";
@@ -15,6 +16,7 @@ import { WEB_TYPES, projectsOfType, withFeatured } from "../../public/webdev/web
 
 // Built-in public content stays outside design.sections so saving never duplicates it.
 export function managedLayers(kind, content = {}) {
+  if (kind === "mobileApp") return mobileLayers(content);
   if (kind === "editing") return cutSections.filter(([, , field])=>!field || cutRows(content,field).length);
   if (kind === "graphic") {
     const groups = {services:"gdServices",industries:"gdIndustries",tools:"gdTools"};
@@ -108,6 +110,7 @@ function WebPreview({ content }) {
 }
 
 export default function ManagedPreview({ kind, content }) {
+  if (kind === "mobileApp") return <MobileApp preview content={content}/>;
   if (kind === "editing") return <VideoEditing preview content={content}/>;
   if (kind === "graphic") return <GraphicDesign preview content={content}/>;
   if (kind === "automation") return <Automation preview content={content}/>;

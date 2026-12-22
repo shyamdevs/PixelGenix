@@ -1,5 +1,6 @@
 /** Which special page a menu item is, judged from its id / slug / label. Used by the public site AND the admin Design Studio so both agree. */
 const squash = (...parts) => parts.join(" ").toLowerCase().replace(/[^a-z0-9]/g, "");
+export const isMobileAppKind = (...parts) => parts.some(part => /^mobile(?:apps?|applications?|apps?applications?)(?:development|design|services?|page)?(?:iosandroid|androidios)?$/.test(squash(part)));
 export const isDigitalMarketing = (...parts) => { const id = squash(...parts); return id.includes("digitalmarket"); };
 export const isGalleryKind = (...parts) => squash(...parts).includes("gallery");
 export const isBlogKind = (...parts) => { const id = squash(...parts); return id.includes("blog") || id.includes("faq"); };

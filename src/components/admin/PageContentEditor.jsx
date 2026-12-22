@@ -1,6 +1,11 @@
 "use client";
 import { useState } from "react";
 import { Save } from "lucide-react";
+import AnalyticsManager from "./AnalyticsManager";
+import {tabs as analyticsTabs} from "../public/analytics/catalog";
+import { missingSoftware, restoreSoftware } from "./softwareLayers";
+import SoftwareManager from "./SoftwareManager";
+import {tabs as programmingTabs} from "../public/programming/catalog";
 import DesignStudio from "../design/DesignStudio";
 import ImportPanel from "../design/importer/ImportPanel";
 import PageSectionsEditor from "./PageSectionsEditor";
@@ -27,9 +32,11 @@ import ReviewsManager from "./ReviewsManager";
 import ContactTopicsManager from "./ContactTopicsManager";
 import { graphicTabs } from "../public/graphic/data";
 import ComparisonEditor from "./ComparisonEditor";
+import MobileManager from "./MobileManager";
+import { appTabs } from "../public/mobileApp/catalog";
 import CutManager from "./CutManager";
 import {cutTabs} from "../public/cut/data";
-import { isEditingKind, isGraphicKind, isAutomationKind, courseCategoryOf, isAboutKind, isBlogKind, isContactKind, isFreelancerKind, isProjectsKind, isTemplateKind, isVideosKind, isWebDevKind } from "../public/pageKinds";
+import { isMobileAppKind, isEditingKind, isGraphicKind, isAutomationKind, courseCategoryOf, isAboutKind, isBlogKind, isContactKind, isFreelancerKind, isProjectsKind, isTemplateKind, isVideosKind, isWebDevKind } from "../public/pageKinds";
 import { isGalleryPage as detectGallery } from "../public/galleryConfig";
 import DigitalMarketingServicesEditor from "./DigitalMarketingServicesEditor";
 const field = "mt-1.5 w-full rounded-xl border border-pg-primary/15 bg-white px-3.5 py-3 text-xs text-pg-primary outline-none transition duration-200 focus:border-pg-secondary focus:ring-4 focus:ring-pg-secondary/10";
@@ -37,6 +44,8 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
   const pageUrl = isSubmenu ? `/services/${item.slug}` : `/menu/${item.slug}`;
   const sections = item.pageContent?.sections || [];
   const identity = `${item.id || ""} ${item.slug || ""} ${item.label || ""}`.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const isAnalytics = Boolean(item.pageContent?.dsInitialized)||[item.id,item.slug,item.label].some(s=>/^datascience(?:and)?analytics?(?:services?|page)?$/.test(String(s).toLowerCase().replace(/[^a-z0-9]/g,"")));
+  const isSoftware = Boolean(item.pageContent?.swInitialized)||[item.id,item.slug,item.label].some(s=>/^(?:software(?:and)?programming|softwaredevelopment(?:and)?programming|programming)(?:services?|page)?$/.test(String(s).toLowerCase().replace(/[^a-z0-9]/g,"")));
   const isDigitalMarketingPage = identity.includes("digitalmarket") || identity.includes("digitalmarketing");
   const isGalleryPage = !isDigitalMarketingPage && detectGallery(item.id, item.slug, item.label);
   const isBlogPage = !isDigitalMarketingPage && !isGalleryPage && isBlogKind(item.id, item.slug, item.label);
@@ -51,8 +60,9 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
   const isAI = isAutomationKind(item.id, item.slug, item.label);
   const isGraphic = isGraphicKind(item.id,item.slug,item.label);
   const editing = isEditingKind(item.id,item.slug,item.label);
-  const tabs = editing ? cutTabs : isGraphic ? graphicTabs : lists;
-  const pageKind = editing ? "editing" : isGraphic ? "graphic" : isAI ? "automation" : item.slug === "courses" ? "courses" : courseCategory ? courseCategory : isWebDevPage ? "webdev" : isGalleryPage ? "gallery" : isBlogPage ? "blog" : isTemplatePage ? "template" : isVideosPage ? "video" : isFreelancerPage ? "freelancer" : isProjectsPage ? "projects" : isAboutPage ? "about" : isContactPage ? "contact" : "";
+  const isApp = isMobileAppKind(item.id,item.slug,item.label);
+  const tabs = isApp ? appTabs : editing ? cutTabs : isGraphic ? graphicTabs : lists;
+  const pageKind = isMobileAppKind(item.id,item.slug,item.label) ? "mobileApp" : editing ? "editing" : isGraphic ? "graphic" : isAI ? "automation" : item.slug === "courses" ? "courses" : courseCategory ? courseCategory : isWebDevPage ? "webdev" : isGalleryPage ? "gallery" : isBlogPage ? "blog" : isTemplatePage ? "template" : isVideosPage ? "video" : isFreelancerPage ? "freelancer" : isProjectsPage ? "projects" : isAboutPage ? "about" : isContactPage ? "contact" : "";
   const [mode, setMode] = useState(item.slug === "courses" ? "classes" : courseCategory ? "courses" : isGalleryPage ? "gallery" : isBlogPage ? "blogs" : isTemplatePage ? "templates" : isVideosPage ? "videos" : isFreelancerPage ? "freelancers" : isProjectsPage ? "projectitems" : isAboutPage ? "team" : isContactPage ? "topics" : "studio");
   const tab = id => `rounded-lg px-4 py-2 text-[11px] font-bold transition ${mode === id ? "bg-white text-pg-primary shadow-sm" : "text-pg-muted"}`;
   return <div className="space-y-6 animate-[adminContentIn_.5s_ease-out_both] motion-reduce:animate-none">
@@ -62,7 +72,7 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
       {!isSubmenu && <label className="mt-4 block text-[11px] font-semibold text-pg-ink">Menu behavior<select value={item.type || "dropdown"} onChange={event => onMetaChange({ type: event.target.value })} className={field}><option value="dropdown">Dropdown menu + page overview</option><option value="link">Direct page link</option></select></label>}</section>
     <div className="inline-flex flex-wrap rounded-xl bg-pg-bg p-1">
       {editing && <button type="button" className={tab("comparison")} onClick={()=>setMode("comparison")}>Before & After</button>}
-      {(editing || isAI || isGraphic) && Object.entries(tabs).map(([key,label]) => <button type="button" key={key} className={tab(key)} onClick={()=>setMode(key)}>{label}</button>)}
+      {(isApp || editing || isAI || isGraphic) && Object.entries(tabs).map(([key,label]) => <button type="button" key={key} className={tab(key)} onClick={()=>setMode(key)}>{label}</button>)}
       {isAboutPage && <button onClick={() => setMode("founder")} className={tab("founder")}>Founders</button>}
       {isAboutPage && <button onClick={() => setMode("team")} className={tab("team")}>Team members</button>}
       {isAboutPage && <button onClick={() => setMode("story")} className={tab("story")}>Our story</button>}
@@ -80,14 +90,14 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
       {isTemplatePage && <button onClick={() => setMode("plans")} className={tab("plans")}>Plans &amp; download pop-up</button>}
       {courseCategory && <button onClick={() => setMode("courses")} className={tab("courses")}>{courseCategory === "it" ? "IT courses" : "Non-IT courses"}</button>}
       {item.slug === "courses" && <button onClick={() => setMode("classes")} className={tab("classes")}>Classes</button>}
-      <button onClick={() => setMode("studio")} className={tab("studio")}>Design Studio (visual)</button>
-      {isDigitalMarketingPage
+      <button onClick={() => setMode("studio")} className={tab("studio")}>Design Studio (visual)</button>{isSoftware && mode==="studio" && missingSoftware(item.pageContent).length>0 && <button type="button" className={tab("restoreSoftware")} onClick={()=>onContentChange(restoreSoftware(item.pageContent))}>Restore missing sections ({missingSoftware(item.pageContent).length})</button>}{isSoftware && Object.entries(programmingTabs).map(([id,label])=><button type="button" key={id} className={tab(id)} onClick={()=>setMode(id)}>{label}</button>)}
+      {isAnalytics ? Object.entries(analyticsTabs).map(([id,label])=><button type="button" key={id} className={tab(id)} onClick={()=>setMode(id)}>{label}</button>) : isSoftware ? null : isDigitalMarketingPage
         ? <><button onClick={() => setMode("projects")} className={tab("projects")}>Projects manager</button><button onClick={() => setMode("services")} className={tab("services")}>Services manager</button></>
         : item.slug === "courses" || courseCategory || isGalleryPage || isBlogPage || isTemplatePage || isVideosPage || isFreelancerPage || isProjectsPage || isAboutPage || isContactPage ? null
         : <button onClick={() => setMode("forms")} className={tab("forms")}>Form builder (classic)</button>}
       <button onClick={() => setMode("import")} className={tab("import")}>Import (image + design.md)</button>
     </div>
-    {editing && mode==="comparison" ? <ComparisonEditor key={item.id} pair={item.pageContent?.cutPair} token={token} onChange={onContentChange}/> : editing && cutTabs[mode] ? <CutManager key={item.id+mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange}/> : (isAI || isGraphic) && tabs[mode] ? <AutomationManager key={mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange} />
+    {isApp && appTabs[mode] ? <MobileManager key={item.id+mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange}/> : editing && mode==="comparison" ? <ComparisonEditor key={item.id} pair={item.pageContent?.cutPair} token={token} onChange={onContentChange}/> : editing && cutTabs[mode] ? <CutManager key={item.id+mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange}/> : (isAI || isGraphic) && tabs[mode] ? <AutomationManager key={mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange} />
       : mode === "webprojects" && isWebDevPage ? <WebProjectsManager projects={item.pageContent?.webProjects || []} token={token} onChange={onContentChange} />
       : mode === "featured" && isWebDevPage ? <FeaturedProjectsManager settings={item.pageContent?.featuredSettings || {}} projects={item.pageContent?.featuredProjects || []} token={token} onChange={onContentChange} />
       : mode === "topics" && isContactPage ? <ContactTopicsManager items={item.pageContent?.contactTopics || []} onChange={contactTopics => onContentChange({ contactTopics })} />
@@ -105,7 +115,7 @@ export default function PageContentEditor({ item, isSubmenu, parentLabel, pageRe
       : mode === "blogs" && isBlogPage ? <BlogManager items={item.pageContent?.blogs || []} token={token} onChange={blogs => onContentChange({ blogs })} />
       : mode === "courses" && courseCategory ? <CourseManager category={courseCategory} token={token} />
       : mode === "classes" && item.slug === "courses" ? <ClassAdmin token={token} />
-      : mode === "studio" ? <DesignStudio pageKind={pageKind} item={item} pageRef={pageRef} token={token} saving={saving} pageUrl={pageUrl} onContentChange={onContentChange} onSave={onSave} />
+      : isAnalytics && analyticsTabs[mode] ? <AnalyticsManager key={item.id+mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange}/> : isSoftware && programmingTabs[mode] ? <SoftwareManager key={item.id+mode} field={mode} content={item.pageContent} token={token} onChange={onContentChange}/> : mode === "studio" ? <DesignStudio pageKind={pageKind} item={item} pageRef={pageRef} token={token} saving={saving} pageUrl={pageUrl} onContentChange={onContentChange} onSave={onSave} />
       : mode === "services" && isDigitalMarketingPage ? <DigitalMarketingServicesEditor services={item.pageContent?.services || []} managed={Boolean(item.pageContent?.servicesManaged)} token={token} saving={saving} onSave={onSave} onChange={services => onContentChange({ services, servicesManaged: true })} />
       : mode === "import" ? <ImportPanel item={item} token={token} onContentChange={onContentChange} onImported={() => setMode("studio")} />
       : isDigitalMarketingPage ? <DigitalMarketingProjectsEditor

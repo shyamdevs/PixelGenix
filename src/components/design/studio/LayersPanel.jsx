@@ -24,7 +24,7 @@ export default function LayersPanel() {
   };
   const managed = layers.length ? <div className="my-2 rounded-xl bg-pg-bg-soft p-3">
     <p className="text-[11px] font-bold text-pg-primary">Built-in sections</p>
-    <p className="my-2 text-[10px] leading-4 text-pg-muted">{pageKind === "editing" ? "Use Video Services, Creative Portfolio, Editing Tools and Industries to manage cards. Open the live page for playback." : pageKind === "graphic" ? "Edit cards in Design Services, Creative Portfolio, Industries and Design Tools. View live for motion." : pageKind === "automation" ? "Use the Services, Tools & Technologies and Industries tabs to edit cards. View live for scroll effects." : pageKind === "webdev"
+    <p className="my-2 text-[10px] leading-4 text-pg-muted">{pageKind === "mobileApp" ? "Edit app cards in App Services, Industries, Technology Stack, Featured Projects and FAQ. View live for motion." : pageKind === "editing" ? "Use Video Services, Creative Portfolio, Editing Tools and Industries to manage cards. Open the live page for playback." : pageKind === "graphic" ? "Edit cards in Design Services, Creative Portfolio, Industries and Design Tools. View live for motion." : pageKind === "automation" ? "Use the Services, Tools & Technologies and Industries tabs to edit cards. View live for scroll effects." : pageKind === "webdev"
       ? "Edit projects in the project tabs. View live for scroll effects."
       : "Edit courses and classes in their respective admin tabs."}</p>
     {layers.map(([id, label]) => <button key={id} type="button" onClick={() => jump(id)}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { prepareSoftwareStudio } from "./softwareLayers";
 import { request } from "../../api";
 
 import { uid, normalizeMenu, makeSection, missingRequired } from "./pageBuilder";
@@ -54,7 +55,7 @@ export default function useMenuEditor(token) {
   const [notice, setNotice] = useState("");
   useEffect(() => {
     let active = true;
-    request("/admin/menu", { token }).then(data => { if (active) setMenu(normalizeMenu(data)); })
+    request("/admin/menu", { token }).then(data => { if (active) setMenu(prepareSoftwareStudio(normalizeMenu(data))); })
       .catch(err => { if (active) setError(err.message); }).finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
   }, [token]);
@@ -225,7 +226,7 @@ export default function useMenuEditor(token) {
     const missing = missingRequired(menu);
     if (missing) { setError(`Please complete required field: ${missing}`); return; }
     setSaving(true); setError(""); setNotice("");
-    try { const result = await request("/admin/menu", { method: "PUT", token, body: JSON.stringify(menu) }); setMenu(normalizeMenu(result.menu)); setNotice("Menu, section forms and page content saved to MongoDB."); }
+    try { const result = await request("/admin/menu", { method: "PUT", token, body: JSON.stringify(menu) }); setMenu(prepareSoftwareStudio(normalizeMenu(result.menu))); setNotice("Menu, section forms and page content saved to MongoDB."); }
     catch (err) { setError(err.message); } finally { setSaving(false); }
   }
   return { menu, busy, saving, error, notice, addMenu, addChild, updateMenu, updateChild, removeMenu, removeChild, addCard, updateCard, removeCard, updateSection, addSection, removeSection, reorderSection, moveMenu, shiftMenu, moveChild, shiftChild, moveSectionBetweenPages, save };
