@@ -84,7 +84,12 @@ export default function DynamicPageClient({ slug }) {
   const analyticsContent = page?.pageContent;
   const programmingContent = page?.pageContent;
   const crmContent = page?.pageContent;
-  const content = crmContent?.crmInitialized ? {...crmContent,crmContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : programmingContent?.swInitialized ? {...programmingContent,swContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : analyticsContent?.dsInitialized ? {...analyticsContent,dsContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : analyticsContent || {};
+  const shieldContent = page?.pageContent;
+  const relayContent = page?.pageContent;
+  const altitudeContent = page?.pageContent;
+  const apexContent = page?.pageContent;
+  const forgeContent = page?.pageContent;
+  const content = forgeContent?.forgeInitialized ? {...forgeContent,forgeContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : apexContent?.apexInitialized ? {...apexContent,apexContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : altitudeContent?.altitudeInitialized ? {...altitudeContent,altitudeContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : relayContent?.relayInitialized ? {...relayContent,relayContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : shieldContent?.shieldInitialized ? {...shieldContent,shieldContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : crmContent?.crmInitialized ? {...crmContent,crmContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : programmingContent?.swInitialized ? {...programmingContent,swContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : analyticsContent?.dsInitialized ? {...analyticsContent,dsContact:menu.flatMap(m=>[m,...(m.items||[])]).find(m=>isContactKind(m.id,m.slug,m.label))?.href} : analyticsContent || {};
   const normalizedSlug = String(slug || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const courseCategory = courseCategoryOf(page?.id, slug, page?.label);
   const isDigitalMarketingPage = ["digital-market", "digital-marketing"].includes(normalizedSlug);

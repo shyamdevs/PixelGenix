@@ -15,6 +15,16 @@ import Programming from "../public/programming/Programming";
 import {parts as programmingParts} from "../public/programming/catalog";
 import CRM from "../public/crm/CRM";
 import {parts as crmParts} from "../public/crm/catalog";
+import Shield from "../public/shield/Shield";
+import {parts as shieldParts} from "../public/shield/catalog";
+import Relay from "../public/relay/Relay";
+import {parts as relayParts} from "../public/relay/catalog";
+import Altitude from "../public/altitude/Altitude";
+import {parts as altitudeParts} from "../public/altitude/catalog";
+import Apex from "../public/apex/Apex";
+import {parts as apexParts} from "../public/apex/catalog";
+import Forge from "../public/forge/Forge";
+import {parts as forgeParts} from "../public/forge/catalog";
 import HeroSplit from "./HeroSplit";
 import { ABOUT_SECTIONS } from "./aboutRegistry";
 import { CONTACT_SECTIONS } from "./contactRegistry";
@@ -37,6 +47,61 @@ import {
 } from "./SMMSections";
 
 export const CODE_SECTIONS = {
+  "forge-part": {
+    label:"ERP Solutions — Page section",
+    description:"Select a page section and edit its heading. Manage cards from the three ERP tabs.",
+    file:"src/components/public/forge/Forge.jsx", component:Forge,
+    section:{paddingX:0,paddingY:0,maxWidth:2400},
+    fields:[
+     {key:"part",label:"Page section",type:"select",default:"story",options:forgeParts.map(([key,label])=>[key,label])},
+     {key:"title",label:"Heading override (optional)",type:"text",default:""},
+     {key:"contactUrl",label:"CTA contact link (optional)",type:"text",default:""}
+    ]
+  },
+  "apex-part": {
+    label:"Game Development — Page section",
+    description:"Select a page section and edit its heading. Manage cards from the three game tabs.",
+    file:"src/components/public/apex/Apex.jsx", component:Apex,
+    section:{paddingX:0,paddingY:0,maxWidth:2400},
+    fields:[
+     {key:"part",label:"Page section",type:"select",default:"story",options:apexParts.map(([key,label])=>[key,label])},
+     {key:"title",label:"Heading override (optional)",type:"text",default:""},
+     {key:"contactUrl",label:"CTA contact link (optional)",type:"text",default:""}
+    ]
+  },
+  "altitude-part": {
+    label:"Cloud, Domain & Hosting — Page section",
+    description:"Select a page section and edit its heading. Manage cards from the three cloud tabs.",
+    file:"src/components/public/altitude/Altitude.jsx", component:Altitude,
+    section:{paddingX:0,paddingY:0,maxWidth:2400},
+    fields:[
+     {key:"part",label:"Page section",type:"select",default:"story",options:altitudeParts.map(([key,label])=>[key,label])},
+     {key:"title",label:"Heading override (optional)",type:"text",default:""},
+     {key:"contactUrl",label:"CTA contact link (optional)",type:"text",default:""}
+    ]
+  },
+  "relay-part": {
+    label:"IVR, WhatsApp & Voice — Page section",
+    description:"Select a page section and edit its heading. Manage cards from the three messaging tabs.",
+    file:"src/components/public/relay/Relay.jsx", component:Relay,
+    section:{paddingX:0,paddingY:0,maxWidth:2400},
+    fields:[
+     {key:"part",label:"Page section",type:"select",default:"story",options:relayParts.map(([key,label])=>[key,label])},
+     {key:"title",label:"Heading override (optional)",type:"text",default:""},
+     {key:"contactUrl",label:"CTA contact link (optional)",type:"text",default:""}
+    ]
+  },
+  "shield-part": {
+    label:"Cybersecurity & Networking — Page section",
+    description:"Select a page section and edit its heading. Manage cards from the four security tabs.",
+    file:"src/components/public/shield/Shield.jsx", component:Shield,
+    section:{paddingX:0,paddingY:0,maxWidth:2400},
+    fields:[
+     {key:"part",label:"Page section",type:"select",default:"services",options:shieldParts.map(([key,label])=>[key,label])},
+     {key:"title",label:"Heading override (optional)",type:"text",default:""},
+     {key:"contactUrl",label:"CTA contact link (optional)",type:"text",default:""}
+    ]
+  },
   "crm-part": {
     label:"CRM — Page section",
     description:"Select a page section and edit its heading. Manage cards from the five crm tabs.",
