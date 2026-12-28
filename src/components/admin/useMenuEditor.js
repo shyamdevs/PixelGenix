@@ -8,6 +8,7 @@ import { prepareRelayStudio } from "./relayLayers";
 import { prepareAltitudeStudio } from "./altitudeLayers";
 import { prepareApexStudio } from "./apexLayers";
 import { prepareForgeStudio } from "./forgeLayers";
+import { prepareParadeStudio } from "./paradeLayers";
 import { request } from "../../api";
 
 import { uid, normalizeMenu, makeSection, missingRequired } from "./pageBuilder";
@@ -61,7 +62,7 @@ export default function useMenuEditor(token) {
   const [notice, setNotice] = useState("");
   useEffect(() => {
     let active = true;
-    request("/admin/menu", { token }).then(data => { if (active) setMenu(prepareSoftwareStudio(prepareCrmStudio(prepareShieldStudio(prepareRelayStudio(prepareAltitudeStudio(prepareApexStudio(prepareForgeStudio(normalizeMenu(data))))))))); })
+    request("/admin/menu", { token }).then(data => { if (active) setMenu(prepareSoftwareStudio(prepareCrmStudio(prepareShieldStudio(prepareRelayStudio(prepareAltitudeStudio(prepareApexStudio(prepareForgeStudio(prepareParadeStudio(normalizeMenu(data)))))))))); })
       .catch(err => { if (active) setError(err.message); }).finally(() => { if (active) setBusy(false); });
     return () => { active = false; };
   }, [token]);
@@ -232,7 +233,7 @@ export default function useMenuEditor(token) {
     const missing = missingRequired(menu);
     if (missing) { setError(`Please complete required field: ${missing}`); return; }
     setSaving(true); setError(""); setNotice("");
-    try { const result = await request("/admin/menu", { method: "PUT", token, body: JSON.stringify(menu) }); setMenu(prepareSoftwareStudio(prepareCrmStudio(prepareShieldStudio(prepareRelayStudio(prepareAltitudeStudio(prepareApexStudio(prepareForgeStudio(normalizeMenu(result.menu))))))))); setNotice("Menu, section forms and page content saved to MongoDB."); }
+    try { const result = await request("/admin/menu", { method: "PUT", token, body: JSON.stringify(menu) }); setMenu(prepareSoftwareStudio(prepareCrmStudio(prepareShieldStudio(prepareRelayStudio(prepareAltitudeStudio(prepareApexStudio(prepareForgeStudio(prepareParadeStudio(normalizeMenu(result.menu)))))))))); setNotice("Menu, section forms and page content saved to MongoDB."); }
     catch (err) { setError(err.message); } finally { setSaving(false); }
   }
   return { menu, busy, saving, error, notice, addMenu, addChild, updateMenu, updateChild, removeMenu, removeChild, addCard, updateCard, removeCard, updateSection, addSection, removeSection, reorderSection, moveMenu, shiftMenu, moveChild, shiftChild, moveSectionBetweenPages, save };

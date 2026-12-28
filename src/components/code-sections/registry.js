@@ -25,6 +25,8 @@ import Apex from "../public/apex/Apex";
 import {parts as apexParts} from "../public/apex/catalog";
 import Forge from "../public/forge/Forge";
 import {parts as forgeParts} from "../public/forge/catalog";
+import Parade from "../public/parade/Parade";
+import {parts as paradeParts} from "../public/parade/catalog";
 import HeroSplit from "./HeroSplit";
 import { ABOUT_SECTIONS } from "./aboutRegistry";
 import { CONTACT_SECTIONS } from "./contactRegistry";
@@ -47,6 +49,19 @@ import {
 } from "./SMMSections";
 
 export const CODE_SECTIONS = {
+  "parade-part": {
+    label:"All Services — Page section",
+    description:"Select a page section and edit its heading. Services follow enabled submenu pages.",
+    file:"src/components/public/parade/Parade.jsx", component:Parade,
+    section:{paddingX:0,paddingY:0,maxWidth:2400},
+    fields:[
+     {key:"part",label:"Page section",type:"select",default:"intro",options:paradeParts.map(([key,label])=>[key,label])},
+     {key:"overviewText",label:"Hero or contact description",type:"text",default:""},
+     {key:"actionText",label:"Hero or contact button text",type:"text",default:""},
+     {key:"title",label:"Heading override (optional)",type:"text",default:""},
+     {key:"contactUrl",label:"CTA contact link (optional)",type:"text",default:""}
+    ]
+  },
   "forge-part": {
     label:"ERP Solutions — Page section",
     description:"Select a page section and edit its heading. Manage cards from the three ERP tabs.",
