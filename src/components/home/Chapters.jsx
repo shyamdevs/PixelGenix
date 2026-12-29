@@ -20,12 +20,26 @@ function useChapter(count, pinned = false) {
       raf = 0;
       const r = node.getBoundingClientRect();
       const p = clamp(
-        pinned && innerWidth > 900 && innerHeight >= 680
+        pinned && innerWidth > 900 && innerHeight >= 380
           ? (98 - r.top) / Math.max(1, r.height - innerHeight + 98)
           : (innerHeight * 0.65 - r.top) /
               (r.height * 0.83 + innerHeight * 0.4),
       );
-      const frame = Math.min(count - 1, Math.floor(p * count));
+      let frame = Math.min(count - 1, Math.floor(p * count));
+      // Align the highlight with the visible list, excluding the section heading.
+      if (!pinned && innerWidth > 900 && innerHeight >= 380 && innerHeight <= 760) {
+        const items = node.querySelectorAll(".at-addresses > button, .at-rack > button");
+        const center = (innerHeight + 98) / 2;
+        let best = Infinity;
+        items.forEach((item, i) => {
+          const box = item.getBoundingClientRect();
+          const distance = Math.abs(box.top + box.height / 2 - center);
+          if (distance < best) {
+            best = distance;
+            frame = i;
+          }
+        });
+      }
       node.style.setProperty("--at-p", reduce.matches ? 1 : p);
       if (
         previous !== frame &&
@@ -403,7 +417,7 @@ export function Journey({ stages }) {
     set(i);
     if (
       matchMedia(
-        "(min-width: 901px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)",
+        "(min-width: 901px) and (min-height: 380px) and (prefers-reduced-motion: no-preference)",
       ).matches
     ) {
       const r = ref.current.getBoundingClientRect();

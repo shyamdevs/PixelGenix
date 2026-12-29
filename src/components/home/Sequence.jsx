@@ -10,7 +10,7 @@ export function Sequence({ menu }) {
     const section = ref.current,
       film = section.querySelector("video"),
       motion = matchMedia(
-        " (prefers-reduced-motion: reduce), (max-height:600px)",
+        " (prefers-reduced-motion: reduce), (max-width: 900px) and (max-height: 600px), (max-height: 379px)",
       );
     let raf = 0,
       wanted = 0,
@@ -29,8 +29,9 @@ export function Sequence({ menu }) {
       raf = 0;
       if (!visible) return;
       const r = section.getBoundingClientRect();
+      const inset = parseFloat(getComputedStyle(film.parentElement).top) || 0;
       const progress = clamp(
-        (85 - r.top) / Math.max(1, r.height - innerHeight + 85),
+        (inset - r.top) / Math.max(1, r.height - innerHeight + inset),
       );
       section.style.setProperty("--p", progress);
       const step = progress < 0.3 ? 0 : progress < 0.68 ? 1 : 2;
@@ -200,7 +201,7 @@ function Field({ symbol }) {
     const canvas = el.current,
       ctx = canvas.getContext("2d"),
       motion = matchMedia(
-        " (prefers-reduced-motion: reduce), (max-height:600px)",
+        " (prefers-reduced-motion: reduce), (max-width: 900px) and (max-height: 600px), (max-height: 379px)",
       );
     if (!ctx) return;
     let id,
