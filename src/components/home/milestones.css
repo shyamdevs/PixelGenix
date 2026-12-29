@@ -1,0 +1,44 @@
+.mer .ms { --navy:#050049; --navy2:#19166b; --orange:#ff6428; background:#fbf9f8; color:var(--navy); padding:clamp(64px,8vw,120px) 6vw; overflow:clip; }
+.mer .ms-head { max-width:860px; margin:0 auto 52px; text-align:center; }
+.mer .ms-eyebrow { color:#c2410c; font-size:13px; font-weight:700; letter-spacing:.2em; margin:0 0 14px; }
+.mer .ms h2 { font-size:clamp(34px,5.4vw,68px); line-height:1.08; margin:0; color:inherit; }
+.ms-word { display:inline-block; overflow:hidden; vertical-align:top; white-space:pre; padding-bottom:.08em; }
+.ms-word > span { display:inline-block; }
+.ms-stroke { width:220px; max-width:60%; fill:none; stroke:var(--orange); stroke-width:4; stroke-linecap:round; margin-top:10px; }
+.ms-stroke path { stroke-dasharray:1; }
+.ms-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:32px; max-width:1180px; margin:0 auto 90px; padding:48px clamp(24px,4vw,56px); border-radius:32px; color:#fff; text-align:center; background:radial-gradient(circle at 80% 120%,#ff642855,transparent 45%),linear-gradient(135deg,var(--navy2),var(--navy)); }
+.ms-stat strong { display:flex; justify-content:center; height:1em; overflow:hidden; color:var(--orange); font-size:clamp(52px,6vw,80px); line-height:1; font-variant-numeric:tabular-nums; }
+.ms-stat > span { display:block; margin-top:14px; font-size:15px; font-weight:600; }
+.ms-map { position:relative; max-width:1100px; margin:0 auto; }
+.ms-route { position:absolute; inset:0; width:100%; height:100%; fill:none; overflow:visible; }
+.ms-route path:first-child { stroke:#05004933; stroke-width:3; stroke-dasharray:2 12; stroke-linecap:round; }
+.ms-route path:last-child { stroke:var(--orange); stroke-width:4; stroke-linecap:round; }
+.ms-ship { position:absolute; z-index:3; left:-26px; top:-26px; width:52px; height:52px; display:grid; place-items:center; border-radius:50%; background:var(--navy); color:#fff; box-shadow:0 0 0 7px #ff642833,0 0 30px #ff6428aa; }
+.mer .ms-list { list-style:none; margin:0; padding:0; }
+.ms-item { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); align-items:center; padding:36px 0; }
+.ms-dot { grid-column:6; grid-row:1; justify-self:center; z-index:1; width:52px; height:52px; display:grid; place-items:center; border-radius:16px; background:#fff; border:2px solid #05004926; transform:rotate(45deg); transition:transform .5s,background .3s,border-color .3s; }
+.ms-dot svg { transform:rotate(-45deg); }
+.ms-card { grid-column:1 / 5; grid-row:1; min-width:0; overflow-wrap:anywhere; }
+.ms-item:nth-child(even) .ms-dot { grid-column:7; }
+.ms-item:nth-child(even) .ms-card { grid-column:9 / 13; }
+.ms-item.is-on .ms-dot { background:var(--orange); border-color:var(--orange); transform:rotate(225deg) scale(1.12); }
+.ms-item.is-on .ms-dot svg { transform:rotate(-225deg); }
+.mer .ms-card > div { padding:28px; border-radius:22px; background:#fff; border:1px solid #05004917; box-shadow:0 20px 44px -30px #050049; transition:transform .3s,border-color .3s; }
+.mer .ms-item.is-on .ms-card > div { border-color:var(--orange); }
+.mer .ms-card > div:hover { transform:translateY(-6px); }
+.mer .ms-card h3 { font-size:21px; margin:0 0 8px; color:inherit; }
+.mer .ms-card p { font-size:15px; line-height:1.65; margin:0; opacity:.8; }
+html[data-theme="dark"] .mer .ms { background:#03002b; color:#fbf9f8; }
+html[data-theme="dark"] .mer .ms-card > div, html[data-theme="dark"] .ms-dot { background:var(--navy,#050049); }
+html[data-theme="dark"] .ms-item.is-on .ms-dot { background:#ff6428; }
+html[data-theme="dark"] .ms-route path:first-child { stroke:#ffffff40; }
+@media (max-width:760px) {
+  .ms-item { grid-template-columns:56px minmax(0,1fr); column-gap:18px; padding:18px 0; }
+  .ms-item .ms-dot, .ms-item:nth-child(even) .ms-dot { grid-column:1; }
+  .ms-item .ms-card, .ms-item:nth-child(even) .ms-card { grid-column:2; }
+}
+@media (prefers-reduced-motion:reduce) { .ms-ship { display:none; } .ms-dot, .mer .ms-card > div { transition:none; } }
+
+.ms-digit > span { display:block; transform:translateY(calc(var(--n) * -1em)); }
+.ms-digit b { display:flex; justify-content:center; height:1em; }
+.ms-digit i { font-style:normal; }

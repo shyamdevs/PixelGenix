@@ -41,6 +41,7 @@ import {
 import { ArticleBook } from "../public/BlogBook";
 import { City, Journey, Toolkit } from "./Chapters";
 import "./home.css";
+import Milestones from "./Milestones";
 const icons = [
     Monitor,
     Smartphone,
@@ -474,19 +475,7 @@ export default function Home({ menu = [], demo }) {
       {!!industries.length && <City rows={industries} icons={sectors} />}
       <Journey stages={process} />
       {!!tools.length && <Toolkit tools={tools} groups={groups} />}
-      {!!achievements.length && (
-        <section className="hz-achieve">
-          <Heading tag="Milestones">Achievements & statistics.</Heading>
-          <div className="hz-two">
-            {achievements.map((r) => (
-              <article key={r.id}>
-                <h3>{r.title}</h3>
-                <p>{r.body}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
+      <Milestones highlights={highlights} rows={achievements} />
       {!!testimonials.length && <Quotes rows={testimonials} />}
       {!!posts.length && (
         <section className="hz-blog">
