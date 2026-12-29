@@ -95,7 +95,7 @@ export default function HomePage() {
       <HomeSections menu={menu} />
       
       </main>
-      <SiteFooter />
+      <SiteFooter menu={menu} />
     </>
   );
 }

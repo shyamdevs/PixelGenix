@@ -36,7 +36,7 @@ export default function SiteFooter({ menu = [] }) {
             <p className="pgf-about">{cta.text}</p>
             <div className="pgf-contact">
               {contact.email && <div className="pgf-row"><Mail size={15} /><FooterLink href={`mailto:${contact.email}`}>{contact.email}</FooterLink></div>}
-              {contact.phone && <div className="pgf-row"><Phone size={15} /><FooterLink href={`tel:${contact.phone.replace(/\s/g, "")}`}>{contact.phone}</FooterLink></div>}
+              {[contact.phone, contact.phone2].filter(Boolean).map(phone => <div key={phone} className="pgf-row"><Phone size={15} /><FooterLink href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</FooterLink></div>)}
             </div>
             <div><LocalTime /></div>
             <a href={cta.href} className="pgf-cta">{cta.label}<ArrowUpRight size={16} /></a>

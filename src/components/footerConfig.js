@@ -15,6 +15,7 @@ export const FOOTER = {
   contact: {
     email: "pixelgenixitsolutions@gmail.com",
     phone: "+91 9079001762",
+    phone2: "+91 8306615443", 
     
     address: "P.no 662, Jyoti Kiran, Vivek Vihar, New Sanganer Road, Sodala, Jaipur - 302019 India",
   },
