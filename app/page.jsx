@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import HomeSections from "../src/components/home/Home";
 import HeroSection from "../src/components/HeroSection";
 import Navbar from "../src/components/Navbar";
 import SiteFooter from "../src/components/SiteFooter";
@@ -91,6 +92,7 @@ export default function HomePage() {
       <Navbar menu={menu} loading={loading} />
       <main>
         <HeroSection />
+      <HomeSections menu={menu} />
       
       </main>
       <SiteFooter />

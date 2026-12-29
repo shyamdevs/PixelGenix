@@ -415,3 +415,16 @@
 .pg-kinetic canvas{display:block;width:100%;aspect-ratio:1;touch-action:pan-y;cursor:grab}
 .pg-kinetic canvas:active{cursor:grabbing}
 @media(max-width:919px){.pg-kinetic{width:min(100%,41svh,400px)}}
+
+.ex-brief label input {
+  width:100%; min-width:0; padding:13px; border:1px solid var(--edge);
+  border-radius:14px; background:var(--tile); color:var(--ink);
+  line-height:1.5; font-family:inherit; font-size:16px; font-weight:400;
+}
+.ex-brief :is(input, textarea,select) {scroll-margin-top:135px}
+.ex-brief .ex-actions {align-items:center;gap:12px 24px}
+.ex-brief .ex-actions .pd-go {justify-content:center;min-height:50px}
+.ex-brief button:disabled {cursor:default;transform:none;box-shadow:none}
+.ex-brief .ex-sheet p:empty {display:none}
+.ex-brief .ex-sheet [role=alert] {color:var(--ink);border-left:3px solid var(--orange);padding-left:10px}
+@media(max-width:600px){.ex-brief .ex-actions .pd-go {width:100%}}

@@ -240,3 +240,17 @@ export function BlogReader({ post, onClose }) {
     <BookModal label={post.title} pages={pages} onClose={onClose} />
   </>;
 }
+
+
+// Reuse the public flipbook and its exact page measurement outside the blog grid.
+export function ArticleBook({post,onClose}) {
+ const sampleRef=useRef(null)
+ const layout=useTextLayout(sampleRef)
+ const pages=useMemo(()=>buildBlogPages(post,layout),[post,layout])
+ return <>
+ {createPortal(<div aria-hidden="true" className="pointer-events-none invisible fixed -left-[9999px] top-0 h-[533px] w-[400px]">
+ <div className="@container relative size-full"><TextPage title="x" number={1} regionRef={sampleRef} blocks={[{t:"h",text:"x"},{t:"p",text:"x"},{t:"li",text:"x"}]}/></div>
+ </div>, document.body)}
+ <BookModal label={post.title} pages={pages} onClose={onClose}/>
+ </>
+}
