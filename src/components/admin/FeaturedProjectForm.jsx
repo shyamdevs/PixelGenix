@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import ProjectGalleryFields from "./ProjectGalleryFields";
 import MediaField from "./MediaField";
 import { WEB_TYPES, featuredTypeOf } from "../public/webdev/webProjectsConfig";
 
@@ -8,9 +9,10 @@ const Text = ({ label, value, onChange, max = 120, placeholder, wide }) => <labe
 
 /** Add / edit form of ONE featured project. Nothing is stored until "Add project" / "Update project" is pressed (same flow as the Videos page). */
 export default function FeaturedProjectForm({ initial, token, onSubmit, onCancel }) {
+  const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState(initial);
   const [busy, setBusy] = useState({});
-  const uploading = busy.image || busy.video;
+  const uploading = busy.image || busy.video || adding;
   const [error, setError] = useState("");
   const set = change => { setDraft(current => ({ ...current, ...change })); setError(""); };
   const submit = () => {
@@ -29,11 +31,12 @@ export default function FeaturedProjectForm({ initial, token, onSubmit, onCancel
     <div className="mt-3 grid gap-3 sm:grid-cols-2">
       <Text label="Title" value={draft.title} onChange={title => set({ title })} />
       <Text label="Category (e.g. E-commerce)" value={draft.category} max={80} onChange={category => set({ category })} />
-      <label className="sm:col-span-2 text-[11px] font-semibold text-pg-ink">Description ({draft.summary?.length || 0}/200)
+      <label className="sm:col-span-2 text-[11px] font-semibold text-pg-ink">Short description ({draft.summary?.length || 0}/200)
         <textarea rows={3} className={field} placeholder="What did you build for this project?" maxLength={200} value={draft.summary || ""} onChange={e=>set({summary:e.target.value})}/>
       </label>
       <Text label="Live website link (optional, https://...)" value={draft.liveUrl} max={1000} wide onChange={liveUrl => set({ liveUrl })} />
     </div>
+    <ProjectGalleryFields draft={draft} set={set} token={token} busy={adding} onBusy={setAdding}/>
     <div className="mt-3"><MediaField label="Project screenshot (landscape, about 16:10)" imageOnly onBusy={image=>setBusy(prev=>({...prev,image}))} media={draft.image || {}} token={token} onChange={image => set({ image: { ...image, kind: "image" } })} /></div>
     <div className="mt-3">
       <MediaField label="Hover video (optional, direct MP4 or WebM)" videoOnly media={draft.video || {}} token={token}
@@ -49,3 +52,4 @@ export default function FeaturedProjectForm({ initial, token, onSubmit, onCancel
     </div>
   </div>;
 }
+

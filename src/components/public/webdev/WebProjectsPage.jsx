@@ -1,4 +1,6 @@
 "use client";
+import ProjectGallery, { ProjectCaption } from "./ProjectGallery";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import Navbar from "../../Navbar";
@@ -51,14 +53,17 @@ function SearchBar({ list, value, onChange, placeholder }) {
 }
 
 function Card({ p, query, showType }) {
-  const Tag = p.liveUrl ? "a" : "div";
-  const link = p.liveUrl ? { href: p.liveUrl, target: "_blank", rel: "noreferrer" } : {};
+  const [open, setOpen] = useState(false);
   return <motion.article layout="position" className="wpp-card" initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -8% 0px" }}
     exit={{ opacity: 0, scale: 0.94 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
-    <Tag className="wpp-thumb" aria-label={p.title} {...link}><img src={p.image.url} alt={p.title} loading="lazy" decoding="async" draggable={false} />{p.featured && <span className="wpp-feat">★ Featured</span>}{p.liveUrl && <span className="wpp-visit">Visit ↗</span>}</Tag>
-    <h3>{query ? <Bold text={p.title} query={query} /> : p.title}</h3>
+    {open && <ProjectGallery project={p} close={()=>setOpen(false)}/>}
+    <button type="button" className="wpp-thumb" onClick={()=>setOpen(true)} aria-label={p.title}>
+      <img src={p.image.url} alt="" loading="lazy" decoding="async" draggable={false} />
+      {p.featured && <span className="wpp-feat">★ Featured</span>}
+      <ProjectCaption project={p}>{query ? <Bold text={p.title} query={query}/> : p.title}</ProjectCaption>
+    </button>
     {showType && <p>{typeOfSlug(p.type || "static")?.label}</p>}
-    {p.summary && <p>{p.summary}</p>}
+
     {p.tags?.length > 0 && <ul className="wpp-tags">{p.tags.map(t => <li key={t}>{t}</li>)}</ul>}
   </motion.article>;
 }
@@ -125,3 +130,4 @@ export default function WebProjectsPage({ typeSlug }) {
     <SiteFooter menu={menu} />
   </>;
 }
+

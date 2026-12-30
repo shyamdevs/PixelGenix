@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
+import ProjectGalleryFields from "./ProjectGalleryFields";
 import MediaField from "./MediaField";
 import { uid } from "./pageBuilder";
 import { WEB_TYPES } from "../public/webdev/webProjectsConfig";
@@ -17,6 +18,7 @@ const HINT = {
 };
 
 function ProjectForm({ initial, token, onSubmit, onCancel }) {
+  const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState(initial), [busy, setBusy] = useState(false), [error, setError] = useState(""), [tags, setTags] = useState((initial.tags || []).join(", "));
   const set = change => { setDraft(current => ({ ...current, ...change })); setError(""); };
   const submit = () => {
@@ -35,13 +37,14 @@ function ProjectForm({ initial, token, onSubmit, onCancel }) {
     <div className="mt-3 grid gap-3 sm:grid-cols-2">
       <label className="block text-[11px] font-semibold text-pg-ink">Title<input maxLength={120} value={draft.title} onChange={e => set({ title: e.target.value })} className={field} /></label>
       <label className="block text-[11px] font-semibold text-pg-ink">Live website link (optional, https://...)<input maxLength={1000} value={draft.liveUrl || ""} onChange={e => set({ liveUrl: e.target.value })} className={field} /></label>
-      <label className="block text-[11px] font-semibold text-pg-ink sm:col-span-2">Description ({draft.summary?.length || 0}/300)<textarea rows={3} maxLength={300} value={draft.summary || ""} onChange={e => set({ summary: e.target.value })} className={field} placeholder="What did you build for this project?" /></label>
+      <label className="block text-[11px] font-semibold text-pg-ink sm:col-span-2">Short description ({draft.summary?.length || 0}/300)<textarea rows={3} maxLength={300} value={draft.summary || ""} onChange={e => set({ summary: e.target.value })} className={field} placeholder="What did you build for this project?" /></label>
       <label className="block text-[11px] font-semibold text-pg-ink sm:col-span-2">Search keywords (comma separated, optional)<input value={tags} onChange={e => setTags(e.target.value)} className={field} placeholder="restaurant, booking, react" /></label>
     </div>
+    <ProjectGalleryFields draft={draft} set={set} token={token} busy={adding} onBusy={setAdding}/>
     <div className="mt-3"><MediaField label={draft.type === "static" ? "Project screenshot (portrait or square works best)" : "Project screenshot (landscape, about 3:2)"} imageOnly onBusy={setBusy} media={draft.image || {}} token={token} onChange={image => set({ image: { ...image, kind: "image" } })} /></div>
     {error && <p role="alert" className="mt-3 text-[11px] font-semibold text-red-600">{error}</p>}
     <div className="mt-4 flex gap-2">
-      <button type="button" disabled={busy} onClick={submit} className="rounded-xl bg-pg-primary px-5 py-2.5 text-[11px] font-bold text-white transition hover:bg-pg-primary-dark disabled:opacity-50">{initial.title ? "Update project" : "Add project"}</button>
+      <button type="button" disabled={busy || adding} onClick={submit} className="rounded-xl bg-pg-primary px-5 py-2.5 text-[11px] font-bold text-white transition hover:bg-pg-primary-dark disabled:opacity-50">{initial.title ? "Update project" : "Add project"}</button>
       <button type="button" onClick={onCancel} className="rounded-xl border border-pg-primary/15 bg-white px-5 py-2.5 text-[11px] font-bold text-pg-primary transition hover:bg-pg-bg">Cancel</button>
     </div>
   </div>;
@@ -96,3 +99,4 @@ export default function WebProjectsManager({ projects = [], token, onChange }) {
     </section>
   </div>;
 }
+

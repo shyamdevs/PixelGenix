@@ -19,7 +19,7 @@ export const withFeatured = (projects, featured) => {
   const normal = Array.isArray(projects) ? projects : [];
   const lifted = (Array.isArray(featured) ? featured : []).filter(f => f?.title && f?.image?.url).map(f => ({
     id: `featured-${f.id || f.title}`, featured: true, type: featuredTypeOf(f), title: f.title, summary: f.summary || "", liveUrl: f.liveUrl || "",
-    tags: f.category ? [f.category] : [], image: f.image, video: f.video,
+    tags: f.category ? [f.category] : [], image: f.image, video: f.video, gallery: f.gallery, longDescription: f.longDescription,
   }));
   const seen = new Set(lifted.map(p => `${p.type}|${p.title.trim().toLowerCase()}`));
   return [...lifted, ...normal.filter(p => !seen.has(`${p.type || "static"}|${String(p.title || "").trim().toLowerCase()}`))];
@@ -66,3 +66,4 @@ export function highlight(text, query) {
   for (let i = 0; i < text.length; i++) { const last = out[out.length - 1]; if (last && last.hit === mark[i]) last.t += text[i]; else out.push({ t: text[i], hit: mark[i] }); }
   return out;
 }
+

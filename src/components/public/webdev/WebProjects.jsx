@@ -1,4 +1,6 @@
 "use client";
+import ProjectGallery, { ProjectCaption } from "./ProjectGallery";
+
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
@@ -6,6 +8,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { cubicBezier, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { WEB_TYPES, fill, projectsOfType, rand, seeAllHref, typeOfSlug, withFeatured } from "./webProjectsConfig";
 import "./webProjects.css";
+import "./projectDeck.css";
 
 /** Web Development page - the project showcases that follow the featured section: Static (GSAP columns), Dynamic (Motion tiles) and
  *  E-commerce (GSAP shelf). Each one has its category name on the left and "See all" on the right (opens the searchable list).
@@ -53,13 +56,15 @@ const PreviewCtx = createContext(null);
 const snap = el => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
 
 function PreviewProvider({ children }) {
+  const [detail, show] = useState(null);
   const [view, setView] = useState(null), [mounted, setMounted] = useState(false), timer = useRef(0), marked = useRef(null);
   useEffect(() => { setMounted(true); return () => { clearTimeout(timer.current); marked.current?.classList.remove("is-previewing"); }; }, []);
   // The "previewing" look is toggled straight on the tile's DOM node: re-rendering every tile of the page on each hover made the hover lag.
   const mark = useCallback(el => { if (marked.current === el) return; marked.current?.classList.remove("is-previewing"); marked.current = el; el?.classList.add("is-previewing"); }, []);
   const open = useCallback((p, el, touch = false) => {
-    if (!el) return;
+    if (!el || document.querySelector("dialog.px-case[open]")) return;
     clearTimeout(timer.current);
+    touch = touch || window.innerWidth < 720;
     const go = () => { mark(el); setView({ p, touch, rect: snap(el) }); };
     if (touch) go(); else timer.current = setTimeout(go, 40); // tiny "intent" delay: sweeping the mouse across tiles does not flash cards
   }, [mark]);
@@ -72,22 +77,38 @@ function PreviewProvider({ children }) {
   useEffect(() => {
     if (!view) return undefined;
     const off = () => { mark(null); setView(null); }, key = e => { if (e.key === "Escape") off(); };
-    window.addEventListener("scroll", off, { passive: true });
-    window.addEventListener("resize", off);
+    if (!view.touch) {
+      window.addEventListener("scroll", off, { passive: true });
+      window.addEventListener("resize", off);
+    }
     window.addEventListener("keydown", key);
     return () => { window.removeEventListener("scroll", off); window.removeEventListener("resize", off); window.removeEventListener("keydown", key); };
   }, [view, mark]);
-  const value = useMemo(() => ({ open, close, hold }), [open, close, hold]);
+  const value = useMemo(() => ({ open, close, hold, show }), [open, close, hold]);
   return <PreviewCtx.Provider value={value}>
     {children}
-    {mounted && view && createPortal(<PreviewCard view={view} onEnter={hold} onLeave={() => close()} onClose={() => close(true)} />, document.body)}
+    {detail && <ProjectGallery project={detail} close={()=>show(null)}/>}
+    {mounted && !detail && view && createPortal(<PreviewCard view={view} onEnter={hold} onLeave={() => close()} onClose={() => close(true)} />, document.body)}
   </PreviewCtx.Provider>;
 }
 
 function PreviewCard({ view, onEnter, onLeave, onClose }) {
   const ref = useRef(null), [shown, setShown] = useState(false);
   const { p, rect } = view, type = typeOfSlug(p.type || "static");
-  const sheet = view.touch || (typeof window !== "undefined" && window.innerWidth < 720);
+  const sheet = view.touch;
+  const modal = useRef(null);
+  useLayoutEffect(() => {
+    if (!sheet) return;
+    const node = modal.current;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    node.showModal();
+    return () => {
+      root.style.overflow = previous;
+      node.close();
+    };
+  }, [sheet]);
   const place = useMemo(() => {
     if (sheet) return { side: "sheet" };
     const vw = window.innerWidth, w = Math.round(Math.min(380, Math.max(290, rect.width * 1.65)));
@@ -103,10 +124,9 @@ function PreviewCard({ view, onEnter, onLeave, onClose }) {
     return () => cancelAnimationFrame(id);
   }, [sheet, rect]);
   const tags = (p.tags || []).slice(0, 3);
-  return <>
-    {sheet && <div className="wp-scrim" data-show={shown} onClick={onClose} aria-hidden="true" />}
-    <div ref={ref} className="wp-pop" role="dialog" aria-label={p.title} data-side={place.side} data-show={shown}
-      style={sheet ? undefined : { left: place.left, width: place.width }} onPointerEnter={onEnter} onPointerLeave={e => { if (e.pointerType === "mouse") onLeave(); }}>
+  const card = (
+    <div ref={ref} className="wp-pop" role={sheet ? undefined : "dialog"} aria-label={p.title} data-side={place.side} data-show={shown}
+      style={sheet ? undefined : { left: place.left, width: place.width }} onPointerEnter={onEnter} onPointerLeave={e => { if (!sheet && e.pointerType === "mouse") onLeave(); }}>
       <div className="wp-pop-media">
         {p.video?.url ? <video src={p.video.url} poster={p.image.url} muted autoPlay loop playsInline onError={e => { e.currentTarget.hidden = true; }} /> : null}
         <img src={p.image.url} alt="" draggable={false} />
@@ -125,25 +145,33 @@ function PreviewCard({ view, onEnter, onLeave, onClose }) {
         </div>
       </div>
     </div>
-  </>;
+  );
+  if (!sheet) return card;
+  return <dialog className="wp-phone-dialog" ref={modal} data-lenis-prevent=""
+    aria-label={p.title} onCancel={onClose}
+    onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
+    {card}
+  </dialog>;
 }
 
 function Tile({ p, className = "", style, tag = "" }) {
   const ctx = useContext(PreviewCtx), ref = useRef(null), touch = useRef(false);
-  const Tag = p.liveUrl ? "a" : "div";
-  const link = p.liveUrl ? { href: p.liveUrl, target: "_blank", rel: "noreferrer" } : {};
-  return <Tag ref={ref} className={`wp-tile ${className}`} style={style} aria-label={p.title} {...link}
-    tabIndex={0}
-    onPointerEnter={e => { if (e.pointerType === "mouse") ctx?.open(p, ref.current); }}
-    onPointerLeave={e => { if (e.pointerType === "mouse") ctx?.close(); }}
+  return <button type="button" ref={ref} className={`wp-tile ${className}`} style={style} aria-label={p.title} aria-haspopup="dialog"
+    onPointerEnter={e => { if (e.pointerType === "mouse" && window.innerWidth >= 720) { touch.current = false; ctx?.open(p, ref.current); } }}
+    onPointerLeave={e => { if (!touch.current && e.pointerType === "mouse") ctx?.close(); }}
     onPointerDown={e => { touch.current = e.pointerType !== "mouse"; }}
-    onFocus={e => { if (e.target.matches?.(":focus-visible")) ctx?.open(p, ref.current); }}
-    onBlur={() => ctx?.close()}
-    onClick={e => { if (touch.current && ctx) { e.preventDefault(); ctx.open(p, ref.current, true); } touch.current = false; }}>
+    onFocus={e => { if (!touch.current && window.innerWidth >= 720 && e.target.matches?.(":focus-visible")) ctx?.open(p, ref.current); }}
+    onBlur={() => { if (!touch.current) ctx?.close(); }}
+    onClick={() => {
+      touch.current = true;
+      ctx.close(true);
+      ctx.show(p);
+    }}>
     <img src={p.image.url} alt={p.title} loading="lazy" decoding="async" draggable={false} />
     {p.featured ? <span className="wp-tag wp-tag-feat">★ Featured</span> : tag && <span className="wp-tag">{tag}</span>}
+    <ProjectCaption project={p}/>
     <span className="wp-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="currentColor" /></svg></span>
-  </Tag>;
+  </button>;
 }
 
 const Shell = ({ type, innerRef, height, heightM, children, count }) => <section ref={innerRef} className="wp-block" data-type={type.id} style={{ "--wp-h": height, "--wp-hm": heightM }} aria-label={type.full}>
@@ -157,9 +185,26 @@ const Shell = ({ type, innerRef, height, heightM, children, count }) => <section
 </section>;
 
 /* ---------- STATIC: columns rise from below, centre column first, forming a pyramid, then settle into an even grid (GSAP) ---------- */
+function CompactProjects({ type, items }) {
+  const [page, setPage] = useState(0);
+  const pages = Math.ceil(items.length / 4);
+  const current = Math.min(page, pages - 1);
+  return <Shell type={type} height="auto" heightM="auto" count={items.length}>
+    <div key={current} className="wp-compact" aria-live="polite">
+      {items.slice(current * 4, current * 4 + 4).map((p,i) =>
+        <Tile key={p.id || i} p={p} className="wp-deck-tile" style={{"--delay":i*55+"ms"}} />)}
+    </div>
+    {pages > 1 && <nav className="wp-pager" aria-label={type.label+" projects"}>
+      <button type="button" aria-label="Previous projects" onClick={()=>setPage((current+pages-1)%pages)}>←</button>
+      <span>{current+1} / {pages}</span>
+      <button type="button" aria-label="Next projects" onClick={()=>setPage((current+1)%pages)}>→</button>
+    </nav>}
+  </Shell>;
+}
+
 function StaticBlock({ type, items }) {
-  const ref = useRef(null), reduced = useReduced(), cols = useCols(7, 5, 3), rows = cols === 3 ? 4 : 3;
-  const tiles = fill(items, cols * rows);
+  const ref = useRef(null), reduced = useReduced(), cols = 4, rows = items.length > 4 ? 2 : 1;
+  const tiles = items.slice(0, cols * rows);
   useScrollTimeline(ref, (tl, el) => {
     const list = gsap.utils.toArray(".wp-col", el), mid = (list.length - 1) / 2 || 1;
     list.forEach((col, i) => {
@@ -171,8 +216,8 @@ function StaticBlock({ type, items }) {
   return <Shell type={type} innerRef={ref} height={reduced ? "auto" : "250vh"} heightM={reduced ? "auto" : "150vh"} count={items.length}>
     <div className="wp-stage wp-static" style={{ "--cols": cols, "--rows": rows }}>
       <div className="wp-cols">
-        {Array.from({ length: cols }, (_, c) => <div className="wp-col" key={c}>
-          {Array.from({ length: rows }, (_, r) => <Tile key={r} p={tiles[c + r * cols]} />)}
+        {Array.from({ length: Math.min(cols, tiles.length) }, (_, c) => <div className="wp-col" key={c}>
+          {tiles.filter((_,i) => i % cols === c).map((p,r) => <Tile key={p.id || r} p={p} className="wp-deck-tile" />)}
         </div>)}
       </div>
     </div>
@@ -183,7 +228,7 @@ function StaticBlock({ type, items }) {
 function MotionTile({ p, i, cols, rows, progress, reduced }) {
   const c = i % cols, r = Math.floor(i / cols), cx = (cols - 1) / 2;
   const j = k => rand(i + 1, k) - 0.5;
-  const end = 0.62 + rand(i + 1, 9) * 0.34; // tiles do not all land together
+  const end = 0.53 + rand(i + 1, 9) * 0.25; // tiles do not all land together
   const ease = cubicBezier(0.4, 0, 0.2, 1); // gentle, so the motion follows the scroll instead of finishing early
   const from = { x: (cx - c) * 92 + j(1) * 40, y: (rows - r) * 78 + 60 + j(2) * 50, rx: 50 + rand(i, 3) * 30, ry: j(4) * 110, sk: j(5) * 34, sc: 0.22 + rand(i, 6) * 0.2 };
   // One combined transform per tile (it used to be seven separate motion values per tile - too heavy for phones).
@@ -193,12 +238,12 @@ function MotionTile({ p, i, cols, rows, progress, reduced }) {
   });
   const opacity = useTransform(progress, [0, 0.12, end], [0, 0.9, 1]);
   return <motion.div className="wp-mcell" style={reduced ? undefined : { transform, opacity }}>
-    <Tile p={p} />
+    <Tile p={p} className="wp-deck-tile" />
   </motion.div>;
 }
 function DynamicBlock({ type, items }) {
-  const ref = useRef(null), reduced = useReducedMotion(), cols = useCols(5, 4, 3), rows = cols === 3 ? 5 : 4;
-  const tiles = fill(items, cols * rows);
+  const ref = useRef(null), reduced = useReducedMotion(), cols = 4, rows = items.length > 4 ? 2 : 1;
+  const tiles = items.slice(0, cols * rows);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 55%", "end end"] });
   return <Shell type={type} innerRef={ref} height={reduced ? "auto" : "320vh"} heightM={reduced ? "auto" : "170vh"} count={items.length}>
     <div className="wp-stage wp-dynamic" style={{ "--cols": cols, "--rows": rows }}>
@@ -233,9 +278,11 @@ function EcomBlock({ type, items }) {
 export default function WebProjects({ projects = [], featured = [] }) {
   const all = useMemo(() => withFeatured(projects, featured), [projects, featured]); // each type shows its own featured projects first, labelled "Featured"
   const groups = WEB_TYPES.map(type => ({ type, items: projectsOfType(all, type.id) })).filter(g => g.items.length);
+  const compact = useCols(false, true, true);
   if (!groups.length) return null;
-  const Block = { static: StaticBlock, dynamic: DynamicBlock, ecommerce: EcomBlock };
+  const Block = { static: compact ? CompactProjects : StaticBlock, dynamic: compact ? CompactProjects : DynamicBlock, ecommerce: EcomBlock };
   return <PreviewProvider><div className="wp" id="website-projects">
     {groups.map(({ type, items }) => { const B = Block[type.id]; return <B key={type.id} type={type} items={items} />; })}
   </div></PreviewProvider>;
 }
+

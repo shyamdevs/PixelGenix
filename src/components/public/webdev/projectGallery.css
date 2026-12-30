@@ -1,0 +1,58 @@
+.px-case-caption {
+  display:flex; flex-direction:column; gap:4px; text-align:left;
+  position:absolute; inset:auto 0 0; z-index:2; pointer-events:none;
+  background:linear-gradient(transparent,rgba(3,14,36,.78) 42%,#020c22f5);
+  padding:42px clamp(12px,1.25vw,22px) 16px; color:white; overflow-wrap:anywhere;
+}
+.px-case-caption strong,.px-case-caption>span {
+  display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden;
+  -webkit-line-clamp:1; font:800 clamp(15px,1.2vw,21px)/1.22 Manrope,sans-serif;
+}
+.px-case-caption>span { -webkit-line-clamp:2; color:#e3efff; font:400 clamp(12px,.9vw,15px)/1.4 "DM Sans",sans-serif }
+.wp-tile.is-previewing .px-case-caption {opacity:.45}
+button.wp-tile,button.wpp-thumb,button.wdf-card {border:0;padding:0;cursor:pointer}
+button.wpp-thumb {width:100%}
+.wpp-card:has(.px-case-caption) {cursor:pointer}
+.wdf-card .px-case-caption {padding:25px 9px 9px}
+.wdf-card .px-case-caption strong {font-size:13px}
+.wdf-card .px-case-caption>span {font-size:11px;-webkit-line-clamp:1}
+.px-case {
+  --page:#f4faff;--panel:white;--tone:#e7f6ff;--ink:#0a3976;--copy:#425675;--line:#dae5f0;
+  position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;
+  background:var(--page);color:var(--ink);padding:0 clamp(15px,2.6vw,54px) 40px;
+  border:0;overscroll-behavior:contain;overflow:auto;font:16px/1.6 "DM Sans",sans-serif;overflow-wrap:anywhere;
+}
+.px-case,.px-case * {box-sizing:border-box}
+html[data-theme=dark] .px-case {--page:#071327;--panel:#102344;--tone:#0b1b35;--ink:#e7f6ff;--copy:#bfd5ef;--line:#274264}
+.px-case-top {position:sticky;top:0;z-index:5;background:var(--page);padding:14px 0}
+.px-case button,.px-case-live {display:grid;place-items:center;cursor:pointer;background:var(--panel);color:var(--ink);border:1px solid var(--line);width:44px;height:44px;border-radius:50%;padding:0}
+.px-case :is(button,a):is(:hover,:focus-visible) {outline:2px solid #309cda;outline-offset:2px}
+.px-case-layout {display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,26vw,480px);align-items:start;gap:clamp(18px,1.6vw,36px);max-width:1860px;margin:auto}
+.px-case-stage,.px-case aside,.px-case-panel {border-radius:24px;border:1px solid var(--line);padding:clamp(16px,1.65vw,34px)}
+.px-case-stage {position:sticky;top:72px;background:var(--tone);height:calc(100dvh - 100px);display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;touch-action:pan-y pinch-zoom}
+.px-case-stage>img {display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 15px 16px #00285a18)}
+.px-case-nav {display:flex;align-items:center;justify-content:center;gap:18px;font-size:14px;font-weight:bold}
+.px-case aside {background:var(--panel);box-shadow:0 12px 38px #16456809}
+.px-case h2 {margin:0 0 18px;font:800 clamp(22px,1.55vw,32px)/1.25 Manrope,sans-serif}
+.px-case-panel {background:var(--page);padding:13px;border-radius:16px;font-size:13px;color:var(--copy)}
+.px-case-panel b {color:var(--ink);font-size:15px}
+.px-case-thumbs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.px-case-thumbs button {width:100%;height:auto;aspect-ratio:1.38;border-radius:10px;overflow:hidden}
+.px-case-thumbs button[aria-pressed=true]{outline:3px solid #33a6e6}
+.px-case-thumbs img {width:100%;height:100%;object-fit:cover;min-height:0}
+.px-case-live {width:100%;height:52px;display:flex;justify-content:center;gap:9px;background:var(--page);border-radius:14px;margin-top:18px;font-weight:700;text-decoration:none}
+.px-case p {white-space:pre-line;font-size:15px;line-height:1.8;color:var(--copy);margin:22px 0 0}
+@media(max-width:840px) {
+ .px-case-layout {grid-template-columns:100%;gap:14px}
+ .px-case-stage {position:relative;top:auto;height:clamp(255px,49svh,480px);padding:12px}
+ .px-case-top {padding:9px 0}
+ .px-case-thumbs {display:flex;overflow:auto;padding:4px;scroll-snap-type:x proximity}
+ .px-case-thumbs button {flex:0 0 85px;scroll-snap-align:center}
+ .px-case-caption {padding:28px 10px 12px}
+ .px-case-caption>span {font-size:12px}
+}
+@media(prefers-reduced-motion:no-preference) {
+ .px-case[open] .px-case-layout {animation:px-arrive .4s ease-out both}
+ .px-case-stage>img {animation:px-arrive .32s cubic-bezier(.19,.9,.3,1) both}
+ @keyframes px-arrive {from{opacity:0;transform:translateY(10px) scale(.99)}}
+}

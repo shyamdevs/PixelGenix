@@ -9,7 +9,7 @@ const fields = {
   industries: ["title", "body", "symbol"],
   tools: ["title", "category", "image"],
   achievements: ["title", "body"],
-  testimonials: ["title", "role", "body", "image"],
+  testimonials: ["title", "rating", "reviewDate", "reviewCount", "role", "body", "image"],
 };
 const input =
   "mt-2 block w-full rounded-xl border p-3 text-sm text-pg-primary bg-white";
@@ -39,7 +39,10 @@ export default function Editor({ token }) {
         achievements: "Verified result or milestone",
       }[key] || "Name",
     body: key === "testimonials" ? "Approved quote" : "Short description",
-    role: "Role and company",
+    role: "Role and company (optional fallback)",
+    rating: "Rating (1–5 stars, optional)",
+    reviewDate: "Review date (optional)",
+    reviewCount: "Reviewer’s total reviews (optional)",
     url:
       key === "services"
         ? "Learn More URL (optional, auto-matched by icon)"
@@ -201,7 +204,11 @@ export default function Editor({ token }) {
                                 : 160
                         }
                         defaultValue={draft?.[k]}
-                        required={k !== "url" || key === "projects"}
+                        {...(k === "rating" ? {type:"number",min:1,max:5,step:1}
+                          : k === "reviewCount" ? {type:"number",min:1,max:99999999,step:1}
+                          : k === "reviewDate" ? {type:"date",max:new Date().toISOString().slice(0,10)}
+                          : {})}
+                        required={key === "testimonials" ? ["title","body"].includes(k) : k !== "url" || key === "projects"}
                       />
                     )}
                   </label>

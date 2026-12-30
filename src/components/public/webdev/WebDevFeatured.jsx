@@ -1,4 +1,6 @@
 "use client";
+import ProjectGallery, { ProjectCaption } from "./ProjectGallery";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   featuredItems,
@@ -45,8 +47,8 @@ export default function WebDevFeatured({
   }, [projects]);
   const root = useRef(null);
   const [active, setActive] = useState(null);
-  const itemShown = items[active];
-  const touch = useRef(false);
+  const itemShown = active == null ? null : items[active % items.length];
+  const [detail, show] = useState(null);
   const count = items.length;
   const angles = useMemo(() => sphereAngles(Math.max(32, count)), [count]);
   useEffect(() => {
@@ -61,6 +63,7 @@ export default function WebDevFeatured({
       data-count={count}
       aria-label={settings.gridLabel}
     >
+      {detail && <ProjectGallery project={detail} close={()=>show(null)}/>}
       <div className="wdf-stage" data-stage="">
         <div className="wdf-sky" />
         <div className="wdf-ambient" aria-hidden="true">
@@ -112,7 +115,7 @@ export default function WebDevFeatured({
         {Array.from({ length: Math.max(12, count) }, (_, i) => {
           const item = items[i % count];
           return (
-            <a
+            <button type="button"
               key={i}
               data-panel=""
               tabIndex={0}
@@ -122,27 +125,12 @@ export default function WebDevFeatured({
               onPointerLeave={(e) => {
                 if (e.pointerType === "mouse") setActive(null);
               }}
-              onPointerDown={(e) => {
-                touch.current = e.pointerType !== "mouse";
-              }}
               onFocus={(e) => {
                 if (e.target.matches(":focus-visible")) setActive(i);
               }}
               onBlur={() => setActive(null)}
-              onClick={(e) => {
-                if (touch.current && e.detail && active !== i) {
-                  e.preventDefault();
-                  setActive(i);
-                }
-                touch.current = false;
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setActive(null);
-              }}
+              onClick={() => show(item)}
               className="wdf-card"
-              href={item.liveUrl || undefined}
-              target="_blank"
-              rel="noreferrer"
               aria-label={item.title}
             >
               <img
@@ -165,7 +153,8 @@ export default function WebDevFeatured({
                   }}
                 />
               )}
-            </a>
+              <ProjectCaption project={item}/>
+            </button>
           );
         })}
         <div className="wdf-bar" data-label="">
@@ -210,3 +199,4 @@ export default function WebDevFeatured({
     </section>
   );
 }
+
