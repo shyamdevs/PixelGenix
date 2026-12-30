@@ -1,0 +1,331 @@
+.ix .ip-dialog {
+  width: min(94vw, 1010px);
+  max-width: none;
+  max-height: 90dvh;
+  margin: auto;
+  border: 0;
+  padding: 0;
+  border-radius: 26px;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--sheet);
+  box-shadow: 0 40px 100px #00102c50;
+  overscroll-behavior: contain;
+}
+.ip-dialog::backdrop {
+  background: rgba(4, 19, 45, 0.66);
+  backdrop-filter: blur(10px);
+}
+.ix .ip-close {
+  position: absolute;
+  top: 17px;
+  right: 18px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  height: 40px;
+  width: 40px;
+  background: var(--sheet);
+  z-index: 3;
+  box-shadow: 0 3px 12px #041c450b;
+}
+.ix .ip-close:hover {
+  background: var(--ice);
+}
+.ix .ip-close:hover svg {
+  transform: rotate(90deg);
+}
+.ip-shell {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  max-height: 90dvh;
+}
+.ip-side {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3.4vh, 32px);
+  padding: clamp(22px, 2.5vw, 34px);
+  color: white;
+  background:
+    radial-gradient(ellipse at 85% 0%, #21529b, transparent 68%),
+    linear-gradient(150deg, #0e326e, #061833 94%);
+  overflow: hidden;
+}
+.ip-lines {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  color: #89bcff21;
+  z-index: -1;
+  pointer-events: none;
+}
+.ip-portrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 18px;
+  flex: none;
+  background: #234672;
+  display: grid;
+  place-items: center;
+  font:
+    700 42px Manrope,
+    sans-serif;
+  box-shadow: 0 16px 32px #00122a38;
+  max-width: min(100%, calc(90dvh - 245px));
+}
+.ip-portrait img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ip-portrait .ip-fill {
+  object-fit: cover;
+  filter: blur(17px) brightness(0.76);
+  transform: scale(1.22);
+}
+.ip-portrait .ip-photo {
+  object-fit: contain;
+}
+.ip-name {
+  width: 100%;
+  min-width: 0;
+  position: relative;
+}
+.ip-status,
+.ip-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font:
+    700 11px/1.5 "DM Sans",
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.ip-status {
+  color: #c5dcff;
+}
+.ip-status:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: #62edbd;
+  box-shadow: 0 0 0 4px #62edbd1c;
+  border-radius: 50%;
+}
+.ip-status[data-past="true"]:before {
+  background: #9bd2ff;
+  box-shadow: 0 0 0 4px #9bd2ff21;
+}
+.ix .ip-name h3 {
+  color: white;
+  font:
+    750 clamp(26px, 2.8vw, 39px)/1.12 Manrope,
+    sans-serif;
+  letter-spacing: -0.05em;
+  margin: 12px 0 7px;
+  text-wrap: balance;
+}
+.ix .ip-name p {
+  color: #c8dafa;
+  font-size: clamp(15px, 1.35vw, 18px);
+  line-height: 1.45;
+}
+.ix .ip-name a {
+  margin-top: 18px;
+  border-bottom: 1px solid #ffffff66;
+  padding-bottom: 3px;
+  color: white;
+  font-size: 14px;
+}
+.ip-details {
+  min-height: 0;
+  max-height: 90dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #94aec16b transparent;
+  overscroll-behavior: contain;
+  padding: clamp(30px, 3.5vw, 48px);
+}
+.ip-details:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -4px;
+}
+.ip-label {
+  color: var(--blue);
+  padding-right: 42px;
+}
+.ip-label:before {
+  content: "";
+  width: 28px;
+  height: 3px;
+  background: #ff792e;
+}
+.ip-details dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 32px;
+  margin: 26px 0 0;
+}
+.ip-details dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--mut);
+  font-size: 14px;
+}
+.ip-details dd {
+  margin: 4px 0 0;
+  font:
+    750 17px/1.35 Manrope,
+    sans-serif;
+  letter-spacing: -0.035em;
+}
+.ip-skills,
+.ip-copy {
+  margin-top: 24px;
+  padding-top: 23px;
+  border-top: 1px solid var(--line);
+}
+.ix .ip-dialog h4 {
+  font-size: 20px;
+  letter-spacing: -0.04em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ip-dialog h4 svg,
+.ip-dialog dt svg {
+  color: var(--blue);
+}
+.ix .ip-skills ul {
+  padding: 0;
+  margin: 13px 0 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ip-skills li {
+  padding: 6px 11px;
+  background: var(--ice);
+  border-radius: 8px;
+  font:
+    650 13px/1.4 "DM Sans",
+    sans-serif;
+}
+.ix .ip-copy p {
+  font:
+    450 16px/1.72 "DM Sans",
+    sans-serif;
+  color: var(--mut);
+  white-space: pre-line;
+  margin-top: 12px;
+}
+@media (min-width: 741px) and (min-height: 481px) {
+  .ip-side {
+    max-height: 90dvh;
+    overflow-y: auto;
+    justify-content: safe center;
+  }
+  .ip-name {
+    flex: none;
+  }
+  .ip-portrait {
+    min-width: 96px;
+  }
+}
+@media (max-width: 740px), (max-height: 480px) {
+  .ix .ip-dialog {
+    border-radius: 20px;
+    width: min(94vw, 555px);
+  }
+  .ip-shell {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  .ip-side {
+    display: grid;
+    grid-template-columns: 32% 1fr;
+    gap: 18px;
+    padding: 24px 20px;
+  }
+  .ip-portrait {
+    max-width: 100%;
+    min-width: 0;
+    border-radius: 13px;
+  }
+  .ix .ip-name h3 {
+    font-size: clamp(22px, 5.6vw, 29px);
+    margin: 7px 0;
+  }
+  .ip-status {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    padding-right: 26px;
+  }
+  .ix .ip-name p {
+    font-size: 14px;
+  }
+  .ix .ip-name a {
+    margin-top: 9px;
+  }
+  .ip-details {
+    overflow: visible;
+    max-height: none;
+    padding: 24px 20px;
+  }
+  .ip-details dl {
+    margin-top: 18px;
+    gap: 15px 22px;
+  }
+  .ip-details dd {
+    font-size: 15px;
+  }
+  .ix .ip-close {
+    width: 34px;
+    height: 34px;
+    right: 9px;
+    top: 9px;
+  }
+  .ix .ip-copy p {
+    font-size: 15px;
+  }
+  .ip-lines {
+    width: 60%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ip-dialog[open] {
+    animation: ipOpen 0.41s cubic-bezier(0.2, 0.82, 0.18, 1) both;
+  }
+  .ip-dialog[open] .ip-name,
+  .ip-dialog[open] .ip-details > * {
+    animation: ipIn 0.45s 0.09s backwards;
+  }
+  .ip-dialog[open] .ip-details > .ip-copy {
+    animation-delay: 0.16s;
+  }
+  @keyframes ipOpen {
+    from {
+      opacity: 0;
+      transform: translateY(14px) scale(0.975);
+    }
+  }
+  @keyframes ipIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

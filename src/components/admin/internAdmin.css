@@ -1,0 +1,74 @@
+.im-panel {
+  border: 1px solid #c8e0ef;
+  border-radius: 20px;
+  background: white;
+  padding: clamp(16px, 3vw, 38px);
+  color: #102e5b;
+  font:
+    14px/1.55 "DM Sans",
+    sans-serif;
+  min-width: 0;
+}
+.im-panel,
+.im-panel form,
+.im-list {
+  display: grid;
+  gap: 17px;
+}
+.im-tools,
+.im-list article,
+.im-panel .im-check {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.im-list article {
+  border-top: 1px solid #deebf7;
+  padding: 14px 0;
+}
+.im-list article > div {
+  flex: 1;
+  min-width: 160px;
+  overflow-wrap: anywhere;
+}
+.im-list img {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.im-panel label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.im-panel :is(input:not([type="checkbox"]), textarea, select),
+.im-panel button,
+.im-tools span {
+  border: 1px solid #c7daee;
+  border-radius: 10px;
+  background: #f6fbff;
+  color: #133e78;
+  padding: 11px;
+  font: inherit;
+  min-width: 0;
+}
+.im-panel button {
+  cursor: pointer;
+  font-weight: bold;
+}
+.im-panel .im-save,
+.im-panel button[aria-pressed="true"] {
+  color: white;
+  background: #104793;
+}
+.im-panel [role="status"] {
+  font-weight: bold;
+  color: #954122;
+}
+.im-pair {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+}
