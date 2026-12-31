@@ -23,6 +23,8 @@ import {
   limit,
   validate,
   normalize,
+  registration,
+  registrationInput,
 } from "./fields.mjs";
 import { Upload } from "./Attachment";
 import Paper, { address } from "./Paper";
@@ -95,6 +97,15 @@ function Modal({ value, close, save, preview }) {
             <input
               {...props}
               type={dates.includes(k) ? "date" : "text"}
+              {...(k === "reg"
+                ? {
+                    onInput: registrationInput,
+                    autoCapitalize: "none",
+                    autoCorrect: "off",
+                    spellCheck: false,
+                    autoComplete: "off",
+                  }
+                : {})}
               readOnly={k === "reg" && !!v.revision}
               maxLength={limit(k)}
               list={k === "year" ? "pc-years" : undefined}
@@ -196,8 +207,8 @@ function Modal({ value, close, save, preview }) {
                   ))}
                 </datalist>
                 <p>
-                  Registration numbers are unique and permanent. For a new
-                  number, use a separate record.
+                  Registration numbers are case-sensitive, unique and permanent.
+                  For a new number, use a separate record.
                 </p>
               </>
             ) : step === 1 ? (
@@ -325,7 +336,7 @@ export default function Evaluations({ token }) {
       body: JSON.stringify({
         ...v,
         attachment: toggle ? undefined : v.attachment,
-        reg: normalize(v.reg),
+        reg: registration(v.reg),
       }),
     });
     list((old) => [

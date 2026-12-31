@@ -1,4 +1,5 @@
 "use client";
+import PdfPreview from "./PdfPreview";
 import { useState, useEffect, useRef } from "react";
 import {
   UploadCloud,
@@ -129,11 +130,7 @@ function Original({ file }) {
   return (
     <div className="pc-original">
       {file.type === mime[0] ? (
-        navigator.pdfViewerEnabled ? (
-          <iframe title="Original certificate" src={url} />
-        ) : (
-          <p>{file.name} · Open the downloaded PDF in a PDF reader.</p>
-        )
+        <PdfPreview file={file} />
       ) : (
         <img alt="Uploaded certificate" src={url} />
       )}

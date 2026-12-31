@@ -8,6 +8,7 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { request } from "../../api";
+import { registrationInput, registration } from "./fields.mjs";
 import Paper, { pretty } from "./Paper";
 import { details, notes, signature, criteria, dates } from "./fields.mjs";
 import "./credential.css";
@@ -84,7 +85,7 @@ export default function Verify() {
         method: "POST",
         body: JSON.stringify({
           key,
-          reg: e.currentTarget.elements.reg.value.trim(),
+          reg: registration(e.currentTarget.elements.reg.value),
         }),
       });
       if (location.hash.slice(1) === key) {
@@ -136,12 +137,16 @@ export default function Verify() {
               <>
                 <p>
                   Enter the student registration number printed beside the QR
-                  code on your certificate.
+                  code on your certificate. Match uppercase and lowercase
+                  letters exactly. Space inserts a hyphen.
                 </p>
                 <label>
                   Student reg. no.
                   <input
                     name="reg"
+                    onInput={registrationInput}
+                    autoCapitalize="none"
+                    autoCorrect="off"
                     autoComplete="off"
                     spellCheck="false"
                     maxLength={40}
