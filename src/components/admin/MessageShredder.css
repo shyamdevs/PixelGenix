@@ -1,0 +1,216 @@
+.pgCut {
+  position: fixed;
+  z-index: 9999;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(336px, 94vw);
+  pointer-events: none;
+  font:
+    600 14px/1.4 system-ui,
+    sans-serif;
+}
+.pgCut-stack {
+  max-height: 32dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  scrollbar-width: thin;
+}
+.pgCut-toast,
+.pgCut-toast button {
+  display: flex;
+  align-items: center;
+  border-radius: 32px;
+  color: white;
+}
+.pgCut-toast {
+  background: linear-gradient(140deg, #19233a, #0a101c);
+  padding: 6px 8px 6px 20px;
+  justify-content: space-between;
+  margin: 5px 0;
+  min-height: 54px;
+  animation: pgCut-rise 0.26s ease-out;
+}
+.pgCut-toast button {
+  border: 0;
+  background: #ffffff10;
+  gap: 6px;
+  color: #90d5ff;
+  padding: 11px 13px;
+  font: inherit;
+  cursor: pointer;
+}
+.pgCut-toast button:hover,
+.pgCut-toast button:focus-visible {
+  background: #234d78;
+  color: white;
+}
+.pgCut-toast small {
+  font-variant-numeric: tabular-nums;
+  color: #d6e7fc;
+  width: 24px;
+}
+.pgCut-unit {
+  position: absolute;
+  width: 186px;
+  height: 164px;
+  bottom: 18px;
+  left: 30px;
+  transform: rotate(7deg) skewX(4deg);
+}
+.pgCut-unit:after {
+  content: "";
+  position: absolute;
+  bottom: -3px;
+  left: 15px;
+  width: 171px;
+  height: 16px;
+  z-index: -1;
+  border-radius: 50%;
+  background: #1c20376b;
+  filter: blur(7px);
+}
+.pgCut-bin {
+  position: absolute;
+  bottom: 0;
+  left: 17px;
+  width: 148px;
+  height: 116px;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    #96959fbf,
+    #f2f3f7eb 9%,
+    #dbdae1cf 38%,
+    #eeeff4ee 80%,
+    #b4b3bfef 88%,
+    #cbcbd4ef
+  );
+  box-shadow:
+    inset 0 -6px 7px #17142340,
+    inset 0 20px 20px #24233061;
+  border: 1px solid #91929b;
+  border-radius: 6px 6px 11px 11px;
+  clip-path: polygon(0 0, 100% 0, 95% 100%, 4% 100%);
+}
+.pgCut-bin:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    #ffffff60,
+    transparent 11%,
+    #ffffff5c 14%,
+    transparent 18% 81%,
+    #34343e40 82%,
+    #ffffff66 84%,
+    transparent 94%
+  );
+  border-bottom: 5px solid #2927394a;
+}
+.pgCut-head {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  width: 170px;
+  height: 43px;
+  border-radius: 10px;
+  background: linear-gradient(#494851, #21212b 24%, #17161e 75%, #292731);
+  box-shadow:
+    inset 0 1px 3px #aaa8b191,
+    2px 6px 7px #0003;
+  animation: pgCut-motor 0.075s 0.72s 13 alternate;
+}
+.pgCut-head:after {
+  content: "";
+  position: absolute;
+  right: -15px;
+  top: -8px;
+  width: 21px;
+  height: 40px;
+  background: linear-gradient(90deg, #1e1e29, #0e0d15);
+  transform: skewY(-45deg);
+  border-radius: 3px 9px 5px 1px;
+}
+.pgCut-top {
+  position: absolute;
+  top: -16px;
+  left: 9px;
+  width: 172px;
+  height: 28px;
+  border-radius: 8px;
+  transform: skewX(-37deg);
+  background: linear-gradient(#262531, #454451);
+  box-shadow: inset 0 1px 2px #ffffff69;
+  z-index: 1;
+}
+.pgCut-top:before {
+  content: "";
+  position: absolute;
+  left: 23px;
+  top: 9px;
+  width: 121px;
+  height: 6px;
+  background: #090913;
+  box-shadow: 0 1px 1px #ffffff50;
+  border-radius: 9px;
+}
+.pgCut-head u {
+  position: absolute;
+  z-index: 2;
+  right: 17px;
+  top: 4px;
+  background: #ffab49;
+  width: 9px;
+  height: 3px;
+  border-radius: 3px;
+  box-shadow: 0 0 8px orange;
+}
+.pgCut-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  overflow: hidden;
+}
+.pgCut-stage > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pgCut-bin canvas {
+  width: 100%;
+  height: 100%;
+}
+.pgCut-unit {
+  top: 0;
+  left: 0;
+  bottom: auto;
+  transform-origin: 0 0;
+  filter: drop-shadow(0 10px 12px #19254444);
+  opacity: 0;
+}
+.pgCut-unit[data-position="docked"] .pgCut-head u {
+  background: #74edab;
+  box-shadow: 0 0 8px #5fea88;
+}
+@keyframes pgCut-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes pgCut-motor {
+  to {
+    transform: translateY(1px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pgCut-head,
+  .pgCut-toast {
+    animation: none;
+  }
+}
