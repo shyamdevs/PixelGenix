@@ -24,6 +24,7 @@ import {
   validate,
   normalize,
 } from "./fields.mjs";
+import { Upload } from "./Attachment";
 import Paper, { address } from "./Paper";
 import "./credential.css";
 const endpoint = "/admin/intern-credentials";
@@ -116,7 +117,9 @@ function Modal({ value, close, save, preview }) {
     if (step < 2) return jump(step + 1);
     wait(true);
     try {
-      await save(v);
+      await save(
+        v.attachment === value.attachment ? { ...v, attachment: undefined } : v,
+      );
     } catch (e) {
       err(e.message);
     } finally {
@@ -170,6 +173,7 @@ function Modal({ value, close, save, preview }) {
                   key={t}
                   type="button"
                   aria-pressed={step === i}
+                  disabled={busy}
                   onClick={() => jump(i)}
                 >
                   <Icon />
@@ -243,6 +247,12 @@ function Modal({ value, close, save, preview }) {
                     <div className="pc-grid">{inputs(fields)}</div>
                   </div>
                 ))}
+                <Upload
+                  file={v.attachment}
+                  busy={wait}
+                  error={err}
+                  change={(f) => update("attachment", f)}
+                />
                 <p>
                   Anyone holding the certificate can access these details and
                   ratings. Confirm permission before issuing.
@@ -292,13 +302,41 @@ export default function Evaluations({ token }) {
       live = false;
     };
   }, [token]);
+  async function openRecord(r, preview = false) {
+    try {
+      err("");
+      if (r.attachment && !r.attachment.data) {
+        const { attachment } = await request(endpoint + "/file", {
+          token,
+          method: "POST",
+          body: JSON.stringify({ reg: r.reg, revision: r.revision }),
+        });
+        r = { ...r, attachment };
+      }
+      show({ value: r, preview });
+    } catch (e) {
+      err(e.message);
+    }
+  }
   async function save(v, toggle = false) {
     const { record } = await request(endpoint, {
       token,
       method: "POST",
-      body: JSON.stringify({ ...v, reg: normalize(v.reg) }),
+      body: JSON.stringify({
+        ...v,
+        attachment: toggle ? undefined : v.attachment,
+        reg: normalize(v.reg),
+      }),
     });
-    list((old) => [record, ...old.filter((x) => x.reg !== record.reg)]);
+    list((old) => [
+      {
+        ...record,
+        attachment: record.attachment
+          ? { name: record.attachment.name, type: record.attachment.type }
+          : null,
+      },
+      ...old.filter((x) => x.reg !== record.reg),
+    ]);
     show(toggle || !record.active ? null : { value: record, preview: true });
     err("");
     search("");
@@ -334,15 +372,14 @@ export default function Evaluations({ token }) {
               <strong>{r.name}</strong>
               <p>
                 {r.reg} · {r.active ? "Issued" : "Revoked"}
+                {r.attachment ? " · Uploaded certificate" : ""}
               </p>
             </div>
             <div className="pc-actions">
               {r.active && (
-                <button onClick={() => show({ value: r, preview: true })}>
-                  Certificate
-                </button>
+                <button onClick={() => openRecord(r, true)}>Certificate</button>
               )}
-              <button onClick={() => show({ value: r })}>Edit</button>
+              <button onClick={() => openRecord(r)}>Edit</button>
               <button
                 onClick={() => {
                   if (

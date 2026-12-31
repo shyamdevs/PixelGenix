@@ -87,7 +87,15 @@ async function draw(r, link) {
   text("AUTHORIZED SIGNATORY", 1030, 18, gold, undefined, 1300);
   return canvas.toDataURL("image/png");
 }
+import { AttachedPaper } from "./Attachment";
 export default function Paper({ record: r, secret }) {
+  if (r.attachment?.data)
+    return (
+      <AttachedPaper file={r.attachment} reg={r.reg} link={address(secret)} />
+    );
+  return <Generated record={r} secret={secret} />;
+}
+function Generated({ record: r, secret }) {
   const [src, set] = useState(""),
     [error, err] = useState(""),
     [busy, setBusy] = useState(false);
