@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Menu, Save } from "lucide-react";
+import Evaluations from "../credentials/Evaluations";
 import HomeEditor from "../home/Editor";
 import ClickSoundPanel from "./ClickSoundPanel";
 import AdminWorkspaceSidebar from "./AdminWorkspaceSidebar";
@@ -56,7 +57,7 @@ export default function AdminDashboard({ token, onLogout }) {
           </div>
           <a href="/" target="_blank" rel="noreferrer" className="hidden whitespace-nowrap pt-2 text-xs font-bold text-pg-secondary-ink hover:text-pg-primary sm:block">Preview website ↗</a>
         </header>
-        {view === "interns" ? null /* internship workspace reserved */ : view === "homepage" ? <HomeEditor token={token}/> : view === "sound" ? <ClickSoundPanel token={token} /> : view === "users" ? <UsersPanel token={token} /> : view === "messages" ? <MessagesPanel token={token} onUnreadChange={setUnread} /> : <>
+        {view === "interns" ? <Evaluations token={token}/> : view === "homepage" ? <HomeEditor token={token}/> : view === "sound" ? <ClickSoundPanel token={token} /> : view === "users" ? <UsersPanel token={token} /> : view === "messages" ? <MessagesPanel token={token} onUnreadChange={setUnread} /> : <>
         {editor.error && <p role="alert" className="mb-4 rounded-xl bg-[#fff0ef] p-3 text-xs text-[#b13d32]">{editor.error}</p>}
         {editor.notice && <p role="status" className="mb-4 rounded-xl bg-pg-bg p-3 text-xs text-pg-secondary-ink">{editor.notice}</p>}
         {editor.busy ? <div className="rounded-2xl bg-white p-12 text-center text-sm text-pg-muted">Loading workspace…</div> : active ? (
