@@ -1261,3 +1261,52 @@ html:not([data-theme="dark"]) .mer .hz-contact :is(input, select, textarea) {
   .hz.mer .at-frame button b { width: 36px; height: 36px; }
   .mer .at-frame ol:before { top: 18px; }
 }
+
+.hz header.pg-archive-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.hz .pg-archive-heading > div {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.hz .pg-archive-heading .pg-home-pill {
+  color: var(--ink);
+  white-space: nowrap;
+  flex-shrink: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 2.75rem;
+}
+.hz .pg-home-pill > span:first-child {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 100%;
+  border: 1px solid currentColor;
+  border-radius: 9999px;
+  transition: width .5s cubic-bezier(.22,1,.36,1);
+}
+.hz .pg-home-pill > span:nth-child(2) {
+  padding: 0 .25rem 0 1.25rem;
+  font-size: 15px;
+  font-weight: 500;
+}
+.hz .pg-home-pill > span:last-child {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+.hz .pg-home-pill > span:nth-child(2), .hz .pg-home-pill svg {
+  transition: transform .5s cubic-bezier(.22,1,.36,1);
+}
+.hz .pg-home-pill:is(:hover,:focus-visible,:active) > span:first-child { width: 2.75rem; }
+.hz .pg-home-pill:is(:hover,:focus-visible,:active) > span:nth-child(2) { transform: translateX(-0.375rem); }
+.hz .pg-home-pill:is(:hover,:focus-visible,:active) svg { transform: translateX(0.125rem); }
+@media (prefers-reduced-motion: reduce) {
+  .hz .pg-home-pill :is(span, svg) { transition: none !important; }
+}

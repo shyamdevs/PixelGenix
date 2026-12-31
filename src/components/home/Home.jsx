@@ -28,6 +28,7 @@ import {
   Headset,
   Send,
 } from "lucide-react";
+import HomePillArrow from "../public/about/PillArrow";
 import { request } from "../../api";
 import { fetchBlogs } from "../public/blogData";
 import {
@@ -115,7 +116,13 @@ function Heading({ tag, children }) {
   );
 }
 import { Sequence, Services } from "./Sequence";
-function Projects({ rows }) {
+function ArchiveHeading({tag, href, label, children}) {
+  return <header className="pg-archive-heading">
+    <div><small>{tag}</small><h2>{children}</h2></div>
+    <HomePillArrow className="pg-home-pill" aria-label={label} href={href}>See all</HomePillArrow>
+  </header>;
+}
+function Projects({ rows, href }) {
   const [filter, set] = useState("All Projects"),
     [index, pick] = useState(0),
     start = useRef(null);
@@ -126,7 +133,7 @@ function Projects({ rows }) {
   const r = list[index % list.length];
   return (
     <section className="hz-work">
-      <Heading tag="Selected work">Featured projects.</Heading>
+      <ArchiveHeading tag="Selected work" label="See all projects" href={href}>Featured projects.</ArchiveHeading>
       <div className="hz-filters">
         {["All Projects", ...categories].map((v) => (
           <button
@@ -575,7 +582,7 @@ export default function Home({ menu = [], demo }) {
           ))}
         </div>
       </section>
-      {!!projects.length && <Projects rows={projects} />}
+      {!!projects.length && <Projects rows={projects} href={route(menu, "^(our)?projects?$") || "/menu/projects"} />}
       {!!industries.length && <City rows={industries} icons={sectors} />}
       <Journey stages={process} />
       {!!tools.length && <Toolkit tools={tools} groups={groups} />}
@@ -583,7 +590,7 @@ export default function Home({ menu = [], demo }) {
       {!!testimonials.length && <Quotes rows={testimonials} />}
       {!!posts.length && (
         <section className="hz-blog">
-          <Heading tag="From the team">Latest blogs & insights.</Heading>
+          <ArchiveHeading tag="From the team" label="See all blogs" href={route(menu, "^(our)?blogs?$") || posts[0]?.pageHref || "/menu/blogs"}>Latest blogs & insights.</ArchiveHeading>
           <div>
             {posts.map((r) => (
               <button

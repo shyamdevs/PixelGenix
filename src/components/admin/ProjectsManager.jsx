@@ -22,7 +22,16 @@ const Area = ({ label, value, onChange, placeholder, max = 1200, rows = 3 }) => 
  *  1) texts of the sidebar (brand, search, titles, call-to-action card), logo and click sound,
  *  2) the categories (menus) shown in the inlet sidebar,
  *  3) ONE form per project: category, title, client, tags, summary, description, results, pictures / videos and link. */
-export default function ProjectsManager({ menus = [], projects = [], settings = {}, token, onChange }) {
+export default function ProjectsManager({ menus: allMenus = [], projects: allProjects = [], settings = {}, token, onChange: change }) {
+  const linked = item => String(item.id).startsWith("pg-linked:");
+  const menus = allMenus.filter(m => !linked(m));
+  const projects = allProjects.filter(p => !linked(p));
+  const imported = allProjects.filter(linked);
+  const onChange = patch => change({
+    ...patch,
+    ...(patch.projectMenus ? { projectMenus: [...patch.projectMenus,...allMenus.filter(linked)] } : {}),
+    ...(patch.projectItems ? { projectItems: [...patch.projectItems,...imported] } : {})
+  });
   const [menuName, setMenuName] = useState("");
   const [draft, setDraft] = useState(() => blank(menus[0]?.id));
   const [filter, setFilter] = useState("all");
@@ -89,7 +98,18 @@ export default function ProjectsManager({ menus = [], projects = [], settings = 
 
   return <div className="space-y-6">
     <section className={card}>
-      <p className={eyebrow}>SIDEBAR TEXTS, LOGO &amp; SOUND</p>
+      {imported.length > 0 && <div className="mb-6 border-b border-pg-primary/10 pb-5">
+          <p className={eyebrow}>Linked from service pages &amp; homepage ({imported.length})</p>
+          <p className="my-2 text-xs text-pg-muted">Edit these projects on their original pages. Published changes appear in their folders automatically.</p>
+          {allMenus.map(folder => {
+            const entries=imported.filter(p=>p.menuId===folder.id);
+            return entries.length ? <details key={folder.id} className="border-t border-pg-primary/10 py-2">
+              <summary className="cursor-pointer text-sm font-bold text-pg-primary">{folder.label} ({entries.length})</summary>
+              <ul className="pl-5 text-xs text-pg-muted">{entries.map(p=><li key={p.id} className="py-1">{p.title}</li>)}</ul>
+            </details> : null
+          })}
+        </div>}
+        <p className={eyebrow}>SIDEBAR TEXTS, LOGO &amp; SOUND</p>
       <p className="mt-1 text-[11px] text-pg-muted">Shown in the navbar on the left of the projects. Leave a field empty to use the default text.</p>
       <div className="mt-4 grid gap-4">
         <div className="grid gap-4 sm:grid-cols-2">
