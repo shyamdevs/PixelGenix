@@ -26,6 +26,7 @@ import {
   registration,
   registrationInput,
 } from "./fields.mjs";
+import { PhotoField } from "./Identity";
 import { Upload } from "./Attachment";
 import Paper, { address } from "./Paper";
 import "./credential.css";
@@ -197,6 +198,12 @@ function Modal({ value, close, save, preview }) {
             {step === 0 ? (
               <>
                 <small>INTERN DETAILS</small>
+                <PhotoField
+                  photo={v.photo}
+                  change={(x) => update("photo", x)}
+                  wait={wait}
+                  err={err}
+                />
                 <div className="pc-grid">{inputs(details)}</div>
                 <datalist id="pc-years">
                   {Array.from(
@@ -316,13 +323,13 @@ export default function Evaluations({ token }) {
   async function openRecord(r, preview = false) {
     try {
       err("");
-      if (r.attachment && !r.attachment.data) {
-        const { attachment } = await request(endpoint + "/file", {
+      if ((r.attachment && !r.attachment.data) || (r.photo && !r.photo.data)) {
+        const { attachment, photo } = await request(endpoint + "/file", {
           token,
           method: "POST",
           body: JSON.stringify({ reg: r.reg, revision: r.revision }),
         });
-        r = { ...r, attachment };
+        r = { ...r, attachment, photo };
       }
       show({ value: r, preview });
     } catch (e) {
@@ -335,6 +342,7 @@ export default function Evaluations({ token }) {
       method: "POST",
       body: JSON.stringify({
         ...v,
+        photo: toggle ? undefined : v.photo,
         attachment: toggle ? undefined : v.attachment,
         reg: registration(v.reg),
       }),
@@ -342,6 +350,7 @@ export default function Evaluations({ token }) {
     list((old) => [
       {
         ...record,
+        photo: record.photo ? { present: true } : null,
         attachment: record.attachment
           ? { name: record.attachment.name, type: record.attachment.type }
           : null,

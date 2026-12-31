@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   ArrowRight,
   BadgeCheck,
@@ -12,40 +12,8 @@ import { registrationInput, registration } from "./fields.mjs";
 import Paper, { pretty } from "./Paper";
 import { details, notes, signature, criteria, dates } from "./fields.mjs";
 import "./credential.css";
-function Seal() {
-  return (
-    <svg className="pc-seal" viewBox="-200 -200 400 400" aria-hidden="true">
-      <g>
-        {Array.from({ length: 54 }, (_, i) => (
-          <ellipse
-            key={i}
-            rx="181"
-            ry="113"
-            transform={"rotate(" + i * 3.333 + ")"}
-            fill="none"
-            stroke="currentColor"
-            strokeWidth=".85"
-          />
-        ))}
-      </g>
-      <circle
-        r="103"
-        stroke="currentColor"
-        strokeDasharray="2 5"
-        strokeWidth="7"
-        fill="none"
-      />
-      <path
-        d="M-41 0 L-10 31 49 -32"
-        stroke="#ff914f"
-        strokeWidth="13"
-        fill="none"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+import Brand from "../Brand";
+import { Scanner, Portrait } from "./Identity";
 function Data({ fields, r }) {
   return (
     <dl>
@@ -62,23 +30,50 @@ function Data({ fields, r }) {
   );
 }
 export default function Verify() {
+  const [phase, change] = useState("idle"),
+    serial = useRef(0);
   const [key, setKey] = useState(null),
     [r, set] = useState(null),
     [error, err] = useState(""),
     [busy, wait] = useState(false);
   useEffect(() => {
     function reset() {
+      serial.current++;
+      change("idle");
+      wait(false);
       setKey(location.hash.slice(1));
       set(null);
       err("");
     }
     reset();
     window.addEventListener("hashchange", reset);
-    return () => window.removeEventListener("hashchange", reset);
+    return () => {
+      serial.current++;
+      window.removeEventListener("hashchange", reset);
+    };
   }, []);
   async function submit(e) {
     e.preventDefault();
+    if (busy) return;
+    const attempt = ++serial.current;
     wait(true);
+    change("checking");
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const delay = (ms) =>
+      new Promise((resolve) => setTimeout(resolve, reduced ? 0 : ms));
+    const scan = delay(500);
+    if (window.innerWidth <= 740) {
+      e.currentTarget.elements.reg.blur();
+      e.currentTarget
+        .closest(".pc-gate")
+        ?.scrollIntoView({
+          block: "start",
+          behavior: reduced ? "instant" : "smooth",
+        });
+    }
+
     err("");
     try {
       const data = await request("/intern-credentials/verify", {
@@ -88,26 +83,39 @@ export default function Verify() {
           reg: registration(e.currentTarget.elements.reg.value),
         }),
       });
-      if (location.hash.slice(1) === key) {
+      await scan;
+      if (attempt !== serial.current) return;
+      change("accepted");
+      await delay(1050);
+      if (attempt === serial.current && location.hash.slice(1) === key) {
         set(data.record);
         window.scrollTo(0, 0);
       }
     } catch (e) {
+      await scan;
+      if (attempt !== serial.current) return;
+      change(
+        e.data?.code === "NO_MATCH" ||
+          e.message.startsWith("No active certificate")
+          ? "rejected"
+          : "idle",
+      );
       err(e.message);
     } finally {
-      wait(false);
+      if (attempt === serial.current) wait(false);
     }
   }
   return (
     <main className="pc pc-public">
       <div className="pc-nav">
-        <a href="/">
-          PIXEL<span>Genix</span> <small>IT SOLUTIONS</small>
-        </a>
+        <div className="id-wordmark">
+          <Brand />
+        </div>
         {r ? (
           <button
             onClick={() => {
               set(null);
+              change("idle");
               window.scrollTo(0, 0);
             }}
           >
@@ -123,8 +131,7 @@ export default function Verify() {
       {!r ? (
         <div className="pc-gate">
           <div className="pc-engraving">
-            <Seal />
-            <i />
+            <Scanner phase={phase} />
           </div>
           <form onSubmit={submit}>
             <small>INTERNSHIP RECORDS</small>
@@ -144,7 +151,12 @@ export default function Verify() {
                   Student reg. no.
                   <input
                     name="reg"
-                    onInput={registrationInput}
+                    readOnly={busy}
+                    onInput={(e) => {
+                      registrationInput(e);
+                      err("");
+                      change("idle");
+                    }}
                     autoCapitalize="none"
                     autoCorrect="off"
                     autoComplete="off"
@@ -156,7 +168,12 @@ export default function Verify() {
                 </label>
                 {error && <p role="alert">{error}</p>}
                 <button disabled={busy}>
-                  {busy ? "Checking…" : "Verify certificate"} <ArrowRight />
+                  {phase === "accepted"
+                    ? "Verified"
+                    : busy
+                      ? "Checking…"
+                      : "Verify certificate"}{" "}
+                  <ArrowRight />
                 </button>
               </>
             ) : (
@@ -170,7 +187,7 @@ export default function Verify() {
       ) : (
         <article className="pc-record">
           <div className="pc-head">
-            <Seal />
+            <Portrait photo={r.photo} name={r.name} />
             <small>
               <BadgeCheck /> VERIFIED INTERNSHIP
             </small>

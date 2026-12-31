@@ -12,7 +12,8 @@ const say = (role, text) => ({ id: `${Date.now()}-${Math.random()}`, role, text 
 
 export default function SupportChat() {
   const [open, setOpen] = useState(false);
-  const hidden = (usePathname() || "").startsWith("/account"); // log in, sign up and forgot password
+  const chatPath = usePathname() || ""; /* certificate chat exclusion */
+  const hidden = chatPath.startsWith("/account") || chatPath === "/verify-internship" || chatPath === "/verify-internship/"; // log in, sign up and forgot password
   useEffect(() => { if (hidden) setOpen(false); }, [hidden]);
   const [messages, setMessages] = useState([say("assistant", "Hi! Ask me about our services and courses.")]);
   const [status, setStatus] = useState("ready");
