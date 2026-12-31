@@ -12,6 +12,7 @@ import { registrationInput, registration } from "./fields.mjs";
 import Paper, { pretty } from "./Paper";
 import { details, notes, signature, criteria, dates } from "./fields.mjs";
 import "./credential.css";
+import { useAttempts } from "./useAttempts";
 import Brand from "../Brand";
 import { Scanner, Portrait } from "./Identity";
 function Data({ fields, r }) {
@@ -30,6 +31,8 @@ function Data({ fields, r }) {
   );
 }
 export default function Verify() {
+  const guard = useAttempts();
+  const blocked = !guard.device || guard.locked;
   const [phase, change] = useState("idle"),
     serial = useRef(0);
   const [key, setKey] = useState(null),
@@ -54,7 +57,7 @@ export default function Verify() {
   }, []);
   async function submit(e) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || blocked) return;
     const attempt = ++serial.current;
     wait(true);
     change("checking");
@@ -66,12 +69,10 @@ export default function Verify() {
     const scan = delay(500);
     if (window.innerWidth <= 740) {
       e.currentTarget.elements.reg.blur();
-      e.currentTarget
-        .closest(".pc-gate")
-        ?.scrollIntoView({
-          block: "start",
-          behavior: reduced ? "instant" : "smooth",
-        });
+      e.currentTarget.closest(".pc-gate")?.scrollIntoView({
+        block: "start",
+        behavior: reduced ? "instant" : "smooth",
+      });
     }
 
     err("");
@@ -80,6 +81,7 @@ export default function Verify() {
         method: "POST",
         body: JSON.stringify({
           key,
+          device: guard.device,
           reg: registration(e.currentTarget.elements.reg.value),
         }),
       });
@@ -100,7 +102,8 @@ export default function Verify() {
           ? "rejected"
           : "idle",
       );
-      err(e.message);
+      guard.result(e.data);
+      err(e.data?.code === "DEVICE_LOCKED" ? "" : e.message);
     } finally {
       if (attempt === serial.current) wait(false);
     }
@@ -131,7 +134,7 @@ export default function Verify() {
       {!r ? (
         <div className="pc-gate">
           <div className="pc-engraving">
-            <Scanner phase={phase} />
+            <Scanner phase={guard.locked ? "rejected" : phase} />
           </div>
           <form onSubmit={submit}>
             <small>INTERNSHIP RECORDS</small>
@@ -151,6 +154,7 @@ export default function Verify() {
                   Student reg. no.
                   <input
                     name="reg"
+                    disabled={blocked}
                     readOnly={busy}
                     onInput={(e) => {
                       registrationInput(e);
@@ -166,13 +170,41 @@ export default function Verify() {
                     placeholder="Enter registration number"
                   />
                 </label>
-                {error && <p role="alert">{error}</p>}
-                <button disabled={busy}>
-                  {phase === "accepted"
-                    ? "Verified"
-                    : busy
-                      ? "Checking…"
-                      : "Verify certificate"}{" "}
+                {guard.error ? (
+                  <div role="alert">
+                    {guard.error}
+                    <button type="button" onClick={guard.refresh}>
+                      Retry
+                    </button>
+                  </div>
+                ) : guard.locked ? (
+                  <div className="pg-lock">
+                    Five incorrect attempts. Verification is locked on this
+                    browser for 24 hours. Time remaining
+                    <strong role="timer">{guard.timer}</strong>
+                  </div>
+                ) : (
+                  <>
+                    {error && <p role="alert">{error}</p>}
+                    {guard.info && (
+                      <p className="pg-remaining">
+                        {guard.info.remaining} of {guard.info.limit} attempts
+                        remaining. Five incorrect entries in 24 hours lock this
+                        browser for 24 hours.
+                      </p>
+                    )}
+                  </>
+                )}
+                <button disabled={busy || blocked}>
+                  {guard.locked
+                    ? "Verification locked"
+                    : !guard.device
+                      ? "Checking access…"
+                      : phase === "accepted"
+                        ? "Verified"
+                        : busy
+                          ? "Checking…"
+                          : "Verify certificate"}{" "}
                   <ArrowRight />
                 </button>
               </>

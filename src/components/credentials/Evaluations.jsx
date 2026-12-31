@@ -197,13 +197,13 @@ function Modal({ value, close, save, preview }) {
           <fieldset disabled={busy}>
             {step === 0 ? (
               <>
-                <small>INTERN DETAILS</small>
                 <PhotoField
                   photo={v.photo}
                   change={(x) => update("photo", x)}
                   wait={wait}
                   err={err}
                 />
+                <small>INTERN DETAILS</small>
                 <div className="pc-grid">{inputs(details)}</div>
                 <datalist id="pc-years">
                   {Array.from(

@@ -1,6 +1,6 @@
 "use client";
-import { useRef, useState } from "react";
-import { Camera } from "lucide-react";
+import { useState } from "react";
+
 const mark = "/pixelgenix-mark.png";
 export function Portrait({ photo, name }) {
   const [failed, setFailed] = useState(false);
@@ -16,7 +16,6 @@ export function Portrait({ photo, name }) {
   );
 }
 export function PhotoField({ photo, change, wait, err }) {
-  const ref = useRef();
   async function read(f) {
     if (!f) return;
     if (
@@ -58,7 +57,7 @@ export function PhotoField({ photo, change, wait, err }) {
     }
   }
   return (
-    <div className="id-upload">
+    <div className="pg-intern-upload">
       <Portrait key={photo?.data?.length} photo={photo} name="Intern preview" />
       <div>
         <strong>
@@ -71,18 +70,14 @@ export function PhotoField({ photo, change, wait, err }) {
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          ref={ref}
-          style={{ display: "none" }}
+          aria-label="Intern photo (optional)"
+          className="pg-photo-picker"
           onChange={(e) => {
             read(e.target.files?.[0]);
             e.target.value = "";
           }}
         />
         <div className="pc-actions">
-          <button type="button" onClick={() => ref.current.click()}>
-            <Camera />
-            {photo ? "Replace photo" : "Choose photo"}
-          </button>
           {photo && (
             <button type="button" onClick={() => change(null)}>
               Remove photo
