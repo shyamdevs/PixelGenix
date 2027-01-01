@@ -516,3 +516,13 @@ dialog.vx-dialog {
   padding: 0;
   font: inherit;
 }
+
+
+.vx-history {margin-top:24px;grid-column:1/-1}
+.vx-history ol {list-style:none;max-height:390px;overflow:auto;padding:0;margin:12px 0 0}
+.vx-history li {display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 8px;border-top:1px solid #dce9f2;overflow-wrap:anywhere}
+.vx-history li::before {content:"";width:9px;height:9px;border-radius:50%;background:#06816a;box-shadow:0 0 0 4px #ecfaf7}
+.vx-history li[data-warning=true]::before {background:#c65313;box-shadow:0 0 0 4px #fff2e8}
+.vx-history li div {flex:1;min-width:150px}
+.vx-history small,.vx-history time {display:block;color:#516782;font-size:13px}
+.vx-history time {margin-left:auto}

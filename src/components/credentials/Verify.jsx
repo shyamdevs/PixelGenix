@@ -12,6 +12,7 @@ import { registrationInput, registration } from "./fields.mjs";
 import Paper, { pretty } from "./Paper";
 import { details, notes, signature, criteria, dates } from "./fields.mjs";
 import "./credential.css";
+import { watchRecord } from "./privacy.mjs";
 import { useAttempts } from "./useAttempts";
 import Brand from "../Brand";
 import { Scanner, Portrait } from "./Identity";
@@ -49,12 +50,23 @@ export default function Verify() {
       err("");
     }
     reset();
+    window.addEventListener("pagehide", reset);
     window.addEventListener("hashchange", reset);
     return () => {
       serial.current++;
+      window.removeEventListener("pagehide", reset);
       window.removeEventListener("hashchange", reset);
     };
   }, []);
+  useEffect(() => {
+    if (!r) return;
+    return watchRecord(window, document, () => {
+      serial.current++;
+      set(null);
+      change("idle");
+      err("Record closed for privacy. Enter your registration number again.");
+    });
+  }, [r]);
   async function submit(e) {
     e.preventDefault();
     if (busy || blocked) return;

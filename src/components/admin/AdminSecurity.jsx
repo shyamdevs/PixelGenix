@@ -435,6 +435,34 @@ export default function AdminSecurity({ token, onLogout, onCodes }) {
           {!action && message && <p role="alert">{message}</p>}
         </div>
       </div>
+      {info.activity !== undefined && (
+        <section className="vx-box vx-history">
+          <h3>
+            Security activity <span>Last 30 days</span>
+          </h3>
+          <p>Up to 30 recent events. Locations are approximate.</p>
+          {info.activity === null ? (
+            <p role="alert">Activity is temporarily unavailable.</p>
+          ) : !info.activity.length ? (
+            <p>No events recorded yet.</p>
+          ) : (
+            <ol>
+              {info.activity.map((e, i) => (
+                <li key={e.at + i} data-warning={e.warning}>
+                  <div>
+                    <strong>{e.label}</strong>
+                    <small>
+                      {[e.ip, e.location].filter(Boolean).join(" · ") ||
+                        "Network unavailable"}
+                    </small>
+                  </div>
+                  <time dateTime={e.at}>{new Date(e.at).toLocaleString()}</time>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
       {action && (
         <Sheet close={() => reset("")} busy={busy}>
           <form
