@@ -360,7 +360,7 @@ export default function AdminSecurity({ token, onLogout, onCodes }) {
         <div>
           <strong>Theft protection is on</strong>
           <p>
-            Automatic sign-out after 15 minutes idle or 2 minutes in the
+            Automatic sign-out after 15 minutes idle or 10 minutes in the
             background. Save your edits before leaving.
           </p>
           {info.remaining <= 2 && (
@@ -593,3 +593,4 @@ export function RecoverySheet({ codes, onLogout }) {
     </section>
   );
 }
+

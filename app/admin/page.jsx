@@ -45,7 +45,7 @@ export default function AdminPage() {
     function timedOut() {
       if (closed) return true;
       const now = Date.now();
-      if (now - activity < 15 * 60000 && (!hidden || now - hidden < 120000))
+      if (now - activity < 15 * 60000 && (!hidden || now - hidden < 10 * 60000))
         return false;
       closed = true;
       if (session)
@@ -155,3 +155,4 @@ export default function AdminPage() {
     </>
   );
 }
+
