@@ -1,0 +1,518 @@
+.vx-root {
+  container-type: inline-size;
+  color: #0b3066;
+}
+.vx-banner,
+.vx-box,
+.vx-dialog {
+  border-radius: 21px;
+  box-shadow: 0 12px 36px #0c46800a;
+  animation: vxUp 0.45s both;
+}
+.vx-banner {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 82% 30%, #177be0, transparent 42%),
+    linear-gradient(110deg, #071f50, #084ba1);
+  color: white;
+  display: flex;
+  align-items: center;
+  min-height: 178px;
+  padding: 32px 4%;
+}
+.vx-banner > div {
+  width: 70%;
+}
+.vx-art {
+  position: absolute;
+  right: 0;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, #000 38%);
+}
+.vx-banner span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.vx-banner > div > span {
+  font: 700 10px monospace;
+  letter-spacing: 1.8px;
+  color: #b0e2ff;
+}
+.vx-banner h2 {
+  color: white;
+  font-size: clamp(19px, 3.3cqw, 36px);
+  letter-spacing: -0.04em;
+  margin: 10px 0 18px;
+  line-height: 1.15;
+  font-weight: 720;
+  overflow-wrap: anywhere;
+}
+.vx-meta {
+  display: flex;
+  gap: 10px 24px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #e0efff;
+}
+.vx-meta svg {
+  color: #94e2ff;
+}
+.vx-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 20px;
+  margin-top: 20px;
+  align-items: start;
+}
+.vx-box {
+  padding: 24px 26px 12px;
+  background: white;
+  color: #0b3066;
+  border: 1px solid #dceaf5;
+  min-width: 0;
+  animation-delay: 0.09s;
+}
+.vx-box h3 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 20px;
+  letter-spacing: -0.035em;
+  margin: 0 0 13px;
+  font-weight: 720;
+}
+.vx-box h3 span {
+  font-size: 13px;
+  line-height: 24px;
+  min-width: 24px;
+  text-align: center;
+  border-radius: 20px;
+  background: #edf6ff;
+  color: #1264ae;
+}
+.vx-box button,
+.vx-dialog button,
+.vx-codes a {
+  cursor: pointer;
+  background: none;
+  color: inherit;
+  border: 0;
+  font: inherit;
+}
+.vx-box button:focus-visible,
+.vx-dialog :focus-visible {
+  outline: 3px solid #2e9bf4;
+  outline-offset: 2px;
+}
+.vx-box .vx-row,
+.vx-box article {
+  padding: 18px 0;
+  border-top: 1px solid #e5eff7;
+  display: flex;
+  gap: 15px;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+}
+.vx-box .vx-row {
+  animation: vxUp 0.4s calc(0.15s + var(--order) * 0.075s) backwards;
+}
+.vx-row > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #edf7ff;
+  color: #1066b6;
+  width: 43px;
+  height: 43px;
+  border-radius: 14px;
+  transition: 0.32s;
+}
+.vx-row > svg,
+.vx-sessions h3 button {
+  margin-left: auto;
+  color: #39709e;
+  flex: none;
+  transition: 0.3s;
+}
+.vx-row:hover > span,
+.vx-row:focus-visible > span {
+  background: #0f60bb;
+  color: white;
+  transform: translateY(-2px) rotate(-6deg);
+}
+.vx-row:hover > svg {
+  transform: translate(3px, -3px);
+  color: #fb732d;
+}
+.vx-box strong {
+  font-size: 15px;
+  font-weight: 670;
+}
+.vx-box p,
+.vx-box time,
+.vx-dialog p {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #546d88;
+  margin: 4px 0 0;
+}
+.vx-sessions {
+  animation-delay: 0.16s;
+  padding-bottom: 23px;
+}
+.vx-sessions > div {
+  max-height: 315px;
+  overflow: auto;
+}
+.vx-sessions h3 button {
+  padding: 6px;
+}
+.vx-sessions h3 button:hover {
+  transform: rotate(90deg);
+}
+.vx-box article {
+  align-items: start;
+}
+.vx-box article > svg {
+  margin-top: 3px;
+  color: #1467b8;
+}
+.vx-box small {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #047154;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 10px;
+}
+.vx-box i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #09a476;
+  animation: vxPulse 2s 2;
+}
+.vx-box .vx-end {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  align-items: center;
+  color: #b43343;
+  font-size: 13px;
+  font-weight: 650;
+  border: 1px solid #f3cfd4;
+  padding: 13px;
+  border-radius: 12px;
+  margin-top: 8px;
+  transition: 0.25s;
+}
+.vx-end:hover {
+  background: #fff3f4;
+}
+dialog.vx-dialog {
+  position: fixed;
+  margin: auto;
+  background: white;
+  border: 0;
+  padding: 28px;
+  color: #0c3160;
+  width: min(460px, 94vw);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+}
+.vx-dialog::backdrop {
+  background: #02153382;
+  backdrop-filter: blur(5px);
+}
+.vx-dialog h2,
+.vx-codes h2 {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+  padding-right: 36px;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0 0 15px;
+}
+.vx-dialog button {
+  padding: 10px;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 600;
+}
+.vx-dialog .vx-close {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: auto;
+  background: #f1f7ff;
+  border-radius: 50%;
+}
+.vx-dialog label {
+  display: block;
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.vx-dialog input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #c9ddef;
+  background: #f5faff;
+  color: #112e55;
+  border-radius: 11px;
+  font-size: 16px;
+  margin-top: 6px;
+}
+.vx-dialog .vx-primary,
+.vx-codes a,
+.vx-codes button {
+  display: block;
+  background: #0b50af;
+  color: white;
+  border-radius: 12px;
+  padding: 14px;
+  margin: 20px 0 4px;
+  text-align: center;
+}
+.vx-dialog img {
+  margin: auto;
+}
+.vx-dialog button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.vx-box [role="alert"],
+.vx-dialog [role="alert"] {
+  color: #b3263d;
+}
+.vx-codes {
+  max-width: 550px;
+  margin: auto;
+  padding-bottom: 24px;
+}
+.vx-codes pre {
+  line-height: 2;
+  font-size: 13px;
+  margin-top: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.vx-codes button {
+  background: #eaf4ff;
+  color: #0b50af;
+  width: 100%;
+}
+.vx-orbit {
+  animation: vxSpin 16s linear infinite;
+}
+.vx-shield {
+  animation: vxFloat 4.5s ease-in-out infinite;
+  filter: drop-shadow(0 8px 7px #04194860);
+}
+.vx-check {
+  stroke-dasharray: 64;
+  animation: vxTrace 0.75s 0.32s both;
+}
+@keyframes vxUp {
+  from {
+    opacity: 0;
+    transform: translateY(13px);
+  }
+}
+@keyframes vxFloat {
+  50% {
+    transform: translateY(-6px) rotate(3deg);
+  }
+}
+@keyframes vxTrace {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes vxSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes vxPulse {
+  50% {
+    box-shadow: 0 0 0 5px #09a47622;
+  }
+}
+@container (max-width:800px) {
+  .vx-grid {
+    grid-template-columns: 1fr;
+  }
+  .vx-art {
+    right: -5%;
+    height: 85%;
+  }
+}
+@container (max-width:580px) {
+  .vx-banner {
+    padding: 23px 18px;
+    align-items: end;
+  }
+  .vx-banner > div {
+    width: 100%;
+  }
+  .vx-banner h2 {
+    margin-top: 32px;
+  }
+  .vx-art {
+    height: 86px;
+    right: -39px;
+    top: -4px;
+  }
+  .vx-box {
+    padding: 18px;
+  }
+  .vx-box .vx-row {
+    gap: 10px;
+  }
+  .vx-meta {
+    gap: 7px 15px;
+    font-size: 12px;
+  }
+  .vx-row > span {
+    width: 34px;
+    height: 38px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vx-root *,
+  .vx-dialog,
+  .vx-box {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.vx-field > div {
+  position: relative;
+}
+.vx-field input {
+  padding-right: 50px;
+}
+.vx-dialog .vx-field button,
+.pg-access .pg-pass button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 42px;
+  width: 42px;
+  padding: 0;
+  border-radius: 10px;
+  color: #135898;
+  background: #eaf4ff;
+}
+.vx-dialog .vx-field button:hover,
+.pg-access .pg-pass button:hover {
+  background: #d7ecff;
+}
+.pg-lock-note,
+.vx-guard {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1px solid #cae1f9;
+  background: #eff7ff;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #174878;
+  margin-top: 16px;
+}
+.pg-lock-note svg,
+.vx-guard > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.pg-verify .pg-lock-note {
+  margin: 0 auto;
+}
+.vx-guard {
+  background: #fff;
+  margin-bottom: 18px;
+  padding: 16px;
+}
+.vx-guard > svg {
+  color: #00856d;
+}
+.vx-guard p {
+  margin: 3px 0;
+  color: #395572;
+}
+.vx-guard button {
+  color: #0056aa;
+  text-decoration: underline;
+  font-weight: bold;
+  cursor: pointer;
+}
+.vx-device {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.vx-device p svg {
+  display: inline;
+  vertical-align: middle;
+}
+.vx-device details {
+  margin: 10px 0;
+  font-size: 13px;
+}
+.vx-device summary {
+  cursor: pointer;
+  color: #075cbc;
+  font-weight: 650;
+}
+.vx-device dl {
+  margin: 10px 0;
+  padding: 10px;
+  background: #f4f9ff;
+  border-radius: 12px;
+}
+.vx-device dd {
+  margin: 2px 0 8px;
+  color: #3c5872;
+}
+.vx-device dt {
+  font-weight: 650;
+}
+.vx-sessions > div {
+  max-height: min(64dvh, 590px);
+}
+
+.pg-device-label {
+  font-size: 13px;
+  color: #28568b;
+  margin: 14px 0;
+}
+.pg-device-label summary {
+  cursor: pointer;
+}
+.vx-guard button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+}

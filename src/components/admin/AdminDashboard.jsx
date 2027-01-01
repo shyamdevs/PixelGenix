@@ -8,11 +8,12 @@ import ClickSoundPanel from "./ClickSoundPanel";
 import AdminWorkspaceSidebar from "./AdminWorkspaceSidebar";
 import PageContentEditor from "./PageContentEditor";
 import UsersPanel from "./UsersPanel";
+import AdminSecurity from "./AdminSecurity";
 import MessagesPanel from "./MessagesPanel";
 import useMenuEditor from "./useMenuEditor";
 import { request } from "../../api";
 
-export default function AdminDashboard({ token, onLogout }) {
+export default function AdminDashboard({ token, onLogout, onCodes }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [selected, setSelected] = useState({ parentId: "", childId: "" });
   const [view, setView] = useState("pages"); // "pages" = Menu & page manager, "messages" = received form messages
@@ -51,13 +52,13 @@ export default function AdminDashboard({ token, onLogout }) {
           <div className="flex items-start gap-3">
             <button onClick={() => setMobileOpen(true)} className="mt-1 grid h-10 w-10 place-items-center rounded-xl border border-pg-primary/10 bg-white text-pg-primary lg:hidden"><Menu size={19} /></button>
             <div><p className="font-mono text-[9px] font-bold tracking-[1.6px] text-pg-muted">WEBSITE CONTROL</p>
-              <h1 className="mt-2 text-[clamp(28px,4vw,42px)] font-extrabold tracking-[-2px] text-pg-primary">{view === "interns" ? "Intern Management" : view === "homepage" ? "Homepage" : view === "sound" ? "Click Sound" : view === "users" ? "Users" : view === "messages" ? "Messages" : "Page content studio"}</h1>
-              <p className="mt-2 max-w-2xl text-xs leading-6 text-pg-muted">{view === "interns" ? "" : view === "homepage" ? "Edit homepage sections. Latest posts come from Blogs." : view === "sound" ? "Choose a sound for buttons, links and website project cards." : view === "users" ? "See profiles and purchases, block, delete or recover accounts." : view === "messages" ? "Everything visitors send through your contact forms and popup forms appears here." : "Choose a menu or submenu to manage its page design, content sections and Digital Marketing project showcase."}</p>
+              <h1 className="mt-2 text-[clamp(28px,4vw,42px)] font-extrabold tracking-[-2px] text-pg-primary">{view === "security" ? "Account security" : view === "interns" ? "Intern Management" : view === "homepage" ? "Homepage" : view === "sound" ? "Click Sound" : view === "users" ? "Users" : view === "messages" ? "Messages" : "Page content studio"}</h1>
+              <p className="mt-2 max-w-2xl text-xs leading-6 text-pg-muted">{view === "security" ? "Manage sign-in, recovery codes and active sessions." : view === "interns" ? "" : view === "homepage" ? "Edit homepage sections. Latest posts come from Blogs." : view === "sound" ? "Choose a sound for buttons, links and website project cards." : view === "users" ? "See profiles and purchases, block, delete or recover accounts." : view === "messages" ? "Everything visitors send through your contact forms and popup forms appears here." : "Choose a menu or submenu to manage its page design, content sections and Digital Marketing project showcase."}</p>
             </div>
           </div>
           <a href="/" target="_blank" rel="noreferrer" className="hidden whitespace-nowrap pt-2 text-xs font-bold text-pg-secondary-ink hover:text-pg-primary sm:block">Preview website ↗</a>
         </header>
-        {view === "interns" ? <Evaluations token={token}/> : view === "homepage" ? <HomeEditor token={token}/> : view === "sound" ? <ClickSoundPanel token={token} /> : view === "users" ? <UsersPanel token={token} /> : view === "messages" ? <MessagesPanel token={token} onUnreadChange={setUnread} /> : <>
+        {view === "security" ? <AdminSecurity onCodes={onCodes} token={token} onLogout={onLogout} /> : view === "interns" ? <Evaluations token={token}/> : view === "homepage" ? <HomeEditor token={token}/> : view === "sound" ? <ClickSoundPanel token={token} /> : view === "users" ? <UsersPanel token={token} /> : view === "messages" ? <MessagesPanel token={token} onUnreadChange={setUnread} /> : <>
         {editor.error && <p role="alert" className="mb-4 rounded-xl bg-[#fff0ef] p-3 text-xs text-[#b13d32]">{editor.error}</p>}
         {editor.notice && <p role="status" className="mb-4 rounded-xl bg-pg-bg p-3 text-xs text-pg-secondary-ink">{editor.notice}</p>}
         {editor.busy ? <div className="rounded-2xl bg-white p-12 text-center text-sm text-pg-muted">Loading workspace…</div> : active ? (
@@ -74,3 +75,4 @@ export default function AdminDashboard({ token, onLogout }) {
     </div>
   );
 }
+

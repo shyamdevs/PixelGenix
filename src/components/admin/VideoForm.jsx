@@ -1,6 +1,6 @@
 "use client";
 import UploadPill from "./UploadPill";
-import { request, uploadFile } from "../../api";
+import { request, uploadFile, uploadBinary } from "../../api";
 const field = "mt-1.5 w-full rounded-xl border border-pg-primary/15 bg-white px-3.5 py-3 text-xs text-pg-primary outline-none focus:border-pg-secondary focus:ring-4 focus:ring-pg-secondary/10";
 const label = "block text-[11px] font-semibold text-pg-ink";
 
@@ -9,7 +9,11 @@ export default function VideoForm({ draft, setDraft, token, menus = [] }) {
   const input = (key, text, props = {}) => <label className={label}>{text}
     <input {...props} value={draft[key] ?? ""} onChange={e => patch({ [key]: e.target.value })} className={field} /></label>;
   const uploadVideo = async (file, onProgress) => {
-    const { url, fields } = await request("/admin/courses/sign", { method: "POST", token });
+    const { url, fields, mode } = await request("/admin/courses/sign", { method: "POST", token });
+    if(mode==="vps"){
+      const up=await uploadBinary(file,{token,onProgress,course:true});
+      return patch({publicId:up.public_id,format:up.format});
+    }
     const body = new FormData();
     Object.entries(fields).forEach(([k, v]) => body.append(k, v));
     body.append("file", file);
@@ -48,3 +52,4 @@ export default function VideoForm({ draft, setDraft, token, menus = [] }) {
     </div>
   </div>;
 }
+

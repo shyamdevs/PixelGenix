@@ -49,11 +49,32 @@ const toBase64 = file => new Promise((resolve, reject) => {
   reader.readAsDataURL(file);
 });
 
-/** Upload a media file for the admin. With Cloudinary configured on the server the browser sends the file straight to Cloudinary
+export function uploadBinary(file,{token,type=file.type,onProgress,course=false}={}){
+ return new Promise((resolve,reject)=>{
+ const xhr=new XMLHttpRequest()
+ xhr.open("POST",API+"/admin/uploads/"+(course?"class":"file"))
+ xhr.setRequestHeader("Authorization","Bearer "+token)
+ xhr.setRequestHeader("Content-Type",type)
+ xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress?.(e.loaded/e.total)}
+ xhr.onload=()=>{
+ let data={}
+ try{data=JSON.parse(xhr.responseText)}catch{}
+ if(xhr.status>=200&&xhr.status<300&&(course?data.public_id:data.url))return resolve(data)
+ if(xhr.status===401)window.dispatchEvent(new CustomEvent("pg-session-check",{detail:token}))
+ reject(Error(data.message||(xhr.status===413?"File too large for the API or proxy.":"Upload failed.")))
+ }
+ xhr.onerror=()=>reject(Error("Network error during upload."))
+ xhr.onabort=()=>reject(Error("Upload cancelled."))
+ xhr.send(file)
+ })
+}
+
+/** Direct binary uploads for VPS. Cloudinary uploads go straight to Cloudinary
  *  (works on Vercel, any file size up to the limits); otherwise it falls back to the old base64 upload through the API.
  *  Resolves to { url, kind }. onProgress receives 0..1. */
 export async function uploadFile(file, { token, type = file.type, onProgress } = {}) {
   const sign = await request("/admin/uploads/sign", { method: "POST", token, body: JSON.stringify({ type, size: file.size }) });
+  if (sign.mode === "vps") return uploadBinary(file,{token,type,onProgress});
   if (sign.mode !== "cloudinary") return uploadJson("/admin/uploads", { name: file.name, type, base64: await toBase64(file) }, { token, onProgress });
   return new Promise((resolve, reject) => {
     const form = new FormData();
@@ -73,3 +94,4 @@ export async function uploadFile(file, { token, type = file.type, onProgress } =
     xhr.send(form);
   });
 }
+
