@@ -1,4 +1,5 @@
 import { ArrowUpRight, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Twitter } from "lucide-react";
+import PolicyLinks from "./PolicyLinks";
 import BackToTop from "./BackToTop";
 import Brand from "./Brand";
 import FooterFX from "./FooterFX";
@@ -52,6 +53,7 @@ export default function SiteFooter({ menu = [] }) {
           <FooterStage />
         </div>
       </div>
+      <PolicyLinks />
       <div className="pgf-bar">
         <div className="pgf-bar-in">
           {contact.address && <span className="pgf-addr"><MapPin size={13} /><span>{contact.address}</span></span>}

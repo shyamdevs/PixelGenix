@@ -82,6 +82,7 @@ export default function LostAtSea() {
         <a className="pgsea-home" href="/">
           Take me home <ArrowUpRight />
         </a>
+        <a href="/support" style={{display:"inline-flex",marginLeft:16,color:"var(--mint)",textDecoration:"underline"}}>Contact us</a>
       </div>
       <div className="pgsea-footer">
         <button onClick={shake}>

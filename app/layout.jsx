@@ -1,3 +1,4 @@
+import {meta} from "../src/lib/siteSeo";
 import "./globals.css";
 import "./tokens.css";
 import "./animations.css";
@@ -16,8 +17,8 @@ import { cn } from "@/lib/utils";
 const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 export const metadata = {
-  title: "Pixelgenix | IT Solutions",
-  description: "Pixelgenix — Design, Develop, Deliver.",
+  ...meta("Web development, apps and digital marketing","Explore custom websites, mobile apps, software development, digital marketing and IT courses from PIXELGenix IT Solutions in Jaipur.","/"),
+  alternates: undefined,
   icons: { icon: "/pixelgenix-mark.png" },
 };
 
