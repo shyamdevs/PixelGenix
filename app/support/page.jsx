@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import AIChat from "@/components/kokonutui/ai-chat";
+import { getStudent, onStudentChange } from "../../src/lib/studentAuth";
 import { request } from "../../src/api";
 
 const say = (role, text) => ({ id: `${Date.now()}-${Math.random()}`, role, text });
@@ -9,6 +10,19 @@ export default function SupportPage() {
   const [messages, setMessages] = useState([{ id: "hello", role: "assistant", text: "Hi! Ask me about our services and courses." }]);
   const [status, setStatus] = useState("ready");
   const [email, setEmail] = useState("");
+  const [token, setToken] = useState("");
+  const [needsPhone, setNeedsPhone] = useState(false);
+  const [phone, setPhone] = useState("");
+  useEffect(() => {
+    const sync = () => {
+      setToken(getStudent()?.token || "");
+      setNeedsPhone(false);
+      setPhone("");
+      setTicket("");
+    };
+    sync();
+    return onStudentChange(sync);
+  }, []);
   const [reason, setReason] = useState("");
   const [sending, setSending] = useState(false);
   const [ticket, setTicket] = useState("");
@@ -28,12 +42,31 @@ export default function SupportPage() {
     setSending(true);
     setTicket("");
     try {
+      if (token !== (getStudent()?.token || "")) {
+        setTicket("Your sign-in changed. Refresh the page and try again.");
+        return;
+      }
+      const details = { reason: reason.trim() };
+      if (token) {
+        const profile = await request("/assistant/me", { token });
+        if (!profile.phone && !phone.trim()) {
+          setNeedsPhone(true);
+          setTicket("Please add a phone number to your profile to finish sending this request.");
+          return;
+        }
+        if (!profile.phone) details.phone = phone.trim();
+      } else {
+        details.email = email.trim();
+      }
       const data = await request("/assistant/handoff", {
+        token: token || undefined,
         method: "POST",
-        body: JSON.stringify({ email: email.trim(), reason: reason.trim() }),
+        body: JSON.stringify(details),
       });
       setTicket(`Your token is ${data.token}. Our team will contact you at ${data.email || email.trim()}.`);
       setReason("");
+      setNeedsPhone(false);
+      setPhone("");
     } catch (e) { setTicket(e.message); }
     finally { setSending(false); }
   };
@@ -51,8 +84,12 @@ export default function SupportPage() {
         value={reason} onChange={e => setReason(e.target.value)} placeholder="Describe your issue for our team"
         className="rounded-xl border border-pg-primary/20 px-3 py-2 text-sm" />
       <div className="flex flex-wrap gap-2">
-        <input type="email" name="email" autoComplete="email" aria-label="Your email" required maxLength={200} disabled={sending}
-          value={email} onChange={e => setEmail(e.target.value)} placeholder="Your email" className="min-w-0 flex-1 rounded-xl border border-pg-primary/20 px-3 py-2 text-sm" />
+        {token && needsPhone && <label className="w-full text-sm">Phone number (will be saved to your profile)
+          <input type="tel" name="phone" required maxLength={20} autoComplete="tel" disabled={sending}
+            value={phone} onChange={e => setPhone(e.target.value)} className="w-full rounded-xl border border-pg-primary/20 px-3 py-2" />
+        </label>}
+        {!token && <input type="email" name="email" autoComplete="email" aria-label="Your email" required maxLength={200} disabled={sending}
+          value={email} onChange={e => setEmail(e.target.value)} placeholder="Your email" className="min-w-0 flex-1 rounded-xl border border-pg-primary/20 px-3 py-2 text-sm" />}
         <button type="submit" disabled={sending || !reason.trim()} className="rounded-xl bg-pg-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-60">
           {sending ? "Sending…" : "Talk to a human"}
         </button>
