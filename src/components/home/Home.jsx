@@ -342,7 +342,7 @@ function Contact({ services, preview }) {
     e.preventDefault();
     if (preview || lock.current) return;
     const form = e.currentTarget,
-      fields = Object.fromEntries(new FormData(form));
+      { website = "", ...fields } = Object.fromEntries(new FormData(form));
     if (!fields.name.trim() || !fields.message.trim())
       return set("Enter your name and project details.");
     fields.phone = fields.phone.trim();
@@ -359,6 +359,7 @@ function Contact({ services, preview }) {
           name: fields.name,
           email: fields.email,
           phone: fields.phone,
+          website,
           formName: "Homepage project enquiry",
           channel: "form",
           pagePath: "/",
@@ -370,7 +371,7 @@ function Contact({ services, preview }) {
       });
       if (!result?.ok) throw Error("Please try again.");
       form.reset();
-      set("Thanks! Your project enquiry has been sent.");
+      set("Thanks! Your project enquiry has been sent. Our team will reply within 24 hours.");
     } catch (err) {
       set(err.message);
     } finally {
@@ -390,6 +391,13 @@ function Contact({ services, preview }) {
       </div>
       <form onSubmit={send}>
         <fieldset disabled={state === "Sending…"}>
+          <input
+            name="website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: "absolute", left: "-9999px", width: 1, height: 1, opacity: 0 }}
+          />
           <label>
             Your name
             <input name="name" autoComplete="name" required maxLength={160} />
