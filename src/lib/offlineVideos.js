@@ -11,7 +11,7 @@ const run = (mode, action) => new Promise((resolve, reject) => {
     tx.onerror = tx.onabort = () => { open.result.close(); reject(tx.error); };
   };
 });
-const owner = () => getStudent()?.token && JSON.parse(atob(getStudent().token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub;
+const owner = () => getStudent()?.studentId;
 
 export const removeVideo = key => run("readwrite", s => s.delete(key));
 export async function listVideos() {
@@ -21,10 +21,15 @@ export async function listVideos() {
   return mine.filter(v => !old.includes(v));
 }
 export async function saveVideo(id) {
-  const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
-  const res = await fetch(`${api}/learn/offline/${id}`, { headers: { Authorization: `Bearer ${getStudent()?.token}` } });
+  const current = getStudent();
+  if (!current?.studentId) throw Error("Please sign in.");
+  const res = await fetch(`/student-api/learn/offline/${encodeURIComponent(id)}`, {
+    headers: { "X-PG-CSRF": current.csrf }, credentials: "same-origin", cache: "no-store",
+  });
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).message || "Could not save the video.");
   const info = JSON.parse(decodeURIComponent(res.headers.get("X-Video-Info")));
   const blob = await res.blob(), me = owner();
+  if (me !== current.studentId) throw Error("Account changed. Try again.");
   await run("readwrite", s => s.put({ ...info, key: `${me}:${id}`, owner: me, blob }));
 }
+

@@ -27,6 +27,19 @@ function scriptReport() {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  async rewrites() {
+    // Keep the HttpOnly cookie on the frontend host, including split Vercel deployments.
+    const raw = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
+    const api = new URL(raw);
+    if (api.username || api.password || api.search || api.hash ||
+        (api.protocol !== "https:" && !(api.protocol === "http:" && ["localhost","127.0.0.1","[::1]"].includes(api.hostname)))) {
+      throw Error("Use an absolute HTTPS NEXT_PUBLIC_API_URL ending in /api (HTTP allowed on localhost).");
+    }
+    return ["learn", "assistant"].map(group => ({
+      source: `/student-api/${group}/:path*`,
+      destination: `${api.href.replace(/\/$/, "")}/${group}/:path*`,
+    }));
+  },
   async headers() {
     return [
       {
@@ -79,3 +92,4 @@ const nextConfig = {
   reactStrictMode: true,
 };
 export default nextConfig;
+

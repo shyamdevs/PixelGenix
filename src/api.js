@@ -4,13 +4,19 @@ export async function request(path, options = {}) {
   const { token, headers: customHeaders, ...fetchOptions } = options;
   // Public GETs may use the browser cache (the server answers with an ETag, so unchanged data costs a tiny 304); anything signed-in or that writes is never cached.
   const readOnly = !token && (!fetchOptions.method || fetchOptions.method.toUpperCase() === "GET");
-  const response = await fetch(`${API}${path}`, {
+  const login = path === "/learn/auth/login" || path === "/learn/auth/register";
+  const student = typeof token === "string" && token.startsWith("csrf:");
+  if (student && !/^\/(learn|assistant)\//.test(path)) throw Error("Unexpected student API path.");
+  const proxy = student || login;
+  const response = await fetch(`${proxy ? "/student-api" : API}${path}`, {
     cache: readOnly ? "default" : "no-store",
     ...fetchOptions,
+    ...(proxy ? { credentials: "same-origin", redirect: "error" } : {}),
     headers: {
       // A GET without custom headers is a "simple" cross-origin request: no extra OPTIONS round trip before every call.
       ...(fetchOptions.body ? { "Content-Type": "application/json" } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(login ? { "X-PG-Login": "1" } : {}),
+      ...(student ? { "X-PG-CSRF": token.slice(5) } : token ? { Authorization: `Bearer ${token}` } : {}),
       ...customHeaders,
     },
   });
@@ -20,6 +26,8 @@ export async function request(path, options = {}) {
   if (!response.ok) {
     throw Object.assign(new Error(data.message || "Request failed. Please try again."), { data });
   }
+  // Compatibility handle for existing components. This is only a CSRF nonce.
+  if (proxy && typeof data?.csrf === "string") data.token = "csrf:" + data.csrf;
   return data;
 }
 
@@ -94,4 +102,5 @@ export async function uploadFile(file, { token, type = file.type, onProgress } =
     xhr.send(form);
   });
 }
+
 

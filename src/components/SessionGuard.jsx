@@ -39,12 +39,12 @@ export default function SessionGuard() {
     let busy = false;
     // tokenFromRequest: a request just got 401 with this token, so find out whether the admin deleted or blocked the account.
     const check = async tokenFromRequest => {
-      const token = tokenFromRequest || getStudent()?.token;
-      if (!token || busy) return;
+      const token = getStudent()?.token;
+      if (!token || busy || (tokenFromRequest && tokenFromRequest !== token)) return;
       busy = true;
       try {
         const data = await request("/learn/auth/status", { token });
-        if (data.state === "active" || (tokenFromRequest && data.state === "gone")) return; // gone + request token: not a student token (e.g. admin), leave the login alone
+        if (data.state === "active" || token !== getStudent()?.token) return;
         if (data.state !== "gone") sessionStorage.setItem(NOTICE, JSON.stringify(data));
         clearStudent();
         if (data.state !== "gone") notice(data);
@@ -90,3 +90,4 @@ export default function SessionGuard() {
   if (admin) return null;
   return <SupportChat />;
 }
+

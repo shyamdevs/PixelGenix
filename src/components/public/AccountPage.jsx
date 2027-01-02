@@ -64,7 +64,7 @@ export default function AccountPage() {
     if (!validEmail(email) || !form.password) return setError("Enter your email and password.");
     setBusy(true); setError("");
     try {
-      const data = await request("/learn/auth/login", { method: "POST", body: JSON.stringify({ email, password: form.password }) });
+      const data = await request("/learn/auth/login", { method: "POST", body: JSON.stringify({ email, password: form.password, remember }) });
       setStudent(data, remember);
       window.location.assign(next);
     } catch (e) {
@@ -185,3 +185,4 @@ function Tabs({ mode, onChange }) {
     {[["login", "Log in"], ["signup", "Sign up"]].map(([key, label]) => <button key={key} type="button" role="tab" className="acc-tab" aria-selected={mode === key} onClick={() => onChange(key)}>{label}</button>)}
   </div>;
 }
+
