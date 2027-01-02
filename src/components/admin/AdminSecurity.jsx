@@ -50,8 +50,27 @@ function Secret({ label, name, ...rest }) {
     </div>
   );
 }
-function Device({ session: s, revoke, busy }) {
+function Device({ session: s, revoke, busy, token }) {
+  const [lookup, setLookup] = useState(null);
+  const [checking, setChecking] = useState(false);
+  async function checkNetwork() {
+    setChecking(true);
+    try {
+      const result = await request("/auth/security?localNetwork=1", { token });
+      if (!result.ip) throw Error("Update the backend to check the public IP.");
+      setLookup(result);
+    } catch (error) {
+      setLookup({ error: error.message });
+    } finally {
+      setChecking(false);
+    }
+  }
   const d = s.details || {};
+  const loopback = ["::1", "127.0.0.1", "::ffff:127.0.0.1"].includes(d.ip);
+  const now = s.current && s.currentNetwork;
+  const changed = now?.ip && now.ip !== d.ip;
+  const sameArea = !changed && now?.location;
+  const area = d.location || sameArea;
   const stamp = (t) =>
     t
       ? new Date(t).toLocaleString("en-IN", {
@@ -104,11 +123,59 @@ function Device({ session: s, revoke, busy }) {
         </p>
         <p>
           <MapPin size={14} />{" "}
-          {d.location ? d.location + " (approx.)" : "Location unavailable"}
+          {area
+            ? area + (d.location ? " (approx.)" : " (current, approx.)")
+            : loopback
+              ? "Localhost · same computer"
+              : "Sign-in location not recorded"}
         </p>
         <p>
-          Sign-in IP <b>{d.ip || "Unavailable"}</b>
+          Sign-in IP{" "}
+          <b style={{ overflowWrap: "anywhere" }}>{d.ip || "Not recorded"}</b>
         </p>
+        {changed && (
+          <p style={{ overflowWrap: "anywhere" }}>
+            Current IP <b>{now.ip}</b>
+            {now.location && " · " + now.location + " (approx.)"}
+          </p>
+        )}
+        {s.current && s.localCheck && (
+          <div style={{ margin: "10px 0", overflowWrap: "anywhere" }}>
+            {lookup?.ip && (
+              <div role="status">
+                <p>
+                  Current public IP <b>{lookup.ip}</b>
+                </p>
+                <p>
+                  {lookup.location
+                    ? lookup.location + " (approx.)"
+                    : "No area returned"}
+                </p>
+              </div>
+            )}
+            {lookup?.error && <p role="alert">{lookup.error}</p>}
+            <button
+              type="button"
+              disabled={checking}
+              style={{
+                fontWeight: 700,
+                fontSize: 13,
+                color: "var(--pg-secondary-ink)",
+              }}
+              onClick={checkNetwork}
+            >
+              {checking
+                ? "Checking…"
+                : lookup?.ip
+                  ? "Refresh public IP"
+                  : "Check public IP"}
+            </button>
+            <p>
+              Checks this local server’s current network with IPinfo. Sign-in
+              details stay unchanged.
+            </p>
+          </div>
+        )}
         <details>
           <summary>Device details</summary>
           <dl>
@@ -419,6 +486,7 @@ export default function AdminSecurity({ token, onLogout, onCodes }) {
                 <Device
                   key={s.publicId || i}
                   session={s}
+                  token={token}
                   busy={busy}
                   revoke={revoke}
                 />
@@ -593,4 +661,3 @@ export function RecoverySheet({ codes, onLogout }) {
     </section>
   );
 }
-

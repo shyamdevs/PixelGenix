@@ -69,7 +69,7 @@ export default function Verify() {
   }, [r]);
   async function submit(e) {
     e.preventDefault();
-    if (busy || blocked) return;
+    if (busy || blocked || key === null) return;
     const attempt = ++serial.current;
     wait(true);
     change("checking");
@@ -99,10 +99,12 @@ export default function Verify() {
       });
       await scan;
       if (attempt !== serial.current) return;
+      if (key === "" ? !data.verified : !data.record)
+        throw Error("Verification could not be completed. Please try again.");
       change("accepted");
       await delay(1050);
       if (attempt === serial.current && location.hash.slice(1) === key) {
-        set(data.record);
+        set(key === "" ? { direct: true, reg: data.reg } : data.record);
         window.scrollTo(0, 0);
       }
     } catch (e) {
@@ -143,25 +145,60 @@ export default function Verify() {
           </span>
         )}
       </div>
-      {!r ? (
+      {r?.direct ? (
+        <div className="pc-gate">
+          <div className="pc-engraving">
+            <Scanner phase="accepted" />
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              set(null);
+              change("idle");
+            }}
+          >
+            <small>INTERNSHIP RECORDS</small>
+            <h1 role="status">
+              Certificate <em>verified.</em>
+            </h1>
+            <p>
+              PixelGenix has an active certificate for registration number{" "}
+              <strong style={{ overflowWrap: "anywhere" }}>{r.reg}</strong>.
+            </p>
+            <p>
+              To see the full evaluation or download the certificate, open the
+              original QR link and enter this number again.
+            </p>
+            <button type="submit">
+              Verify another certificate <ArrowRight />
+            </button>
+          </form>
+        </div>
+      ) : !r ? (
         <div className="pc-gate">
           <div className="pc-engraving">
             <Scanner phase={guard.locked ? "rejected" : phase} />
           </div>
-          <form onSubmit={submit}>
+          <form key={key} onSubmit={submit}>
             <small>INTERNSHIP RECORDS</small>
             <h1>
               Verify your <em>certificate.</em>
             </h1>
             {key === null ? (
               "Loading…"
-            ) : /^[a-f0-9]{48}$/.test(key) ? (
+            ) : key === "" || /^[a-f0-9]{48}$/.test(key) ? (
               <>
                 <p>
-                  Enter the student registration number printed beside the QR
-                  code on your certificate. Match uppercase and lowercase
-                  letters exactly. Space inserts a hyphen.
+                  Enter the student registration number on your certificate.
+                  Match uppercase and lowercase letters exactly. Space inserts a
+                  hyphen.
                 </p>
+                {key === "" && (
+                  <p>
+                    Use this form to check certificate status. Open the original
+                    QR link for the full record.
+                  </p>
+                )}
                 <label>
                   Student reg. no.
                   <input
@@ -222,8 +259,8 @@ export default function Verify() {
               </>
             ) : (
               <p>
-                <ScanLine /> Scan the QR code on your PixelGenix certificate to
-                open the verification form.
+                <ScanLine /> This certificate link is invalid.{" "}
+                <a href="/verify-internship">Check by registration number</a>.
               </p>
             )}
           </form>

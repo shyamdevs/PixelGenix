@@ -1,0 +1,104 @@
+.pg-care-edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(230px, 1fr);
+  align-items: start;
+  gap: 22px;
+  color: #0b3165;
+  font-size: 14px;
+}
+.pg-care-edit section,
+.pg-care-edit aside {
+  padding: clamp(18px, 3vw, 36px);
+  border-radius: 24px;
+  border: 1px solid #d7e4ee;
+  background: white;
+  box-shadow: 0 12px 42px #08306509;
+  min-width: 0;
+}
+.pg-care-edit h2,
+.pg-care-edit label span,
+.pg-care-edit button,
+.pg-care-edit footer {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-weight: 700;
+}
+.pg-care-edit h2 {
+  font-size: 21px;
+  letter-spacing: -0.6px;
+}
+.pg-care-edit p {
+  margin-top: 8px;
+  color: #52687d;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.pg-care-edit fieldset {
+  margin: 24px 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.pg-care-edit label:last-child {
+  grid-column: 1/-1;
+}
+.pg-care-edit input,
+.pg-care-edit textarea {
+  margin-top: 8px;
+  display: block;
+  width: 100%;
+  border: 1px solid #d4e2ed;
+  border-radius: 12px;
+  background: #f6fbff;
+  padding: 12px;
+  color: #123456;
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.pg-care-edit :is(input, textarea):focus {
+  outline: 2px solid #197acd;
+}
+.pg-care-edit button {
+  background: #0b3d91;
+  color: white;
+  border-radius: 12px;
+  padding: 13px 20px;
+  justify-content: center;
+}
+.pg-care-edit button:disabled {
+  opacity: 0.65;
+}
+.pg-care-edit footer {
+  flex-wrap: wrap;
+  color: #10734b;
+  font-size: 13px;
+}
+.pg-care-edit [role="alert"] {
+  color: #b92525;
+}
+.pg-care-edit aside {
+  background: linear-gradient(140deg, #0b3165, #104e93);
+  color: white;
+}
+.pg-care-edit aside p {
+  color: #d2e8ff;
+}
+.pg-care-edit blockquote {
+  margin: 24px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 16px 16px 3px 16px;
+  background: #dff9ed;
+  padding: 16px;
+  color: #114636;
+  line-height: 1.6;
+}
+@media (max-width: 1050px) {
+  .pg-care-edit,
+  .pg-care-edit fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

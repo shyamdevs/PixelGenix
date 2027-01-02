@@ -5,6 +5,7 @@ import Navbar from "../Navbar";
 import SiteFooter from "../SiteFooter";
 import CropDialog from "../account/CropDialog";
 import SideNav from "./SideNav";
+import ProfileLoader from "./ProfileLoader";
 import EditProfile from "./EditProfile";
 import Security from "./Security";
 import MyTemplates from "./MyTemplates";
@@ -59,7 +60,7 @@ export default function ProfilePage() {
     <Navbar menu={menu} loading={false} />
     <main className="acc pf">
       {error && <p role="alert" className="acc-err">{error}</p>}
-      {!user ? !error && <p className="pf-load">Loading your profile…</p> : <div className="pf-grid">
+      {!user ? !error && <ProfileLoader /> : <div className="pf-grid">
         <div className="pf-nav-slot"><SideNav user={user} tab={tab} onTab={setTab} onLogout={() => { clearStudent(); window.location.assign("/"); }} /></div>
         <div className="pf-main">
           {tab === "classes" && <MyClasses />}
@@ -77,3 +78,4 @@ export default function ProfilePage() {
     <SiteFooter menu={menu} />
   </>;
 }
+

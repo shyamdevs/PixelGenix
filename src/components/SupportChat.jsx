@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X, Send, Trash2, Headset } from "lucide-react";
+import { TeamActions, Greeting } from "./TeamActions";
 import { Watcher } from "./Watcher";
 import "./SupportChat.css";
 import { getStudent, onStudentChange } from "../lib/studentAuth";
@@ -12,6 +13,7 @@ const say = (role, text) => ({ id: `${Date.now()}-${Math.random()}`, role, text 
 
 export default function SupportChat() {
   const [open, setOpen] = useState(false);
+  const [dismissed,setDismissed]=useState(false);
   const chatPath = usePathname() || ""; /* certificate chat exclusion */
   const hidden = chatPath.startsWith("/account") || chatPath === "/verify-internship" || chatPath === "/verify-internship/"; // log in, sign up and forgot password
   useEffect(() => { if (hidden) setOpen(false); }, [hidden]);
@@ -66,16 +68,16 @@ export default function SupportChat() {
     if (/human|insaan|agent/i.test(text)) return startHuman();
     ask([...messages, say("user", text)]);
   };
-  // "Talk to a human". Signed-in user: name, email and phone come from the account, so only the reason is asked
+  // "Chat to our team". Signed-in user: name, email and phone come from the account, so only the reason is asked
   // (and the phone number only if the profile has none). Guest: the assistant asks name, email, phone, then the reason.
   const startHuman = async () => {
-    const intro = [say("user", "Talk to a human")];
+    const intro = [say("user", "Chat to our team")];
     if (!token) { setForm({}); return setMessages(list => [...list, ...intro, say("assistant", "Sure. What is your name?")]); }
     setStatus("submitted");
     try {
       const me = await request("/assistant/me", { token });
       setForm({ account: true, phone: me.phone });
-      const hi = `Sure ${me.name || ""}! I have your details from your account (${me.email}). Please tell me the reason you want to talk to our team.`;
+      const hi = `Sure ${me.name || ""}! I have your details from your account (${me.email}). Please tell me the reason you want to chat with our team.`;
       const ask = me.phone ? hi : `Sure ${me.name || ""}! I have your name and email from your account, but there is no phone number in your profile. What is your phone number?`;
       setMessages(list => [...list, ...intro, say("assistant", ask.replace("  ", " "))]);
     } catch (e) { setNote(e.message); }
@@ -93,7 +95,7 @@ export default function SupportChat() {
     if (!form.phone) {
       const digits = text.replace(/\D/g, "");
       if (digits.length < 10 || digits.length > 15) return reply("Please type a valid phone number (at least 10 digits).");
-      setForm({ ...form, phone: text }); return reply("Please tell me the reason you want to talk to our team.");
+      setForm({ ...form, phone: text }); return reply("Please tell me the reason you want to chat with our team.");
     }
     setStatus("submitted");
     try {
@@ -105,7 +107,8 @@ export default function SupportChat() {
     setStatus("ready");
   };
   if (hidden) return null;
-  if (!open) return (
+  if (!open) return (<>
+    {chatPath === "/" && !dismissed && <Greeting onOpen={()=>setOpen(true)} onDismiss={()=>setDismissed(true)}/>}
     <button
       type="button"
       onClick={() => setOpen(true)}
@@ -116,7 +119,7 @@ export default function SupportChat() {
       className="eyt-button pg-ai-launcher"
     >
       <Watcher />
-    </button>
+    </button></>
   );
   const clearChat = async () => {
     if (token) {
@@ -157,12 +160,12 @@ export default function SupportChat() {
       {!form && status !== "submitted" && last.role === "assistant" && <div className="flex flex-wrap gap-2 pl-11">
         <button onClick={() => quick("What services do you provide?")} className={`${chip} !bg-pg-primary !text-white`}>Our services</button>
         <button onClick={() => quick("What courses do you offer?")} className={chip}>View courses</button>
-        <button onClick={startHuman} className={chip}><Headset size={15} />Talk to our team</button>
+        <button onClick={startHuman} className={chip}><Headset size={15} />Chat to our team</button>
       </div>}
       <div ref={end} />
     </div>
     <div className="border-t border-slate-200 px-4 pb-3 pt-2">
-      {!form && <button onClick={startHuman} className="mb-2 inline-flex items-center gap-2 py-1 text-sm font-bold text-pg-primary"><Headset size={16} />Talk to our team</button>}
+      <TeamActions start={startHuman} active={!!form} busy={status==="submitted"} />
       <div className="flex items-center gap-2">
         <input autoFocus={typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches} value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === "Enter" && send()} placeholder={form ? "Type your answer" : "Type your question…"} className="min-w-0 flex-1 rounded-2xl border border-pg-primary/20 bg-white px-4 py-3 text-sm text-slate-800" />
         <button onClick={send} disabled={!draft.trim() || status === "submitted"} aria-label="Send" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-pg-primary text-white disabled:opacity-40"><Send size={18} /></button>
@@ -171,3 +174,4 @@ export default function SupportChat() {
     </div>
   </aside>;
 }
+

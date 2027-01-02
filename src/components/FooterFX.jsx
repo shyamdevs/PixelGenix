@@ -10,6 +10,9 @@ export default function FooterFX() {
     const foot = mark.current?.closest("footer");
     if (!foot) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) { foot.style.setProperty("--p", "1"); return; }
+    // This effect runs after the footer commits, including delayed Suspense hydration.
+    foot.dataset.pgxReady = "1";
+    window.dispatchEvent(new Event("pg:footer-ready"));
     let target = 0, cur = 0, raf = 0, visible = true, mx = 0, cmx = 0;
     const measure = () => {
       const r = foot.getBoundingClientRect(), vh = window.innerHeight;
@@ -29,11 +32,13 @@ export default function FooterFX() {
     window.addEventListener("resize", wake);
     const onMove = e => { mx = (e.clientX / window.innerWidth - 0.5) * 2; if (!raf) raf = requestAnimationFrame(loop); };
     foot.addEventListener("pointermove", onMove);
-    foot.addEventListener("pointerleave", () => { mx = 0; });
+    const onLeave = () => { mx = 0; };
+    foot.addEventListener("pointerleave", onLeave);
     const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) wake(); }, { rootMargin: "200px" });
     io.observe(foot);
     wake();
-    return () => { cancelAnimationFrame(raf); lenis?.off?.("scroll", wake); window.removeEventListener("scroll", wake); window.removeEventListener("resize", wake); foot.removeEventListener("pointermove", onMove); io.disconnect(); };
+    return () => { delete foot.dataset.pgxReady; foot.removeEventListener("pointerleave", onLeave); cancelAnimationFrame(raf); lenis?.off?.("scroll", wake); window.removeEventListener("scroll", wake); window.removeEventListener("resize", wake); foot.removeEventListener("pointermove", onMove); io.disconnect(); };
   }, []);
   return <span ref={mark} hidden />;
 }
+

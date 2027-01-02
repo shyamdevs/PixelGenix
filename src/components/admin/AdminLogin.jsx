@@ -1,14 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import {
-  ArrowRight,
-  ArrowLeft,
-  Clipboard,
-  Eye,
-  EyeOff,
-  LockKeyhole,
-  Check,
-} from "lucide-react";
+import { ArrowRight, ArrowLeft, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import Vault from "./Vault";
 import Brand from "../Brand";
 import { post, deviceDetails } from "./adminAccess";
 import "./adminAccess.css";
@@ -135,12 +128,28 @@ export default function AdminLogin({ onLogin }) {
       : value.replace(/\D/g, "").slice(0, 6);
     setOtp(v);
     setError("");
-    if (!recovery && v.length === 6) {
-      input.current?.blur();
-      run(v);
-    }
   }
   const success = phase === "success";
+  if (challenge && !until && !recovery)
+    return (
+      <Vault
+        input={input}
+        code={otp}
+        fill={fill}
+        phase={phase}
+        error={error}
+        unlock={() => run(otp)}
+        recover={() => {
+          setOtp("");
+          setRecovery(true);
+          setError("");
+        }}
+        back={() => {
+          back();
+          history.replaceState(null, "", location.pathname + location.search);
+        }}
+      />
+    );
   return (
     <main className="pg-access">
       <section className={"pg-gate " + (challenge ? "pg-verify " : "") + phase}>
@@ -245,71 +254,23 @@ export default function AdminLogin({ onLogin }) {
               </p>
             </div>
             {!success && <LockNotice />}
-            {recovery ? (
-              <input
-                ref={input}
-                aria-label="Recovery code"
-                value={otp}
-                onChange={(e) => fill(e.target.value)}
-                readOnly={busy}
-                autoComplete="off"
-              />
-            ) : (
-              <div className="pg-scene">
-                <div className="pg-track" aria-hidden="true">
-                  <i className="pg-swing">
-                    <b />
-                  </i>
-                  {Array.from({ length: 6 }, (_, i) => (
-                    <span
-                      key={i}
-                      style={{ "--i": i }}
-                      className={otp[i] ? "filled" : ""}
-                    >
-                      <b>{otp[i]}</b>
-                    </span>
-                  ))}
-                </div>
-                <input
-                  ref={input}
-                  aria-label="Six digit authenticator code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  value={otp}
-                  onChange={(e) => fill(e.target.value)}
-                  readOnly={busy}
-                />
-                <div className="pg-done">
-                  <Check /> Verified
-                </div>
-              </div>
-            )}
+            <input
+              ref={input}
+              aria-label="Recovery code"
+              value={otp}
+              onChange={(e) => fill(e.target.value)}
+              readOnly={busy}
+              autoComplete="off"
+            />
             {!success && (
               <>
                 <div className="pg-options">
-                  {recovery ? (
-                    <button
-                      className="pg-go"
-                      disabled={busy || otp.length !== 24}
-                    >
-                      Verify recovery code
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={async () => {
-                        try {
-                          fill(await navigator.clipboard.readText());
-                        } catch {
-                          setError("Paste with your keyboard instead.");
-                          input.current?.focus();
-                        }
-                      }}
-                    >
-                      <Clipboard size={15} /> Paste code
-                    </button>
-                  )}
+                  <button
+                    className="pg-go"
+                    disabled={busy || otp.length !== 24}
+                  >
+                    Verify recovery code
+                  </button>
                   <button
                     type="button"
                     disabled={busy}

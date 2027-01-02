@@ -1,0 +1,407 @@
+.pg-pass {
+  --cycle: 3.6s;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100svh;
+  background: var(--pg-bg-soft, #f3faff);
+  color: var(--pg-ink, #0a2d60);
+  overflow: hidden;
+  font-family: inherit;
+  padding-bottom: 5vh;
+  box-sizing: border-box;
+}
+.acc.pf .pg-pass {
+  min-height: max(325px, calc(78svh - 112px));
+  background: none;
+  padding: 0;
+}
+html[data-theme="dark"] .pg-pass {
+  color: #ebf6ff;
+  background: #071229;
+}
+.pg-pass * {
+  box-sizing: border-box;
+}
+.pg-pass-stage {
+  position: relative;
+  width: min(440px, 98%, 72svh);
+  aspect-ratio: 440/340;
+  perspective: 950px;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.pg-pass-halo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(#59a9ee80 0.9px, transparent 1.1px) center/14px 14px,
+    radial-gradient(ellipse, #60c7ff4a, transparent 70%);
+  mask-image: radial-gradient(ellipse, #000 34%, transparent 72%);
+}
+.pg-pass-swing {
+  position: absolute;
+  left: 18%;
+  top: 26%;
+  width: 64%;
+  height: 52%;
+  transform-origin: 50% -16%;
+  transform-style: preserve-3d;
+  animation: pgPassSwing var(--cycle) ease-in-out infinite;
+}
+.pg-pass-card {
+  position: absolute;
+  inset: 0;
+  border-radius: 4.8cqw;
+  background:
+    radial-gradient(
+      ellipse at 92% -5%,
+      #65deff 0%,
+      #2796f0 26%,
+      transparent 65%
+    ),
+    linear-gradient(135deg, #166cda, #082c79 70%, #09255b);
+  box-shadow:
+    inset 0 1px 1px #fff9,
+    inset 0 0 0 1px #b3edff7a,
+    0 3px 0 #0d438d,
+    0 5px 0 #073578,
+    0 12px 24px #00215f26;
+  overflow: hidden;
+}
+.pg-pass-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #74d8ff55;
+}
+.pg-pass-word {
+  position: absolute;
+  top: 14%;
+  left: 8%;
+  color: white;
+  font-size: 3.5cqw;
+  letter-spacing: -0.055em;
+  font-weight: 850;
+  line-height: 1;
+}
+.pg-pass-word span {
+  color: #b0ecff;
+}
+.pg-pass-slot {
+  position: absolute;
+  top: 5%;
+  left: 40%;
+  width: 20%;
+  height: 5%;
+  border-radius: 99px;
+  background: #071c48;
+  box-shadow: 0 1px 1px #99e3ff;
+}
+.pg-pass-strap {
+  position: absolute;
+  top: -21%;
+  left: 44%;
+  width: 12%;
+  height: 30%;
+  border-radius: 2cqw 2cqw 1cqw 1cqw;
+  background:
+    repeating-linear-gradient(0deg, #ffffff21 0 0.6px, transparent 0.6px 2px),
+    linear-gradient(90deg, #dc440d, #ff883b 16%, #ff6b26 85%, #b33304);
+  box-shadow:
+    inset 0 2px 2px #ffd6ac,
+    0 3px 4px #00153655;
+  transform: translateZ(3px);
+}
+.pg-pass-strap i {
+  position: absolute;
+  left: 33%;
+  top: 27%;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #fff, #b3c4ce 60%, #fff);
+  box-shadow: 0 1px 2px #832b07;
+}
+.pg-pass-chip {
+  display: grid;
+  position: absolute;
+  right: 9%;
+  top: 14%;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  transform: rotate(12deg);
+}
+.pg-pass-chip i {
+  background: white;
+  width: 1.5cqw;
+  aspect-ratio: 1;
+  border-radius: 25%;
+}
+.pg-pass-chip i:nth-child(3) {
+  background: #ff863d;
+}
+.pg-pass-photo {
+  position: absolute;
+  top: 34%;
+  left: 8%;
+  width: 25%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #bbebff3d;
+  border: 1px solid #d7f6ff8c;
+  overflow: hidden;
+}
+.pg-pass-photo i,
+.pg-pass-photo b {
+  position: absolute;
+  top: 17%;
+  left: 32%;
+  width: 36%;
+  height: 36%;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #fff, #abe2ff);
+  animation: pgPassReveal var(--cycle) ease-in-out infinite;
+}
+.pg-pass-photo b {
+  width: 78%;
+  left: 11%;
+  height: 62%;
+  top: 59%;
+  animation-delay: 0.07s;
+}
+.pg-pass-data {
+  position: absolute;
+  left: 40%;
+  top: 39%;
+  width: 46%;
+  height: 29%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.pg-pass-data i {
+  width: 76%;
+  height: 15%;
+  border-radius: 40px;
+  background: #9ad7ff;
+  transform-origin: left;
+  animation: pgPassReveal var(--cycle) ease-in-out 0.2s infinite;
+}
+.pg-pass-data i:first-child {
+  height: 24%;
+  width: 87%;
+  background: white;
+}
+.pg-pass-data i:nth-child(2) {
+  animation-delay: 0.32s;
+}
+.pg-pass-data i:last-child {
+  width: 51%;
+  animation-delay: 0.44s;
+}
+.pg-pass-code {
+  position: absolute;
+  left: 9%;
+  bottom: 10%;
+  width: 35%;
+  height: 7%;
+  background: repeating-linear-gradient(
+    90deg,
+    #c3eaffab 0 2px,
+    transparent 2px 4px,
+    #c3eaffab 4px 5px,
+    transparent 5px 7px,
+    #c3eaffab 7px 10px,
+    transparent 10px 13px
+  );
+}
+.pg-pass-glint {
+  position: absolute;
+  inset: -20% 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    #fff3 49%,
+    #fff1 56%,
+    transparent 65%
+  );
+  animation: pgPassGlint var(--cycle) infinite;
+}
+.pg-pass-lens {
+  position: absolute;
+  right: -3%;
+  bottom: -6%;
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffc299;
+  animation: pgPassFind var(--cycle) ease-in-out infinite;
+  isolation: isolate;
+}
+.pg-pass-lens i {
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 25% 13%,
+    #ffffff99,
+    #bfe8ff38 44%,
+    #76caff77
+  );
+  box-shadow:
+    inset 0 2px 3px #043b6baa,
+    inset 0 -2px 2px #dbffff99,
+    0 1px 2px #ffe2b7;
+}
+.pg-pass-lens i:before {
+  content: "";
+  position: absolute;
+  inset: 11%;
+  border-top: solid 0.7cqw white;
+  border-left: solid 0.7cqw transparent;
+  border-right: solid 0.7cqw transparent;
+  border-radius: 50%;
+  transform: rotate(-38deg);
+}
+.pg-pass-lens:before {
+  content: "";
+  position: absolute;
+  width: 19%;
+  height: 55%;
+  top: 82%;
+  left: 72%;
+  border-radius: 1cqw 1cqw 2cqw 2cqw;
+  background: linear-gradient(90deg, #cf4709, #ff8a43 60%, #ffae6d);
+  transform-origin: 50% 0;
+  transform: rotate(-43deg);
+  box-shadow: -2px 2px 2px #73190055;
+}
+.pg-pass-lens {
+  background: radial-gradient(
+    circle closest-side,
+    transparent 81%,
+    #ffb376 82%,
+    #ff7427 89%,
+    #ff5e0d 100%
+  );
+  box-shadow: inset 0 2px 3px #fff9;
+  filter: drop-shadow(0 3px 1px #00296155);
+}
+.pg-pass-shade {
+  position: absolute;
+  left: 21%;
+  width: 58%;
+  height: 7%;
+  bottom: 4%;
+  border-radius: 50%;
+  background: #0648a74a;
+  filter: blur(9px);
+  animation: pgPassShadow var(--cycle) ease-in-out infinite;
+}
+.pg-pass-title {
+  position: relative;
+  font-size: clamp(17px, 3vw, 22px);
+  letter-spacing: -0.045em;
+  font-weight: 750;
+  margin-top: 16px;
+  line-height: 1.45;
+}
+.pg-pass-title span {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 4px;
+}
+.pg-pass-title i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ff712f;
+  animation: pgPassDot 1.2s infinite;
+}
+.pg-pass-title i:nth-child(2) {
+  animation-delay: 0.14s;
+}
+.pg-pass-title i:last-child {
+  animation-delay: 0.28s;
+}
+@keyframes pgPassSwing {
+  0%,
+  100% {
+    transform: rotateY(-14deg) rotateZ(-7deg) translateY(-3%);
+  }
+  45% {
+    transform: rotateY(13deg) rotateZ(6deg) translateY(3%);
+  }
+  72% {
+    transform: rotateY(6deg) rotateZ(1deg);
+  }
+}
+@keyframes pgPassShadow {
+  0%,
+  100% {
+    transform: scale(0.8);
+    opacity: 0.52;
+  }
+  45% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes pgPassFind {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 20px);
+  }
+  30% {
+    transform: translate3d(-105%, -84%, 22px) rotate(-14deg);
+  }
+  48% {
+    transform: translate3d(-206%, -42%, 22px);
+  }
+  72% {
+    transform: translate3d(-55%, -20%, 22px) rotate(8deg);
+  }
+}
+@keyframes pgPassReveal {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.65);
+  }
+  20%,
+  85% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes pgPassGlint {
+  0%,
+  50% {
+    transform: translateX(-110%);
+  }
+  95%,
+  100% {
+    transform: translateX(110%);
+  }
+}
+@keyframes pgPassDot {
+  0%,
+  50%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-pass * {
+    animation: none !important;
+  }
+  .pg-pass-glint {
+    display: none;
+  }
+}

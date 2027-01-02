@@ -16,7 +16,7 @@ import { usePathname } from "next/navigation";
  * Put data-pgx-stagger on a grid to stagger its cards per row (left to right) instead of in one long sequence.
  * Opt out per element with data-no-motion. Force a type with data-pgx-force="mask|rise|pop|zoom|btn".
  * Elements already animated by <Fx> or by the Design Studio (data-anim) are left alone.
- * Only data-* attributes are written, so React never fights with this script.
+ * The shared footer can hydrate later than the layout. Wait for FooterFX before touching its DOM.
  */
 const MASK = "h1,h2,h3";
 const RISE = "h4,h5,h6,p,li,blockquote,dt,dd,figcaption";
@@ -25,7 +25,7 @@ const CARD = "article,[data-motion-card]";
 const BTN = "a[class*='rounded'],button[class*='rounded']";
 const FORCE = "[data-pgx-force]";
 const ALL = [MASK, RISE, MEDIA, CARD, BTN, FORCE].join(",");
-const SKIP = "nav,header,[role='dialog'],[aria-hidden='true'],.fx,[data-in],[data-anim],[data-no-motion],form,[class*='carousel'],[class*='marquee']";
+const SKIP = ".pf-load,nav,header,[role='dialog'],[aria-hidden='true'],.fx,[data-in],[data-anim],[data-no-motion],form,[class*='carousel'],[class*='marquee']";
 const SETTLE_MS = 1500;
 
 /** Cards per visual row of a grid (children sharing the first child's top), so a 4-column grid staggers 0..3 on every row. */
@@ -82,6 +82,8 @@ export default function ScrollChoreo() {
       document.querySelectorAll("main, footer").forEach(root => {
         root.querySelectorAll(ALL).forEach(el => {
           if (seen.has(el) || el.closest(SKIP)) return;
+          // A footer may also be nested inside main, so guard the element in both scans.
+          if (el.closest("footer.pgf:not([data-pgx-ready])")) return;
           for (let p = el.parentElement; p && p !== root; p = p.parentElement) if (chosen.has(p) || seen.has(p)) return; // the outer element animates for its children (also when it was picked in an earlier scan)
           const type = typeOf(el, vh);
           if (!type) return;
@@ -112,11 +114,12 @@ export default function ScrollChoreo() {
       scan();
     };
     const queue = () => { if (!timer && !raf) raf = requestAnimationFrame(run); };
+    window.addEventListener("pg:footer-ready", queue);
     scan();
     window.addEventListener("scroll", onScroll, { passive: true });
     const mutation = new MutationObserver(queue);
     mutation.observe(document.body, { childList: true, subtree: true });
-    return () => { clearTimeout(timer); cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); mutation.disconnect(); io.disconnect(); };
+    return () => { window.removeEventListener("pg:footer-ready", queue); clearTimeout(timer); cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); mutation.disconnect(); io.disconnect(); };
   }, [pathname]);
   return null;
 }

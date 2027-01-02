@@ -51,3 +51,36 @@ aside.pg-ai-panel {
   .pg-ai-panel input { font-size: 16px; }
   .pg-ai-panel > header { padding: 12px; gap: 8px; }
 }
+
+.pg-care-hello {
+ position:fixed;z-index:71;right:calc(max(20px,env(safe-area-inset-right)) + 76px);
+ bottom: max(20px,env(safe-area-inset-bottom));display:flex;align-items:flex-start;
+ width:max-content;max-width:calc(100vw - 112px);border-radius:18px;
+ background:white;color:#092e61;box-shadow:0 10px 38px #001d5226,0 1px 4px #001d521c;
+ transform-origin:right 65%; animation:careHello .55s .6s cubic-bezier(.22,1.3,.38,1) backwards;
+}
+.pg-care-hello:after{content:"";position:absolute;right:-5px;bottom:19px;background:white;width:13px;height:13px;transform:rotate(45deg);border-radius:3px;pointer-events:none}
+.pg-care-hello button:first-child{padding:12px 0 12px 16px;text-align:left;font-size:13px;line-height:1.55;color:#0b3d91}
+.pg-care-hello strong,.pg-care-hello span{display:block}
+.pg-care-hello span{font-size:12px;color:#45607e}
+.pg-care-hello button:last-child{display:grid;place-items:center;width:31px;height:32px;flex-shrink:0;color:#56708c}
+.pg-care-hello button:hover{color:#1275ba}
+@keyframes careHello{from{opacity:0;transform:translateY(8px) scale(.78)}to{opacity:1;transform:none}}
+.pg-care-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:3px 0 10px}
+.pg-care-actions > * {display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;font-size:12px;line-height:1.2;font-weight:700;padding:8px 2px;color:#0b3d91;background:#edf6ff;border-radius:12px;transition:background .2s}
+.pg-care-actions > :hover {background:#deefff}
+.pg-care-actions .pg-care-wa{color:#066442;background:#e6faf0}
+.pg-care-actions .pg-care-wa:hover{background:#ccf6df}
+.pg-care-actions .pg-care-load{grid-column:span 2}
+.pg-care-actions button:disabled{opacity:.62}
+@media(max-width:767px),(pointer:coarse){
+ .pg-care-hello{right:calc(max(16px,env(safe-area-inset-right)) + 68px);bottom:max(16px,env(safe-area-inset-bottom));max-width:calc(100vw - 98px)}
+ .pg-care-hello button:first-child{font-size:12px;padding:10px 0 10px 12px}
+ .pg-care-hello span,.pg-care-actions>*{font-size:11px}
+}
+@media(max-height:500px){
+ .pg-ai-panel>header p:last-child{display:none}
+ .pg-care-actions>*{padding:4px 2px;gap:2px}
+ .pg-ai-panel>div:last-child{max-height:55%;overflow:auto}
+}
+@media(prefers-reduced-motion:reduce){.pg-care-hello{animation:none}}
