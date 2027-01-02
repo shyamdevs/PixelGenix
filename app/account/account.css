@@ -31,7 +31,8 @@ html[data-theme="dark"] .acc {
 .acc-swap { animation: acc-fade-up .6s cubic-bezier(.22,1,.36,1) both; }
 
 .acc-tabs { display: grid; grid-template-columns: 1fr 1fr; margin-top: 22px; padding: 4px; border-radius: 12px; background: var(--a-soft); }
-.acc-tab { padding: 9px 0; border-radius: 9px; border: 0; background: transparent; font-size: 13px; font-weight: 700; color: var(--a-muted); cursor: pointer; transition: all .25s var(--pg-ease); }
+.acc-tab { padding: 9px 0; border-radius: 9px; border: 0; background: transparent; font-size: 13px; font-weight: 700; color: #475b74; cursor: pointer; transition: all .25s var(--pg-ease); }
+html[data-theme="dark"] .acc-tab { color: var(--a-muted); }
 .acc-tab[aria-selected="true"] { background: var(--a-card); color: var(--pg-primary); box-shadow: 0 2px 8px rgba(11,61,145,.14); }
 html[data-theme="dark"] .acc-tab[aria-selected="true"] { color: #fff; background: rgba(255,255,255,.1); }
 

@@ -1,14 +1,14 @@
-import { isBlogKind } from "../components/public/pageKinds";
+import { isBlogKind } from "../components/public/pageKinds.js";
 export const site = new URL(
   process.env.NEXT_PUBLIC_SITE_URL || "https://pixel-genix.vercel.app",
 ).origin;
 const api = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
 ).replace(/\/$/, "");
-export async function publicData(path) {
+export async function publicData(path, timeout = 6000) {
   const response = await fetch(api + path, {
     cache: "no-store",
-    signal: AbortSignal.timeout(6000),
+    signal: AbortSignal.timeout(timeout),
   });
   if (response.status === 404) return null;
   if (!response.ok) throw Error("Content currently unavailable");
@@ -78,11 +78,11 @@ export async function pageSeo(group, slug) {
 }
 export const entries = (menu) =>
   menu.flatMap((row) => [row, ...(row.items || [])]);
-export async function articles(menu) {
+export async function articles(menu, load = publicData) {
   const pages = await Promise.all(
     entries(menu)
       .filter((row) => isBlogKind(row.id, row.slug, row.label))
-      .map((row) => publicData("/pages/" + encodeURIComponent(row.slug))),
+      .map((row) => load("/pages/" + encodeURIComponent(row.slug))),
   );
   return pages
     .flatMap((page) => page?.pageContent?.blogs || [])

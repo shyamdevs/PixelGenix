@@ -20,6 +20,6 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit
-      - run: node --test test/headers.test.mjs
+      - run: node --test test/headers.test.mjs test/sitemap.test.mjs
       - run: npm audit --omit=dev --audit-level=high
 
